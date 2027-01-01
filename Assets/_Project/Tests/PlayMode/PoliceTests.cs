@@ -127,7 +127,7 @@ namespace MareaBaja.Tests
             var search = (SearchDialogue)interactor.Input.Modal;
             search.Choose(0);
             Assert.AreEqual(0, hotbar.CountOf(product));
-            Assert.AreEqual(5, interactor.Wallet.Wallet.Cash, "Fine of 15 out of 20");
+            Assert.AreEqual(10, interactor.Wallet.Wallet.Cash, "Never more than half");
             search.Choose(0);
             Assert.IsNull(interactor.Input.Modal);
             Assert.AreEqual(OfficerState.Patrol, obando.State);

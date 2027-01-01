@@ -78,7 +78,7 @@ namespace MareaBaja.Tests
             Assert.AreEqual(trust + 5, nico.Relationship.Trust);
             Assert.IsFalse(talk.Options.Single(o => o.Label.StartsWith("Vender")).Enabled, "He has enough for now");
             yield return null;
-            Assert.IsTrue(nico.IsFloating);
+            Assert.IsTrue(nico.IsUnderEffect);
         }
 
         static void Choose(Conversation talk, string label)
@@ -104,7 +104,7 @@ namespace MareaBaja.Tests
             mixing.Interact(interactor);
             interactor.Input.CloseModal();
             yield return null;
-            Assert.AreEqual(3, Enumerable.Range(0, Hotbar.Size).Where(i => hotbar[i].Count > 0 && hotbar[i].Item.HasQuality).Sum(i => hotbar[i].Count));
+            Assert.AreEqual(3, Enumerable.Range(0, Hotbar.Size).Where(i => hotbar[i].Count > 0 && hotbar[i].Item.IsProduct).Sum(i => hotbar[i].Count));
         }
 
         [UnityTest]

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MareaBaja.Core;
 using UnityEngine;
 
@@ -37,22 +38,40 @@ namespace MareaBaja.Gameplay
             if (Session != null) return false;
 
             var hotbar = interactor.Inventory.Hotbar;
-            if (!TryFindRecipe(hotbar, out var recipe))
+            var available = AvailableRecipes(hotbar);
+            if (available.Count == 0)
             {
                 prompt = $"Necesitas {recipes[0].ingredient.DisplayName}";
                 return false;
             }
 
             var extra = SelectedAdditive(hotbar);
-            prompt = extra != null ? $"Mezclar {recipe.loose.DisplayName} con {extra.DisplayName}" : $"Mezclar {recipe.loose.DisplayName}";
+            string what = available.Count == 1 ? $"Mezclar {available[0].loose.DisplayName}" : "Mezclar";
+            prompt = extra != null ? $"{what} con {extra.DisplayName}" : what;
             return true;
         }
 
         public void Interact(Interactor interactor)
         {
+            var available = AvailableRecipes(interactor.Inventory.Hotbar);
+            if (available.Count == 1)
+            {
+                Begin(available[0], interactor);
+                return;
+            }
+
+            var choice = new SimpleDialogue("Olla", interactor.Input);
+            var answers = new List<DialogueOption>();
+            foreach (var recipe in available) answers.Add(new DialogueOption(recipe.loose.DisplayName, true, () => Begin(recipe, interactor)));
+            answers.Add(choice.Close("Nada por ahora"));
+            choice.Say("¿Qué preparas?", answers.ToArray());
+            interactor.Input.OpenModal(choice);
+        }
+
+        void Begin(ProductLine recipe, Interactor interactor)
+        {
             var hotbar = interactor.Inventory.Hotbar;
             worker = interactor;
-            TryFindRecipe(hotbar, out var recipe);
             product = recipe.loose;
             additive = SelectedAdditive(hotbar);
             hotbar.TakeOne(recipe.ingredient);
@@ -92,22 +111,14 @@ namespace MareaBaja.Gameplay
             return selected != null && selected.Kind == ItemKind.Additive ? selected : null;
         }
 
-        /// <summary>The ingredient in the hand decides the product. Otherwise, the first one available.</summary>
-        bool TryFindRecipe(Hotbar hotbar, out ProductLine recipe)
+        List<ProductLine> AvailableRecipes(Hotbar hotbar)
         {
-            var held = hotbar.Held.Item;
+            var available = new List<ProductLine>();
             foreach (var line in recipes)
             {
-                recipe = line;
-                if (held != null && held == line.ingredient) return true;
+                if (hotbar.CountOf(line.ingredient) > 0) available.Add(line);
             }
-            foreach (var line in recipes)
-            {
-                recipe = line;
-                if (hotbar.CountOf(line.ingredient) > 0) return true;
-            }
-            recipe = default;
-            return false;
+            return available;
         }
 
         void SetLiquidColor(Color color)

@@ -122,12 +122,42 @@ namespace MareaBaja.Tests
         }
 
         [Test]
-        public void FinesNeverExceedTheCash()
+        public void FinesNeverTakeMoreThanHalf()
         {
-            Assert.AreEqual(7, LawRules.ArrestFine(7));
+            Assert.AreEqual(3, LawRules.ArrestFine(7));
+            Assert.AreEqual(6, LawRules.SearchFine(12));
             Assert.AreEqual(25, LawRules.ArrestFine(50));
             Assert.AreEqual(300, LawRules.ArrestFine(1000));
             Assert.AreEqual(0, LawRules.SearchFine(0));
+        }
+
+        [Test]
+        public void BankRespectsTheDailyLimit()
+        {
+            var bank = new BankAccount();
+            var wallet = new Wallet(500);
+            Assert.AreEqual(BankAccount.BaseDailyLimit, bank.Deposit(wallet, 300));
+            Assert.AreEqual(0, bank.Deposit(wallet, 50));
+            bank.RaiseLimit(150);
+            Assert.AreEqual(150, bank.Deposit(wallet, 999));
+            Assert.AreEqual(250, wallet.Cash);
+            Assert.AreEqual(250, bank.Balance);
+            bank.StartDay();
+            Assert.AreEqual(250, bank.LimitLeft);
+            Assert.IsFalse(bank.TryPay(251));
+            Assert.IsTrue(bank.TryPay(250));
+        }
+
+        [Test]
+        public void WithdrawingIsNotAnEarning()
+        {
+            var bank = new BankAccount();
+            var wallet = new Wallet(0);
+            wallet.Earn(80);
+            bank.Deposit(wallet, 80);
+            bank.Withdraw(wallet, 80);
+            Assert.AreEqual(80, wallet.Cash);
+            Assert.AreEqual(80, wallet.TotalEarned);
         }
 
         static void StopAt(MixingSession session, float target)

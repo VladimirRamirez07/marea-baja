@@ -122,9 +122,9 @@ Si el jugador se queda sin dinero ni mercancía, Doña Mirna le fía un alga.
 
 **Cómo ve:** hasta 15 metros, en un cono hacia adelante y sin paredes de por medio. Agacharse y la noche reducen esa distancia; la linterna encendida la aumenta.
 
-**Registro:** cooperar, intentar un soborno (60% de éxito) o correr. Si hay producto, lo decomisan y cobran 20% del efectivo (mínimo $15).
+**Registro:** cooperar, intentar un soborno (60% de éxito) o correr. Si hay producto, lo decomisan y cobran 20% del efectivo (mínimo $15, nunca más de la mitad).
 
-**Arresto:** decomiso, 30% del efectivo (mínimo $25) y tres horas perdidas. Lo guardado en el baúl está a salvo.
+**Arresto:** decomiso, 30% del efectivo (mínimo $25, nunca más de la mitad) y tres horas perdidas. Lo guardado en el baúl está a salvo.
 
 **Escapar:** romper la línea de visión y meterse en un contenedor, bajo la lancha o en el cuarto. Si ve al jugador esconderse, lo saca.
 
@@ -132,10 +132,42 @@ Si el jugador se queda sin dinero ni mercancía, Doña Mirna le fía un alga.
 
 ## 9. Progresión
 
-- **Dinero en efectivo y en banco.** El efectivo compra insumos; los locales se pagan desde el banco.
-- **Negocios de fachada:** pulpería, lavandería, soda y pescadería.
-- **Empleados:** vendedor, productor y vigilante.
-- **Zonas:** se abren al quitarle influencia a Los Cangrejos.
+### Dinero
+- **Efectivo:** compra insumos, paga sueldos y se pierde en registros.
+- **Banco:** paga los negocios. Depósito máximo de $100 al día, más lo que justifique cada fachada.
+
+| Fachada | Precio | Límite extra por día | Ingreso por día |
+|---|---|---|---|
+| Lavandería Espuma | $300 | $150 | $20 |
+| Soda El Ancla | $650 | $250 | $45 |
+| Pescadería del Muelle | $1200 | $400 | $90 |
+
+La pescadería solo se abre si Los Cangrejos pierden el muelle.
+
+### Empleados
+Trabajan con lo que hay en el baúl, también mientras el jugador duerme. Cobran a las 7:00; quien no cobra, descansa.
+
+| Persona | Función | Contratar | Sueldo |
+|---|---|---|---|
+| Toño | Vende una bolsita cada 45 minutos, de 8:00 a 21:00 | $60 | $20 |
+| Pulga | Hace 2 bolsitas por hora con un ingrediente y 2 bolsas | $90 | $30 |
+| Mosca | Avisa si hay policía cerca y baja 30% la sospecha | $50 | $15 |
+
+### Productos
+| Producto | Ingrediente | Valor | Efecto | Se abre |
+|---|---|---|---|---|
+| Brisa | Alga luminosa, $5 | x1 | Flota | Desde el inicio |
+| Coral | Cristal de arrecife, $11 | x1.6 | Cambia de color | Al recuperar el malecón |
+| Trueno | Sal de tormenta, $18 | x2.3 | Va en cámara rápida | Al terminar la historia |
+
+Espuma queda fuera de la primera versión.
+
+### Historia
+1. **La deuda.** Chispa explica que la herencia era una deuda de $150. Si se pasa el plazo, sube $30.
+2. **El malecón.** Arrancar cinco carteles y vender cerca del mar hasta bajar la influencia de la banda a 30%.
+3. **Crecer.** Comprar una fachada y contratar a alguien.
+4. **Los cuadernos.** Robar tres cuadernos del muelle de noche, entre guardias.
+5. **La decisión.** Entregarlos a Obando (la banda se va, se abre la pescadería y el sargento se hace el ciego) o venderlos a la banda por $800 y una tregua.
 
 ## 10. Presentación
 
