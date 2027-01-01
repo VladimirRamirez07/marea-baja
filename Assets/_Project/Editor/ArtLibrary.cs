@@ -183,5 +183,24 @@ namespace MareaBaja.EditorTools
                 }
             }
         }
+
+        [MenuItem("Marea Baja/List Characters")]
+        public static void ListCharacters()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Art + "/Characters" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    var size = skin.bounds.size;
+                    Debug.Log($"ART {model.name} | {skin.name} | tris {skin.sharedMesh.triangles.Length / 3} | {size.x:0.00} {size.y:0.00} {size.z:0.00} | bones {skin.bones.Length} | {string.Join(", ", skin.sharedMaterials.Select(m => m.name + " " + ColorUtility.ToHtmlStringRGB(m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color)))}");
+                }
+                var clips = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__"));
+                Debug.Log($"ART CLIPS {model.name}: {string.Join(", ", clips.Select(c => $"{c.name} {c.length:0.00}"))}");
+            }
+            var any = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/Characters/Man_Casual_Hoodie.fbx");
+            foreach (var bone in any.GetComponentsInChildren<Transform>(true)) Debug.Log("ART BONE " + AnimationUtility.CalculateTransformPath(bone, any.transform) + " " + bone.position.ToString("0.00") + " " + bone.lossyScale.x.ToString("0.0"));
+        }
     }
 }
