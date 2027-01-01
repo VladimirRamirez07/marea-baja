@@ -244,6 +244,8 @@ MonoBehaviour:
   messages: {fileID: 4279024861334963249}
   input: {fileID: 752383736463393582}
   law: {fileID: 0}
+  enterprise: {fileID: 0}
+  story: {fileID: 0}
   mask:
     serializedVersion: 2
     m_Bits: 4294967227
@@ -287,6 +289,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MareaBaja.Gameplay::MareaBaja.Gameplay.Phone
   town: {fileID: 0}
+  owner: {fileID: 0}
 --- !u!114 &752383736463393582
 MonoBehaviour:
   m_ObjectHideFlags: 0
