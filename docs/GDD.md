@@ -1,0 +1,122 @@
+# Marea Baja - Documento de diseño
+
+Versión 0.1. Los nombres y los números son un punto de partida y se ajustan probando el juego.
+
+## 1. Concepto
+
+Juego de gestión y sigilo en primera persona, con tono de sátira. El jugador llega sin dinero a un barrio costero y levanta un negocio clandestino mientras esquiva a la policía y a la banda que controla el muelle.
+
+**Referencia:** Schedule I, en sensación de control, ciclo de juego y mezcla de gestión con humor.
+
+**Identidad propia:** escenario, personajes, productos, interfaz, historia y marca son originales.
+
+### Pilares
+
+1. **Manos a la obra.** Producir y vender se hace con acciones físicas cortas, no con menús.
+2. **Un barrio que te conoce.** Los vecinos tienen rutina, gustos y memoria.
+3. **Ganar más es arriesgar más.** Cada mejora atrae más atención.
+
+## 2. Escenario: Puerto Calma
+
+Barrio costero ficticio, pequeño y denso. Se cruza a pie en unos tres minutos.
+
+| Zona | Carácter | Lugares clave |
+|---|---|---|
+| La Cuadra | Zona inicial, humilde y tranquila | Cuarto alquilado, pulpería, cancha |
+| El Mercado | Mucha gente, mucha vigilancia | Puestos, soda, parada de bus |
+| Los Callejones | Atajos, azoteas y escondites | Lavandería, taller, bodega |
+| El Malecón | Turistas que pagan más | Hotel, bar, paseo |
+| El Muelle | Territorio de la banda rival | Bodegas, lanchas, pescadería |
+
+## 3. Personajes
+
+- **Protagonista: Teo Salas.** Vuelve al barrio a cobrar una herencia que resulta ser una deuda.
+- **Doña Mirna.** Dueña de la pulpería y del cuarto. Sabe todo lo que pasa.
+- **Chispa.** Primer contacto y guía del tutorial.
+- **Sargento Obando.** Policía terco, torpe y difícil de sobornar.
+- **Los Cangrejos.** Banda que controla el muelle.
+
+**Estilo:** low-poly caricaturesco. Cabezas grandes y angulosas, manos grandes, ropa de playa con colores planos y siluetas reconocibles de lejos.
+
+## 4. Productos ficticios
+
+Ninguno corresponde a una sustancia real. Las recetas son fantasía.
+
+| Producto | Base | Efecto cómico en el cliente |
+|---|---|---|
+| Brisa | Alga luminosa | Flota unos centímetros al caminar |
+| Coral | Cristal de arrecife | Cambia de color según el humor |
+| Espuma | Burbuja de marea | Habla con voz aguda y suelta burbujas |
+| Trueno | Sal de tormenta | Camina en cámara rápida |
+
+Los **aditivos** (sirope, chile, menta, café) suman un rasgo al producto. Cada cliente prefiere ciertos rasgos y paga más por ellos.
+
+## 5. Ciclo de juego
+
+1. Comprar insumos.
+2. Producir con un minijuego corto.
+3. Empacar.
+4. Recibir pedidos por teléfono o buscar clientes.
+5. Entregar sin ser visto y cobrar.
+6. Invertir en equipo, locales y gente.
+
+Un día dura unos 20 minutos reales. El toque de queda empieza a las 21:00 y afecta a todos, no solo al jugador.
+
+## 6. Controles
+
+| Acción | Tecla |
+|---|---|
+| Moverse | W A S D |
+| Correr | Shift |
+| Saltar | Espacio |
+| Agacharse | Ctrl |
+| Interactuar | E |
+| Usar objeto | Clic izquierdo |
+| Teléfono | Tab |
+| Mapa | M |
+| Linterna | F |
+| Inventario rápido | 1 a 8 |
+
+**Valores iniciales:** caminar 4 m/s, correr 6.5 m/s, agachado 2 m/s, salto de 1 m. Más adelante, bicicleta y moto.
+
+## 7. Clientes
+
+- Rutina diaria por horas: casa, trabajo, ocio.
+- Gustos: un producto y dos rasgos favoritos.
+- Confianza de 0 a 100. Sube con buenas entregas y baja con retrasos o mala calidad.
+- Con confianza alta presentan a otros vecinos.
+- Los turistas pagan más, pero no repiten y llaman la atención.
+
+## 8. Policía
+
+| Estado | Comportamiento |
+|---|---|
+| Tranquilo | Patrulla su ruta |
+| Sospecha | Observa y se acerca |
+| Registro | Detiene y revisa el inventario |
+| Persecución | Corre detrás del jugador |
+| Búsqueda | Revisa la última posición conocida |
+
+La sospecha sube por vender a la vista, correr cerca de un policía o salir durante el toque de queda. Baja al romper la línea de visión y esconderse. La lluvia reduce la visión. Si atrapan al jugador, pierde la mercancía y paga multa.
+
+## 9. Progresión
+
+- **Dinero en efectivo y en banco.** El efectivo compra insumos; los locales se pagan desde el banco.
+- **Negocios de fachada:** pulpería, lavandería, soda y pescadería.
+- **Empleados:** vendedor, productor y vigilante.
+- **Zonas:** se abren al quitarle influencia a Los Cangrejos.
+
+## 10. Alcance
+
+**Prototipo (Fases 1 y 2):** una calle, un cuarto, un producto, cinco clientes y una mejora comprable.
+
+**Prueba de diversión:** si el ciclo no entretiene 15 minutos con arte provisional, se rediseña antes de seguir.
+
+**Fuera de la primera versión:** multijugador, consolas y móviles.
+
+## 11. Técnica
+
+- Unity 6 con URP, C# e Input System.
+- Datos en ScriptableObjects: productos, clientes y locales.
+- Lógica de economía separada de las escenas, con pruebas automáticas.
+- **Equipo objetivo:** gráfica integrada Intel Iris Xe, 1080p a 60 FPS, con luces horneadas, pocas sombras en tiempo real y un máximo inicial de 25 personajes activos.
