@@ -19,7 +19,7 @@ namespace MareaBaja.Gameplay
         const float MessageSeconds = 4f;
 
         readonly SlotElement[] slots = new SlotElement[Hotbar.Size];
-        VisualElement crosshair, prompt, pause;
+        VisualElement crosshair, prompt, pause, bottom;
         Label promptText, itemName, cash, message, objectiveText, clockText;
         float messageEndsAt;
 
@@ -34,6 +34,7 @@ namespace MareaBaja.Gameplay
             cash = root.Q<Label>("cash");
             message = root.Q<Label>("message");
             objectiveText = root.Q<Label>("objective");
+            bottom = root.Q(className: "bottom");
             clockText = root.Q<Label>("clock");
             BuildSlots(root.Q("hotbar"));
             inventory.Hotbar.Changed += RefreshHotbar;
@@ -60,6 +61,7 @@ namespace MareaBaja.Gameplay
             crosshair.EnableInClassList("crosshair--active", usable);
             if (current != null) promptText.text = current.Prompt;
             crosshair.EnableInClassList("hidden", input.Modal != null);
+            bottom.EnableInClassList("hidden", input.Modal is Conversation || input.Modal is StorageBox);
             pause.EnableInClassList("hidden", !input.IsPaused);
             message.EnableInClassList("hidden", Time.time >= messageEndsAt);
             objectiveText.EnableInClassList("hidden", busy);

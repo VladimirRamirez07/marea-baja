@@ -79,13 +79,25 @@ namespace MareaBaja.EditorTools
             moon = new GameObject("Moon").AddComponent<Light>();
             moon.type = LightType.Directional;
             moon.color = new Color(0.55f, 0.68f, 1f);
-            moon.intensity = 0.35f;
+            moon.intensity = 0.5f;
             moon.shadows = LightShadows.Soft;
             moon.transform.rotation = Quaternion.Euler(55f, 40f, 0f);
 
             RenderSettings.sun = sun;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
+            RenderSettings.skybox = SkyMaterial();
+        }
+
+        static Material SkyMaterial()
+        {
+            const string path = Root + "/Materials/TownSky.mat";
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (sky == null)
+            {
+                sky = new Material(AssetDatabase.LoadAssetAtPath<Shader>(Root + "/Shaders/TownSky.shader"));
+                AssetDatabase.CreateAsset(sky, path);
+            }
+            return sky;
         }
 
         static void BakeNavigation()
@@ -324,7 +336,7 @@ namespace MareaBaja.EditorTools
             var townObject = new GameObject("Town");
             var clock = townObject.AddComponent<TownClock>();
             var town = townObject.AddComponent<TownDirectory>();
-            townObject.AddComponent<DayLight>().Configure(clock, sun, moon, lamps.ToArray());
+            townObject.AddComponent<DayLight>().Configure(clock, sun, moon, lamps.ToArray(), SkyMaterial());
             Assign(townObject.AddComponent<OrderBook>(), ("town", town));
 
             var places = BuildPlaces();
@@ -636,15 +648,15 @@ namespace MareaBaja.EditorTools
         {
             Box("LampPost", parent, position + Vector3.up * 2f, new Vector3(0.14f, 4f, 0.14f), metal);
             Box("LampArm", parent, position + new Vector3(0.5f, 3.95f, 0f), new Vector3(1.1f, 0.1f, 0.1f), metal, solid: false);
-            Box("LampHead", parent, position + new Vector3(1f, 3.85f, 0f), new Vector3(0.45f, 0.14f, 0.25f), Mat("Trim", 0.95f, 0.91f, 0.82f), solid: false);
+            Box("LampHead", parent, position + new Vector3(1f, 3.85f, 0f), new Vector3(0.45f, 0.14f, 0.25f), Mat("LampGlass", 1f, 0.90f, 0.68f), solid: false);
 
             var lamp = Child("LampLight", parent, position + new Vector3(1f, 3.7f, 0f)).gameObject.AddComponent<Light>();
             lamp.type = LightType.Spot;
             lamp.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             lamp.spotAngle = 125f;
             lamp.innerSpotAngle = 60f;
-            lamp.range = 11f;
-            lamp.intensity = 40f;
+            lamp.range = 14f;
+            lamp.intensity = 90f;
             lamp.color = new Color(1f, 0.80f, 0.52f);
             lamp.enabled = false;
             lamps.Add(lamp);

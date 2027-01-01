@@ -12,17 +12,38 @@ namespace MareaBaja.Gameplay
         [SerializeField] Light sun;
         [SerializeField] Light moon;
         [SerializeField] Light[] lamps;
+        [SerializeField] Material sky;
+
+        static readonly int TopColor = Shader.PropertyToID("_TopColor");
+        static readonly int HorizonColor = Shader.PropertyToID("_HorizonColor");
+        static readonly int GroundColor = Shader.PropertyToID("_GroundColor");
+        static readonly int DiscColor = Shader.PropertyToID("_DiscColor");
+        static readonly int DiscDirection = Shader.PropertyToID("_DiscDirection");
+        static readonly int DiscSize = Shader.PropertyToID("_DiscSize");
+        static readonly int Stars = Shader.PropertyToID("_Stars");
+
+        Material runtimeSky;
 
         static readonly Color Noon = new Color(1f, 0.95f, 0.84f);
         static readonly Color Dusk = new Color(1f, 0.58f, 0.34f);
 
-        public void Configure(TownClock townClock, Light sunLight, Light moonLight, Light[] streetLamps)
+        public void Configure(TownClock townClock, Light sunLight, Light moonLight, Light[] streetLamps, Material skyMaterial)
         {
             clock = townClock;
             sun = sunLight;
             moon = moonLight;
             lamps = streetLamps;
+            sky = skyMaterial;
         }
+
+        void Awake()
+        {
+            // A copy, so playing does not change the asset.
+            runtimeSky = new Material(sky);
+            RenderSettings.skybox = runtimeSky;
+        }
+
+        void OnDestroy() => Destroy(runtimeSky);
 
         void Update() => Apply(clock.Clock.Hour);
 
@@ -43,8 +64,23 @@ namespace MareaBaja.Gameplay
             RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.12f, 0.15f, 0.25f), new Color(0.50f, 0.50f, 0.47f), strength);
             RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.07f, 0.08f, 0.13f), new Color(0.30f, 0.26f, 0.22f), strength);
 
+            ApplySky(runtimeSky != null ? runtimeSky : sky, isDay, strength, Mathf.Clamp01(height * 1.6f));
+
             bool lampsOn = hour > 17.8f || hour < 6.2f;
             foreach (var lamp in lamps) lamp.enabled = lampsOn;
+        }
+
+        void ApplySky(Material target, bool isDay, float strength, float noon)
+        {
+            var dayHorizon = Color.Lerp(new Color(1f, 0.56f, 0.34f), new Color(0.78f, 0.90f, 0.95f), noon);
+            var horizon = Color.Lerp(new Color(0.10f, 0.15f, 0.28f), dayHorizon, strength);
+            target.SetColor(TopColor, Color.Lerp(new Color(0.02f, 0.03f, 0.10f), new Color(0.22f, 0.47f, 0.80f), strength));
+            target.SetColor(HorizonColor, horizon);
+            target.SetColor(GroundColor, horizon * 0.75f);
+            target.SetColor(DiscColor, isDay ? Color.Lerp(new Color(1f, 0.62f, 0.34f), new Color(1f, 0.97f, 0.86f), noon) : new Color(0.86f, 0.90f, 1f));
+            target.SetVector(DiscDirection, isDay ? -sun.transform.forward : -moon.transform.forward);
+            target.SetFloat(DiscSize, isDay ? 0.045f : 0.035f);
+            target.SetFloat(Stars, 1f - strength);
         }
     }
 }

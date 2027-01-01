@@ -401,7 +401,7 @@
 .dialogue {
     position: absolute;
     left: 50%;
-    bottom: 130px;
+    bottom: 32px;
     width: 860px;
     margin-left: -430px;
     padding: 20px 24px 14px 24px;
