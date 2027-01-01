@@ -674,7 +674,7 @@ namespace MareaBaja.EditorTools
             drawing.sharedMaterial = material;
             drawing.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            var umbrellas = town.Neighbors.Select(n => n.transform.Find("Body/Umbrella").gameObject).ToArray();
+            var umbrellas = town.Neighbors.SelectMany(n => n.GetComponentsInChildren<Transform>(true)).Where(t => t.name == "Umbrella" || t.name == "Raincoat").Select(t => t.gameObject).ToArray();
             town.gameObject.AddComponent<RainView>().Configure(town, player.GetComponentInChildren<Camera>().transform, rain, umbrellas);
         }
 

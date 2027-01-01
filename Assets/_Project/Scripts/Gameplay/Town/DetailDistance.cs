@@ -19,7 +19,6 @@ namespace MareaBaja.Gameplay
             distances[MediumLayer] = MediumDistance;
             var view = GetComponent<Camera>();
             view.layerCullDistances = distances;
-            view.layerCullSpherical = true;
         }
     }
 }

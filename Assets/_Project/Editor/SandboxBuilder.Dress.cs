@@ -287,6 +287,7 @@ namespace MareaBaja.EditorTools
                 if (far.Contains(material) || material.StartsWith("Neon") || material.Contains("Brick") || material.Contains("Roof") || material.StartsWith("Surface-Sand")) continue;
                 piece.gameObject.layer = near.Contains(material) ? DetailDistance.SmallLayer : DetailDistance.MediumLayer;
             }
+            foreach (var skin in Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) skin.gameObject.layer = DetailDistance.MediumLayer;
             foreach (var renderer in level.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (renderer.transform.parent == details || renderer.gameObject.layer != 0) continue;

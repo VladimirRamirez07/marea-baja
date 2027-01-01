@@ -53,12 +53,12 @@ namespace MareaBaja.EditorTools
         static void Beam(Material material, Vector3 from, Vector3 to, float width) =>
             bag.Box(material, (from + to) * 0.5f, new Vector3(width, width, Vector3.Distance(from, to)), Quaternion.LookRotation(to - from));
 
-        static void BuildLadrillal()
+        static void BuildLadrillal(Goods goods)
         {
             curbs.Clear();
             BuildBrickStreets();
             BuildBridge();
-            BuildDowntown();
+            BuildDowntown(goods);
             BuildWarehouseYard();
             BuildMotel();
             BuildCottages();
@@ -364,7 +364,7 @@ namespace MareaBaja.EditorTools
             lamps.Add(light);
         }
 
-        static void BuildDowntown()
+        static void BuildDowntown(Goods goods)
         {
             var group = Group("Ladrillal Downtown");
             var green = Mat("AwningGreen", 0.20f, 0.42f, 0.32f);
@@ -384,7 +384,7 @@ namespace MareaBaja.EditorTools
             NeonSign(group, "Ferreteria", new Vector3(132.2f, 3.9f, avenue - 0.2f), Vector3.back, 4.2f, 1.05f, amber, lime);
             NeonSign(group, "Empeno", new Vector3(140.2f, 3.9f, avenue - 0.2f), Vector3.back, 3.6f, 0.9f, lime, amber, flicker: 1f);
 
-            BuildCornerStore(group, new Vector3(170.6f, Curb, avenue));
+            BuildCornerStore(group, new Vector3(170.6f, Curb, avenue), goods);
             Brick(group, "Billar", new Vector3(184.6f, Curb, avenue), south, 10.6f, 4, 9f, RedBrick, red, tank: true);
             NeonSign(group, "Billar", new Vector3(184.6f, 3.95f, avenue - 0.2f), Vector3.back, 4f, 1f, pink, cyan);
             Brick(group, "Brick West", new Vector3(169.6f, Curb, 1f), north, 11f, 3, 8f, PaleBrick, green);
@@ -404,7 +404,7 @@ namespace MareaBaja.EditorTools
             Car(group, new Vector3(181.5f, 0.04f, -2.4f), 180f, Mat("CarGray", 0.42f, 0.43f, 0.42f));
             Car(group, new Vector3(186.9f, 0.04f, -2.4f), 0f, Mat("WallBlue", 0.45f, 0.62f, 0.74f));
             Car(group, new Vector3(136f, 0f, -24.6f), 90f, Mat("WallYellow", 0.93f, 0.76f, 0.42f));
-            Car(group, new Vector3(188f, 0f, -29.4f), -90f, Mat("TaxiRed", 0.80f, 0.20f, 0.16f));
+            Car(group, new Vector3(189f, 0f, -24.6f), 90f, Mat("TaxiRed", 0.80f, 0.20f, 0.16f));
 
             // Park behind the police station
             foreach (var spot in new[] { new Vector3(168f, 0.04f, -48f), new Vector3(176f, 0.04f, -55f), new Vector3(187f, 0.04f, -50f) }) Tree(group, spot, 1.35f);
@@ -415,19 +415,49 @@ namespace MareaBaja.EditorTools
         }
 
         /// <summary>The 24 hour store: big windows that light the sidewalk and machines by the wall.</summary>
-        static void BuildCornerStore(Transform group, Vector3 front)
+        static void BuildCornerStore(Transform group, Vector3 front, Goods goods)
         {
             var site = new Site(group, "Store 24", front, 180f);
             var plaster = Mat("StorePlaster", 0.62f, 0.58f, 0.52f);
             var dark = Mat("FrameDark", 0.10f, 0.13f, 0.13f, 0.35f);
             const float width = 12.8f, height = 4.3f, depth = 9f;
-            site.Solid("Brick", 0f, height * 0.5f - 0.1f, -depth * 0.5f, width, height + 0.2f, depth, plaster);
-            site.Solid("RoofTop", 0f, height + 0.03f, -depth * 0.5f, width - 0.3f, 0.06f, depth - 0.3f, Mat("RoofFlat", 0.55f, 0.50f, 0.46f), solid: false);
+            var inside = Mat("StoreWall", 0.82f, 0.86f, 0.84f, 0.3f);
+            const float wall = 0.2f;
+            site.Solid("Floor", 0f, -0.05f, -depth * 0.5f, width, 0.14f, depth, Mat("StoreFloor", 0.74f, 0.76f, 0.74f, 0.55f));
+            site.Solid("Brick", 0f, height - 0.05f, -depth * 0.5f, width, 0.3f, depth, plaster);
+            site.Detail(inside, 0f, height - 0.9f, -depth * 0.5f, width - 0.3f, 0.06f, depth - 0.3f);
+            site.Solid("StoreSide", 0f, height * 0.5f, -depth + wall * 0.5f, width, height, wall, plaster);
+            site.Detail(inside, 0f, height * 0.5f, -depth + wall + 0.02f, width - 0.3f, height, 0.03f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                site.Solid("StoreSide", s * (width - wall) * 0.5f, height * 0.5f, -depth * 0.5f, wall, height, depth, plaster);
+                site.Detail(inside, s * (width * 0.5f - wall - 0.02f), height * 0.5f, -depth * 0.5f, 0.03f, height, depth - 0.3f);
+            }
+            // Front: openings for three windows and the entrance
+            void Front(float from, float to, float low, float high) => site.Solid("StoreFront", (from + to) * 0.5f, (low + high) * 0.5f, -wall * 0.5f, to - from, high - low, wall, plaster);
+            Front(-6.4f, 6.4f, 2.95f, height);
+            Front(-6.4f, -1.75f, 0f, 0.5f);
+            Front(0.1f, 6.4f, 0f, 0.5f);
+            foreach (var (from, to) in new[] { (-6.4f, -6.1f), (-2.0f, -1.75f), (0.1f, 0.5f), (6.1f, 6.4f) }) Front(from, to, 0.5f, 2.95f);
+            var glass = StoreGlass();
+            void Glass(float from, float to)
+            {
+                var pane = site.Solid("StoreGlass", (from + to) * 0.5f, 1.72f, -wall * 0.5f, to - from, 2.46f, 0.03f, glass);
+                pane.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                float middle = (from + to) * 0.5f;
+                foreach (float x in new[] { from, middle, to }) site.Detail(dark, x, 1.72f, 0f, 0.07f, 2.5f, 0.1f);
+                foreach (float y in new[] { 0.5f, 2.93f }) site.Detail(dark, middle, y, 0f, to - from + 0.07f, 0.08f, 0.14f);
+            }
+            Glass(-6.1f, -2.0f);
+            Glass(0.5f, 6.1f);
+            // The sliding doors stay open all day.
+            for (int s = -1; s <= 1; s += 2) site.Detail(dark, -0.825f + s * 0.9f, 1.45f, 0.02f, 0.08f, 2.95f, 0.14f);
+            site.Detail(dark, -0.825f, 2.9f, 0.02f, 1.9f, 0.12f, 0.16f);
+            site.Detail(Mat("DoorMat", 0.16f, 0.17f, 0.18f), -0.825f, 0.03f, -1.1f, 1.6f, 0.02f, 1.1f);
+            site.Solid("RoofTop", 0f, height + 0.13f, -depth * 0.5f, width - 0.3f, 0.06f, depth - 0.3f, Mat("RoofFlat", 0.55f, 0.50f, 0.46f), solid: false);
             site.Detail(dark, 0f, height + 0.1f, 0.1f, width + 0.3f, 1.5f, 0.35f);
             for (int s = -1; s <= 1; s += 2) site.Detail(dark, s * (width * 0.5f - 0.1f), height + 0.1f, -depth * 0.5f, 0.35f, 0.9f, depth);
-            foreach (float x in new[] { -4.4f, 1.9f, 4.6f }) site.Window("StoreWindow", x, 1.75f, 0f, x < 0f ? 3.4f : 2.3f, 2.5f);
-            site.Solid("Door", -0.9f, 1.15f, 0f, 1.5f, 2.1f, 0.2f, Mat("DoorTeal", 0.16f, 0.48f, 0.48f));
-            site.Detail(Mat("Concrete", 0.56f, 0.56f, 0.54f), 0f, 0.2f, -depth * 0.5f, width + 0.12f, 0.5f, depth + 0.12f);
+            FillStore(site, goods);
 
             var pink = new Color(1f, 0.25f, 0.60f);
             var cyan = new Color(0.15f, 0.85f, 1f);
@@ -445,6 +475,199 @@ namespace MareaBaja.EditorTools
                 site.Solid("Machine", x, 0.95f, 0.05f, 0.95f, 1.9f, 0.8f, i == 0 ? Mat("TaxiRed", 0.80f, 0.20f, 0.16f) : Mat("PoliceNavy", 0.16f, 0.22f, 0.36f));
                 bag.Pane(ArtLibrary.Neon("Frescos", i == 0 ? pink : cyan, Color.white, 0f), site.At(x, 1.0f, 0.46f), site.Facing(0f, 0f, 1f), 0.75f, 1.5f);
             }
+        }
+
+        static Material StoreGlass()
+        {
+            var glass = Mat("StoreGlass", 0.62f, 0.78f, 0.80f, 0.95f);
+            glass.SetFloat("_Surface", 1f);
+            glass.SetFloat("_Blend", 0f);
+            glass.SetFloat("_ZWrite", 0f);
+            glass.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            glass.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            glass.SetFloat("_SrcBlendAlpha", 1f);
+            glass.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            glass.SetOverrideTag("RenderType", "Transparent");
+            glass.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            glass.SetColor("_BaseColor", new Color(0.62f, 0.78f, 0.80f, 0.07f));
+            return glass;
+        }
+
+        /// <summary>Shelves, fridges and the counter of the 24 hour store.</summary>
+        static void FillStore(Site site, Goods goods)
+        {
+            var steel = Mat("StoreShelf", 0.78f, 0.80f, 0.80f, 0.4f);
+            var dark = Mat("FrameDark", 0.10f, 0.13f, 0.13f, 0.35f);
+            var packs = new[]
+            {
+                Mat("AwningRed", 0.82f, 0.30f, 0.26f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f), Mat("ContainerOrange", 0.88f, 0.48f, 0.20f),
+                Mat("WallBlue", 0.45f, 0.62f, 0.74f), Mat("Magenta", 0.82f, 0.30f, 0.52f), Mat("TreeLeaf", 0.24f, 0.50f, 0.28f), Mat("Trim", 0.95f, 0.91f, 0.82f)
+            };
+            var random = new System.Random(24);
+            float Range(float from, float to) => from + (float)random.NextDouble() * (to - from);
+
+            // A row of products: groups of the same pack, as in a real store
+            void Row(float from, float to, float y, float z, float tallest)
+            {
+                float x = from;
+                while (x < to - 0.1f)
+                {
+                    var pack = packs[random.Next(packs.Length)];
+                    float w = Range(0.09f, 0.2f), h = Range(0.55f, 1f) * tallest;
+                    int count = random.Next(2, 5);
+                    for (int i = 0; i < count && x + w < to; i++, x += w + 0.015f) site.Detail(pack, x + w * 0.5f, y + h * 0.5f, z, w, h, 0.16f);
+                    x += 0.02f;
+                }
+            }
+            void Gondola(float x, float z, float length)
+            {
+                site.Solid("Gondola", x, 0.1f, z, length, 0.2f, 0.9f, dark);
+                site.Solid("Gondola", x, 0.85f, z, length, 1.5f, 0.06f, steel);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    for (int level = 0; level < 4; level++)
+                    {
+                        float y = 0.22f + level * 0.38f, deep = level == 0 ? 0.42f : 0.34f;
+                        site.Detail(steel, x, y, z + s * (0.03f + deep * 0.5f), length, 0.03f, deep);
+                        Row(x - length * 0.5f + 0.05f, x + length * 0.5f - 0.05f, y + 0.015f, z + s * (deep - 0.1f), 0.29f);
+                    }
+                    site.Detail(steel, x + s * length * 0.5f, 0.85f, z, 0.04f, 1.5f, 0.75f);
+                }
+                var body = new GameObject("GondolaBody").AddComponent<BoxCollider>();
+                body.transform.SetParent(site.Root);
+                body.transform.SetPositionAndRotation(site.At(x, 0.8f, z), site.Turn);
+                body.size = new Vector3(length, 1.6f, 0.9f);
+            }
+            Gondola(-3.7f, -3.1f, 3.8f);
+            Gondola(-3.7f, -5.5f, 3.8f);
+
+            // Fridges along the back wall
+            var cold = ArtLibrary.Tube("FridgeLight", new Color(0.80f, 0.95f, 1f));
+            cold.SetFloat("_Power", 0.9f);
+            for (int i = 0; i < 6; i++)
+            {
+                float x = -5.55f + i * 1.15f;
+                site.Solid("Fridge", x, 1.1f, -8.62f, 1.13f, 2.2f, 0.3f, dark);
+                site.Detail(cold, x, 1.15f, -8.46f, 1.0f, 1.8f, 0.02f);
+                site.Detail(dark, x, 2.12f, -8.2f, 1.13f, 0.2f, 0.7f);
+                site.Detail(dark, x, 0.1f, -8.2f, 1.13f, 0.2f, 0.7f);
+                foreach (float s in new[] { -0.55f, 0.55f }) site.Detail(dark, x + s, 1.1f, -8.2f, 0.04f, 2.1f, 0.7f);
+                for (int level = 0; level < 5; level++)
+                {
+                    float y = 0.24f + level * 0.36f;
+                    site.Detail(steel, x, y, -8.25f, 1.05f, 0.02f, 0.4f);
+                    var drink = packs[(i * 3 + level) % packs.Length];
+                    for (int k = 0; k < 8; k++)
+                    {
+                        if (k == 4) drink = packs[(i + level * 5 + 2) % packs.Length];
+                        var foot = site.At(x - 0.46f + k * 0.13f, y + 0.01f, -8.14f);
+                        bag.Tube(drink, new[] { foot, foot + Vector3.up * 0.2f }, 0.042f, 7);
+                        bag.Tube(drink, new[] { foot + Vector3.up * 0.2f, foot + Vector3.up * 0.28f }, 0.042f, 7, 0.016f);
+                    }
+                }
+                var pane = site.Solid("StoreGlass", x, 1.12f, -7.86f, 1.08f, 1.85f, 0.02f, StoreGlass());
+                pane.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                site.Detail(steel, x + 0.44f, 1.15f, -7.82f, 0.03f, 0.5f, 0.05f);
+            }
+
+            // Counter with a wall of small things behind it
+            site.Solid("Counter", 4.1f, 0.5f, -2.9f, 3.6f, 1f, 0.7f, Mat("DoorTeal", 0.16f, 0.48f, 0.48f));
+            site.Solid("Counter", 4.1f, 1.03f, -2.9f, 3.8f, 0.06f, 0.85f, Mat("Trim", 0.95f, 0.91f, 0.82f));
+            site.Solid("StoreSide", 4.1f, 1.6f, -5.1f, 4.2f, 3.2f, 0.12f, Mat("StoreWall", 0.82f, 0.86f, 0.84f, 0.3f));
+            for (int level = 0; level < 4; level++)
+            {
+                site.Detail(steel, 4.1f, 1.1f + level * 0.42f, -4.9f, 3.6f, 0.03f, 0.3f);
+                Row(2.4f, 5.8f, 1.115f + level * 0.42f, -4.9f, 0.3f);
+            }
+            for (int i = 0; i < 5; i++) site.Detail(packs[i], 2.75f + i * 0.17f, 1.14f, -2.7f, 0.13f, 0.16f, 0.16f);
+
+            // Light panels
+            var panel = ArtLibrary.Tube("StorePanel", new Color(0.92f, 1f, 0.97f));
+            panel.SetFloat("_Power", 2f);
+            foreach (float x in new[] { -3.7f, 0f, 3.9f })
+            {
+                foreach (float z in new[] { -2.2f, -6.4f }) site.Detail(panel, x, 3.36f, z, 1.5f, 0.04f, 0.5f);
+            }
+            foreach (var spot in new[] { new Vector3(-3.2f, 2.9f, -4.3f), new Vector3(3f, 2.9f, -2.4f) })
+            {
+                var light = new GameObject("StoreLight").AddComponent<Light>();
+                light.transform.SetParent(site.Root);
+                light.transform.position = site.At(spot.x, spot.y, spot.z);
+                light.type = LightType.Point;
+                light.color = new Color(0.90f, 1f, 0.97f);
+                light.intensity = 9f;
+                light.range = 9f;
+            }
+
+            var keeper = new GameObject("Yuli").transform;
+            keeper.SetParent(site.Root);
+            keeper.SetPositionAndRotation(site.At(3.9f, 0.02f, -3.8f), site.Turn);
+            Character(keeper, new Look
+            {
+                Skin = Mat("SkinTan", 0.72f, 0.49f, 0.35f), Shirt = Mat("Trim", 0.95f, 0.91f, 0.82f), Legs = Mat("Jeans", 0.24f, 0.34f, 0.50f),
+                Hair = Mat("HairPurple", 0.48f, 0.26f, 0.62f), Width = 1f
+            });
+            // The register is part of the shop, so the counter can be used from any angle.
+            var register = Box("Register", keeper, site.At(4.9f, 1.2f, -2.95f), new Vector3(0.45f, 0.3f, 0.4f), dark, isStatic: false);
+            register.transform.rotation = site.Turn;
+            var screen = Box("RegisterScreen", keeper, site.At(4.9f, 1.45f, -3.0f), new Vector3(0.36f, 0.22f, 0.05f), cold, solid: false, isStatic: false);
+            screen.transform.rotation = site.Turn;
+            keeper.gameObject.AddComponent<Shop>().Configure("Yuli", new[]
+            {
+                new ShopOffer { item = goods.Brisa.ingredient, count = 1, price = 6 },
+                new ShopOffer { item = goods.Bags, count = 30, price = 7 },
+                new ShopOffer { item = goods.Syrup, count = 1, price = 2 },
+                new ShopOffer { item = goods.Mint, count = 1, price = 2 },
+                new ShopOffer { item = goods.Coconut, count = 1, price = 2 },
+                new ShopOffer { item = goods.Coral.ingredient, count = 1, price = 12, requires = Unlock.Coral },
+                new ShopOffer { item = goods.Trueno.ingredient, count = 1, price = 19, requires = Unlock.Trueno }
+            }, goods.Brisa.ingredient, goods.Bags);
+        }
+
+        /// <summary>A parked patrol car: black with white doors and a bar of lights on the roof.</summary>
+        static void PatrolCar(Transform group, Vector3 position, float yaw, TownDirectory town, LawSystem law)
+        {
+            Car(group, position, yaw, Mat("PatrolBlack", 0.07f, 0.075f, 0.085f));
+            var site = new Site(group, "Patrol Car", position, yaw);
+            var white = Mat("PatrolWhite", 0.90f, 0.91f, 0.92f, 0.7f);
+            var decal = Mat("PatrolDecal", 1f, 1f, 1f, 0.6f);
+            decal.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Art/Signs/Patrulla.png"));
+            var black = Mat("CarTrim", 0.06f, 0.06f, 0.065f, 0.35f);
+            var steel = Mat("Metal", 0.24f, 0.27f, 0.29f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                site.Detail(white, s * 0.884f, 0.66f, -0.2f, 0.016f, 0.44f, 1.9f);
+                bag.Pane(decal, site.At(s * 0.8935f, 0.68f, -0.2f), site.Facing(s, 0f, 0f), 1.6f, 0.4f);
+                site.Detail(black, s * 0.45f, 0.55f, 2.42f, 0.07f, 0.55f, 0.08f);
+            }
+            site.Detail(white, 0f, 1.46f, -0.34f, 1.12f, 0.02f, 1.28f);
+            foreach (float y in new[] { 0.45f, 0.62f, 0.8f }) site.Detail(black, 0f, y, 2.44f, 1.25f, 0.06f, 0.06f);
+            site.Detail(steel, 0f, 1.5f, -0.25f, 1.1f, 0.05f, 0.3f);
+            site.Detail(white, 0f, 1.57f, -0.25f, 0.24f, 0.12f, 0.24f);
+
+            GameObject Lamp(float x, string name, Color color)
+            {
+                site.Detail(Mat(name + "Lens", color.r * 0.35f, color.g * 0.35f, color.b * 0.35f, 0.9f), x, 1.57f, -0.25f, 0.42f, 0.11f, 0.24f);
+                var holder = new GameObject(name);
+                holder.transform.SetParent(site.Root);
+                holder.transform.position = site.At(x, 1.57f, -0.25f);
+                var bulb = Part(holder.transform, Vector3.zero, new Vector3(0.43f, 0.12f, 0.25f), ArtLibrary.Tube(name, color));
+                bulb.rotation = site.Turn;
+                var light = Child("Light", holder.transform, new Vector3(0f, 0.7f, 0f)).gameObject.AddComponent<Light>();
+                light.type = LightType.Point;
+                light.color = color;
+                light.intensity = 22f;
+                light.range = 15f;
+                holder.SetActive(false);
+                return holder;
+            }
+            var red = Lamp(-0.34f, "PoliceRed", new Color(1f, 0.08f, 0.06f));
+            var blue = Lamp(0.34f, "PoliceBlue", new Color(0.08f, 0.25f, 1f));
+            site.Root.gameObject.AddComponent<PoliceLights>().Configure(town, law, red, blue);
+            site.Root.position = position;
+            red.transform.position = site.At(-0.34f, 1.57f, -0.25f);
+            blue.transform.position = site.At(0.34f, 1.57f, -0.25f);
         }
 
         static void Dumpster(Transform group, Vector3 position, float yaw)

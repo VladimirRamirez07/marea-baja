@@ -92,7 +92,9 @@ namespace MareaBaja.Gameplay
 
         void ShowContacts(TownDirectory town)
         {
-            foreach (var neighbor in town.Neighbors.Where(n => n.Relationship.IsKnown))
+            var area = AddTownSwitch(town.Player.position);
+            var residents = town.Neighbors.Where(n => n.HomeTown == area).ToArray();
+            foreach (var neighbor in residents.Where(n => n.Relationship.IsKnown))
             {
                 string taste = neighbor.KnowsTaste ? $"Le gusta: {neighbor.Profile.likedAdditive.DisplayName}" : string.Empty;
                 var row = Row(content, neighbor.Profile.displayName, taste);
@@ -105,18 +107,25 @@ namespace MareaBaja.Gameplay
                 bar.Add(fill);
                 row.Add(bar);
             }
-            int strangers = town.Neighbors.Count(n => !n.Relationship.IsKnown);
+            int strangers = residents.Count(n => !n.Relationship.IsKnown);
             if (strangers > 0) content.Add(Text(strangers == 1 ? "Queda 1 vecino por conocer" : $"Quedan {strangers} vecinos por conocer", "phone__detail"));
+        }
+
+        /// <summary>A button that changes between the town where the player is and the other one. Returns the one to show.</summary>
+        TownArea AddTownSwitch(Vector3 player)
+        {
+            var here = TownMap.At(player);
+            var away = here == TownMap.Ladrillal ? TownMap.PuertoCalma : TownMap.Ladrillal;
+            var shown = otherTown ? away : here;
+            var change = new Button(() => { otherTown = !otherTown; refreshAt = 0f; }) { text = $"{shown.Name}   (ver {(otherTown ? here : away).Name})", focusable = false };
+            change.AddToClassList("map__switch");
+            content.Add(change);
+            return shown;
         }
 
         void ShowMap(Phone phone)
         {
-            var here = TownMap.At(phone.Owner.transform.position);
-            var away = here == TownMap.Ladrillal ? TownMap.PuertoCalma : TownMap.Ladrillal;
-            var town = otherTown ? away : here;
-            var change = new Button(() => { otherTown = !otherTown; refreshAt = 0f; }) { text = $"{town.Name}   (ver {(otherTown ? here : away).Name})", focusable = false };
-            change.AddToClassList("map__switch");
-            content.Add(change);
+            var town = AddTownSwitch(phone.Owner.transform.position);
             var picture = new MapElement(town == TownMap.Ladrillal ? secondMap : map, town);
             content.Add(picture);
             foreach (var stop in FindObjectsByType<BusStop>(FindObjectsSortMode.None)) picture.AddPoint(stop.transform.position, BusColor, string.Empty);

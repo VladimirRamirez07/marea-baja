@@ -17,8 +17,11 @@ namespace MareaBaja.Gameplay
 
         [SerializeField] Transform body;
         [SerializeField] Animator animator;
+        [SerializeField, Tooltip("Moves while the person talks.")] Transform mouth;
 
         float effectEndsAt;
+        float speaksUntil;
+        Vector3 mouthSize;
         Renderer[] renderers;
         MaterialPropertyBlock tint;
         bool tinted;
@@ -28,13 +31,29 @@ namespace MareaBaja.Gameplay
         public ProductEffect Effect { get; private set; }
         public Transform Body => body;
 
-        public void Configure(Transform bodyRoot, Animator modelAnimator)
+        public void Configure(Transform bodyRoot, Animator modelAnimator, Transform modelMouth = null)
         {
             body = bodyRoot;
             animator = modelAnimator;
+            mouth = modelMouth;
+        }
+
+        void Awake()
+        {
+            if (mouth != null) mouthSize = mouth.localScale;
         }
 
         void Start() => ApplyOffset();
+
+        /// <summary>Moves the mouth for as long as it takes to say the line.</summary>
+        public void Speak(string line) => speaksUntil = Time.time + Mathf.Clamp(line.Length * 0.055f, 0.6f, 5f);
+
+        void MoveMouth()
+        {
+            if (mouth == null) return;
+            float open = Time.time < speaksUntil ? Mathf.Abs(Mathf.Sin(Time.time * 13f)) * (0.6f + 0.4f * Mathf.Sin(Time.time * 5.3f)) : 0f;
+            mouth.localScale = Vector3.Scale(mouthSize, new Vector3(1f - 0.25f * open, 1f + 2.6f * open, 1f));
+        }
 
         /// <summary>People who stand together should not breathe at the same time.</summary>
         void ApplyOffset()
@@ -92,6 +111,7 @@ namespace MareaBaja.Gameplay
                 animator.SetFloat(SpeedValue, Speed, 0.12f, Time.deltaTime);
                 animator.speed = Mathf.Lerp(1f, FastPlayback, shake) * Mathf.Lerp(1f, 0.45f, lift);
             }
+            MoveMouth();
             body.localPosition = Vector3.up * (lift * (0.55f + Mathf.Sin(Time.time * 2.5f) * 0.12f));
             body.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.7f) * 9f * lift, Mathf.Sin(Time.time * 55f) * 3f * shake, Mathf.Cos(Time.time * 1.3f) * 9f * lift);
         }

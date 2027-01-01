@@ -202,7 +202,7 @@ namespace MareaBaja.Gameplay
 
         public void RegisterSale(Vector3 position)
         {
-            if (position.z > SeafrontStart) LowerInfluence(SaleInfluence);
+            if (TownMap.At(position) == TownMap.PuertoCalma && position.z > SeafrontStart) LowerInfluence(SaleInfluence);
         }
 
         public void RegisterPoster()

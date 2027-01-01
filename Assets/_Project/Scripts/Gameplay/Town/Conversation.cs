@@ -48,6 +48,7 @@ namespace MareaBaja.Gameplay
             neighbor.IsTalking = true;
             Line = OpeningLine();
             BuildOptions();
+            neighbor.Speak(Line);
         }
 
         public event Action Changed;
@@ -184,6 +185,7 @@ namespace MareaBaja.Gameplay
         public void Say(string line)
         {
             Line = line;
+            neighbor.Speak(line);
             BuildOptions();
             Changed?.Invoke();
         }
@@ -192,6 +194,7 @@ namespace MareaBaja.Gameplay
         public void Say(string line, IEnumerable<DialogueOption> answers)
         {
             Line = line;
+            neighbor.Speak(line);
             options.Clear();
             options.AddRange(answers);
             Changed?.Invoke();

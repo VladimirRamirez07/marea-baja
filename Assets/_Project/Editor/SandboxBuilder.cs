@@ -67,7 +67,7 @@ namespace MareaBaja.EditorTools
             BuildBusinesses();
             BuildDistricts(goods);
             BuildStreetDetails();
-            BuildLadrillal();
+            BuildLadrillal(goods);
             BuildBounds();
             BakeNavigation();
 
@@ -411,6 +411,24 @@ namespace MareaBaja.EditorTools
             Add("casa-turi", "su casa", -30.6f, 28f, -90f, true);
             Add("casa-gigi", "su casa", -30.6f, -14f, -90f, true);
             Add("casa-nena", "su casa", -49.8f, 5.5f, 90f, true, TerraceHeight);
+            Add("tienda24", "la tienda 24 horas", 168f, -22.7f, 180f);
+            Add("billar", "el billar", 183f, -22.7f, 180f);
+            Add("ferreteria", "la ferretería", 131f, -22.7f, 180f);
+            Add("empeno", "la casa de empeño", 140.5f, -22.7f, 180f);
+            Add("parada-ladrillal", "la parada de Ladrillal", 146.5f, -31.6f, 0f);
+            Add("bodega", "las bodegas", 117.2f, -2f, 90f);
+            Add("piscina", "la piscina del motel", 117f, -41.4f, 180f, height: 0.12f);
+            Add("parque", "el parque", 177f, -49f, 0f, height: 0.04f);
+            Add("casitas", "la esquina de Las Casitas", 203f, 12f, 180f);
+            Add("puente", "el puente", 92f, -22f, 180f);
+            Add("casa-lupe", "su casa", 133.6f, 17.4f, 180f, true);
+            Add("casa-cuca", "su casa", 146.4f, 17.4f, 180f, true);
+            Add("casa-poncho", "su casa", 170.2f, 17.4f, 180f, true);
+            Add("casa-arce", "su casa", 184f, 17.4f, 180f, true);
+            Add("casa-sami", "su casa", 208.4f, -1.9f, 0f, true);
+            Add("casa-ivo", "su casa", 208.4f, 17.4f, 180f, true);
+            Add("cuarto-dante", "su cuarto del motel", 135.3f, -50.4f, 0f, true, 0.07f);
+            Add("casa-memo", "su apartamento", 147.95f, -21.6f, 180f, true);
             return places.ToArray();
         }
 
@@ -425,6 +443,56 @@ namespace MareaBaja.EditorTools
             var khaki = Mat("Khaki", 0.74f, 0.66f, 0.50f);
             var teal = Mat("DoorTeal", 0.16f, 0.48f, 0.48f);
             var red = Mat("AwningRed", 0.82f, 0.30f, 0.26f);
+
+            // Ladrillal: they pay more, and most of them know each other
+            var poncho = Profile("Poncho", goods.Syrup, 19, false, null,
+                "¿Va a llover? Dime la verdad. ¿Va a llover?",
+                "Hola, hola. Mira esa nube. No me gusta esa nube.",
+                "¡Amigo! Contigo hasta un aguacero se disfruta.",
+                new[] { "No me dicen Poncho por la capa. La capa fue después.", "El río subió en 2014. Yo ya tenía las botas puestas.", "Cuando llueve salgo. Ya me compré la capa, hay que usarla.", "El pronóstico dice sol. Por eso ando preocupado." },
+                (8, "puente"), (11, "tienda24"), (14, "parque"), (18, "parada-ladrillal"), (21, "casa-poncho"));
+            var cuca = Profile("Doña Cuca", goods.Coconut, 20, false, poncho,
+                "Joven, límpiese los zapatos antes de hablarme.",
+                "Ah, el muchacho del puente. ¿Y su tío?",
+                "Mi cielo, usted sí es educado. No como los de este pueblo.",
+                new[] { "Nena y yo fuimos compañeras de escuela. Ella copiaba.", "Este barrio era puro monte. Mejor época, menos ruido.", "El de la casa de empeño me quiso comprar la cerca. Con la casa adentro.", "Un poquito de coco y una duerme como bendita." },
+                (7, "casitas"), (10, "tienda24"), (13, "parque"), (17, "casitas"), (20, "casa-cuca"));
+            var ivo = Profile("Ivo", goods.Mint, 21, false, cuca,
+                "Espera, estoy en una llamada. No, no es contigo.",
+                "Dime rápido, me queda cuatro por ciento de batería.",
+                "¡Bro! Te guardé de favorito. El número, digo.",
+                new[] { "Trabajo en línea. ¿En qué? En línea.", "En la mochila llevo tres cargadores. Ninguno sirve.", "El wifi del motel llega hasta la piscina. Coincidencia que yo también.", "Con menta programo el doble. Y borro el triple." },
+                (9, "piscina"), (12, "tienda24"), (15, "casitas"), (18, "billar"), (21, "casa-ivo"));
+            var arce = Profile("Profe Arce", goods.Mint, 22, false, ivo,
+                "Si vienes a empeñar, ese reloj es falso. Lo sé desde aquí.",
+                "Adelante. Toca todo, rompe nada.",
+                "Mi mejor alumno. Y eso que nunca te di clases.",
+                new[] { "Fui profesor de química treinta años. No preguntes más.", "En la casa de empeño hay catorce guitarras. Ningún músico.", "Cada cosa tiene su precio. Las personas también, pero con descuento.", "La menta es lo único que no se puede falsificar. Lo intenté." },
+                (8, "empeno"), (12, "parque"), (14, "empeno"), (18, "billar"), (21, "casa-arce"));
+            var lupe = Profile("Lupe", goods.Coconut, 20, false, arce,
+                "¿Tornillo, tuerca o problema?",
+                "¿Qué se te rompió ahora?",
+                "¡Ese es mi cliente! Hoy no te cobro el consejo.",
+                new[] { "Todo se arregla con cinta. Lo demás se arregla con más cinta.", "El puente cruje de noche. Yo le aprieto los tornillos gratis.", "Memo dice que es peligroso. Le tiene miedo a las palomas.", "Si ves a Brenes, no corras. Le encanta que corran." },
+                (7, "ferreteria"), (12, "tienda24"), (14, "ferreteria"), (18, "puente"), (20, "casa-lupe"));
+            var sami = Profile("Sami", goods.Syrup, 20, false, lupe,
+                "Yo no vi nada. ¿Qué no vi?",
+                "¿Qué lo qué? Habla bajito.",
+                "¡Mi hermano! Lo mío es tuyo. Menos la gorra.",
+                new[] { "La casa rodante del frente no se mueve, pero de noche se le prende la luz.", "Cargo cajas. No pregunto qué tienen. Pesan, eso sí.", "Cruz solo sale de noche. Como los murciélagos, pero con radio.", "Algo dulce y cargo el doble de cajas." },
+                (7, "bodega"), (12, "tienda24"), (14, "bodega"), (19, "billar"), (21, "casa-sami"));
+            var dante = Profile("Dante", goods.Coconut, 23, false, sami,
+                "El bolso es ropa. ¿Por qué me miras el bolso?",
+                "Sigo de paso. Llevo ocho meses de paso.",
+                "Socio, si un día me voy, te aviso. Quizás.",
+                new[] { "El motel tiene piscina. El agua tiene opiniones.", "Nunca desempaco. Da mala suerte.", "En cada pueblo hay un billar. En cada billar, un Memo.", "Me gusta el coco. Me recuerda a un lugar que no puedo decir." },
+                (8, "parada-ladrillal"), (11, "piscina"), (16, "tienda24"), (19, "billar"), (21, "cuarto-dante"));
+            var memo = Profile("Memo", goods.Mint, 24, false, dante,
+                "No me quito los lentes ni para dormir. Siguiente pregunta.",
+                "El de Puerto Calma. Te estaba esperando. Mentira, pero suena bien.",
+                "Aquí mandas tú. Bueno, mando yo, pero te dejo.",
+                new[] { "En este billar nadie pierde. Porque nadie termina la partida.", "La chaqueta es de cuero. De qué animal, no se sabe.", "Ladrillal es serio. Aquí hasta los perros tienen apodo.", "Wílmer me trajo una vez en taxi. Llegamos caminando." },
+                (10, "billar"), (13, "tienda24"), (15, "billar"), (19, "puente"), (20, "billar"), (22, "casa-memo"));
 
             var nena = Profile("Abuela Nena", goods.Coconut, 16, false, null,
                 "Ay, mi amor, ¿tú eres de quién?",
@@ -444,7 +512,7 @@ namespace MareaBaja.EditorTools
                 "¡Hermano de mar! Contigo el agua está más tibia.",
                 new[] { "La ola perfecta pasó ayer. Yo estaba durmiendo.", "Kevin quiso surfear. El mar dijo que no.", "Con coco sabe a vacaciones. Y yo vivo de vacaciones.", "Cuando llueve hay que meterse al mar. Ya estás mojado, entonces no pierdes nada." },
                 (6, "playa"), (11, "pulperia"), (14, "playa"), (19, "malecon"), (21, "casa-turi"));
-            var wilmer = Profile("Wílmer", goods.Mint, 15, false, null,
+            var wilmer = Profile("Wílmer", goods.Mint, 15, false, memo,
                 "¿Taxi? ¿No? Entonces no me tape el parabrisas.",
                 "¿A dónde lo llevo? Broma. El carro no arranca.",
                 "¡Jefe! Para usted la carrera es gratis, cuando el carro prenda.",
@@ -502,8 +570,8 @@ namespace MareaBaja.EditorTools
                 agent.angularSpeed = 260f;
                 agent.stoppingDistance = 0.1f;
                 var customer = root.gameObject.AddComponent<Customer>();
-                customer.Configure(profile, goods.Brisa.packed, town, neighbors.Count);
-                Umbrella(root.Find("Body"), neighbors.Count);
+                customer.Configure(profile, goods.Brisa.packed, town, neighbors.Count % 10);
+                if ((look.Extras & Extras.Raincoat) == 0) Umbrella(root.Find("Body"), neighbors.Count);
                 neighbors.Add(customer);
             }
 
@@ -517,6 +585,21 @@ namespace MareaBaja.EditorTools
             Add(turi, new Look { Skin = dark, Shirt = Mat("WallBlue", 0.45f, 0.62f, 0.74f), Legs = red, Hair = Mat("HairBlond", 0.90f, 0.74f, 0.40f), Style = HairStyle.Spikes, Width = 0.9f });
             Add(gigi, new Look { Skin = tan, Shirt = Mat("Magenta", 0.82f, 0.30f, 0.52f), Legs = black, Hair = Mat("HairPurple", 0.48f, 0.26f, 0.62f), Style = HairStyle.Bun, Width = 1f });
             Add(nena, new Look { Skin = light, Shirt = Mat("WallMint", 0.55f, 0.78f, 0.68f), Legs = Mat("WallLilac", 0.68f, 0.58f, 0.74f), Hair = Mat("HairGray", 0.72f, 0.72f, 0.74f), Style = HairStyle.Bun, Width = 1.1f });
+
+            var gray = Mat("HairGray", 0.72f, 0.72f, 0.74f);
+            var brown = Mat("HairBrown", 0.26f, 0.16f, 0.10f);
+            var charcoal = Mat("ClothCharcoal", 0.17f, 0.18f, 0.20f);
+            var olive = Mat("ClothOlive", 0.33f, 0.38f, 0.22f);
+            var wine = Mat("ClothWine", 0.45f, 0.16f, 0.20f);
+            var navy = Mat("ClothNavy", 0.14f, 0.19f, 0.32f);
+            Add(memo, new Look { Skin = light, Shirt = Mat("Leather", 0.10f, 0.095f, 0.10f, 0.55f), Legs = jeans, Hair = brown, Width = 1.1f, Extras = Extras.Sunglasses });
+            Add(dante, new Look { Skin = tan, Shirt = navy, Legs = charcoal, Hair = black, Width = 1.05f, Extras = Extras.Duffel, Accent = Mat("Duffel", 0.25f, 0.24f, 0.21f) });
+            Add(sami, new Look { Skin = dark, Shirt = wine, Legs = olive, Hair = black, Width = 1f, Extras = Extras.Beanie, Accent = charcoal });
+            Add(lupe, new Look { Skin = tan, Shirt = Mat("Flannel", 0.62f, 0.15f, 0.13f), Legs = jeans, Hair = brown, Style = HairStyle.Bun, Width = 1f });
+            Add(arce, new Look { Skin = light, Shirt = charcoal, Legs = Mat("Apron", 0.30f, 0.27f, 0.21f), Hair = gray, Width = 1.05f, Extras = Extras.Glasses | Extras.Beard });
+            Add(ivo, new Look { Skin = light, Shirt = olive, Legs = charcoal, Hair = brown, Width = 0.95f, Extras = Extras.Backpack });
+            Add(cuca, new Look { Skin = tan, Shirt = Mat("WallLilac", 0.68f, 0.58f, 0.74f), Legs = navy, Hair = gray, Width = 1.15f, Extras = Extras.Raincoat, Accent = Mat("CoatBlue", 0.20f, 0.42f, 0.62f, 0.7f) });
+            Add(poncho, new Look { Skin = dark, Shirt = Mat("WallBlue", 0.45f, 0.62f, 0.74f), Legs = charcoal, Hair = black, Width = 1f, Extras = Extras.Raincoat, Accent = Mat("CoatYellow", 0.95f, 0.72f, 0.08f, 0.7f) });
             return neighbors.ToArray();
         }
 
@@ -556,6 +639,7 @@ namespace MareaBaja.EditorTools
                 var root = new GameObject(name).transform;
                 root.SetParent(group);
                 root.position = route[0];
+                look.Extras |= Extras.Badge;
                 Character(root, look);
                 var agent = root.gameObject.AddComponent<NavMeshAgent>();
                 agent.radius = 0.3f;
@@ -587,12 +671,24 @@ namespace MareaBaja.EditorTools
                 new Vector3(12f, Curb, -32f), new Vector3(0f, Curb, -36.5f), new Vector3(-12f, Curb, -32f), new Vector3(-31.2f, Curb, -19f), new Vector3(-31.2f, Curb, 33f), new Vector3(-31.2f, Curb, -19f),
                 new Vector3(0f, 0f, -27f), new Vector3(31.2f, Curb, -19f), new Vector3(31.2f, Curb, 33f), new Vector3(31.2f, Curb, -19f));
 
+            var skin = Mat("SkinTan", 0.72f, 0.49f, 0.35f);
+            var hair = Mat("HairBlack", 0.12f, 0.10f, 0.10f);
+            var brenes = Add("Oficial Brenes", false, new Look { Skin = Mat("SkinLight", 0.93f, 0.74f, 0.58f), Shirt = navy, Legs = navy, Hair = hair, Style = HairStyle.PoliceCap, Width = 1.1f },
+                new Vector3(176f, Curb, -31.8f), new Vector3(150f, Curb, -31.8f), new Vector3(128f, Curb, -31.8f), new Vector3(128f, Curb, -22.3f), new Vector3(153f, Curb, -22.3f), new Vector3(191f, Curb, -22.3f), new Vector3(191f, Curb, -31.8f));
+            var solis = Add("Oficial Solís", false, new Look { Skin = skin, Shirt = navy, Legs = navy, Hair = Mat("HairBrown", 0.26f, 0.16f, 0.10f), Style = HairStyle.PoliceCap, Width = 1f },
+                new Vector3(200.8f, Curb, -21f), new Vector3(200.8f, Curb, 2f), new Vector3(228f, Curb, 2f), new Vector3(228f, Curb, 11.8f), new Vector3(164f, Curb, 11.8f), new Vector3(127f, Curb, 11.8f), new Vector3(127f, Curb, 2.2f), new Vector3(153f, Curb, 2.2f), new Vector3(190f, Curb, 2.2f));
+            var cruz = Add("Cabo Cruz", true, new Look { Skin = skin, Shirt = navy, Legs = navy, Hair = hair, Style = HairStyle.PoliceCap, Width = 1.2f },
+                new Vector3(190f, Curb, -31.8f), new Vector3(190f, Curb, -22.3f), new Vector3(127f, Curb, -22.3f), new Vector3(117.3f, Curb, -20f), new Vector3(117.3f, Curb, 22f), new Vector3(127f, Curb, 11.8f), new Vector3(163f, Curb, 11.8f), new Vector3(163f, Curb, -20f));
+
             var home = new Bounds(new Vector3(-10f, 1.7f, 0f), new Vector3(6.9f, 3.6f, 7f));
-            law.Configure(town, interactor, new[] { obando, rojas, mena }, home, new Vector3(-9.5f, Curb + 0.05f, 0f), ~((1 << PlayerLayer) | (1 << 2)));
+            law.Configure(town, interactor, new[] { obando, rojas, mena, brenes, solis, cruz }, home, new Vector3(-9.5f, Curb + 0.05f, 0f), ~((1 << PlayerLayer) | (1 << 2)));
             Assign(interactor, ("law", law));
+            PatrolCar(group, new Vector3(179.5f, 0f, -29.4f), -90f, town, law);
+            PatrolCar(group, new Vector3(160.6f, 0f, -44f), 0f, town, law);
 
             var homes = new (string place, string resident)[] { ("casa-chispa", "Chispa"), ("casa-nico", "Nico"), ("casa-flor", "Flor"), ("casa-beto", "Beto"), ("hotel", "Kevin"),
-                ("casa-nato", "Ñato"), ("casa-wilmer", "Wílmer"), ("casa-turi", "Turi"), ("casa-gigi", "Gigi"), ("casa-nena", "Abuela Nena") };
+                ("casa-nato", "Ñato"), ("casa-wilmer", "Wílmer"), ("casa-turi", "Turi"), ("casa-gigi", "Gigi"), ("casa-nena", "Abuela Nena"),
+                ("casa-lupe", "Lupe"), ("casa-cuca", "Doña Cuca"), ("casa-poncho", "Poncho"), ("casa-arce", "Profe Arce"), ("casa-sami", "Sami"), ("casa-ivo", "Ivo"), ("cuarto-dante", "Dante"), ("casa-memo", "Memo") };
             foreach (var (placeId, resident) in homes)
             {
                 var place = town.FindPlace(placeId).transform;
