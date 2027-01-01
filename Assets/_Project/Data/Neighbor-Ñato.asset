@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: "Neighbor-\xD1ato"
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: "\xD1ato"
+  likedAdditive: {fileID: 11400000, guid: 206150559ab6bd548845f741e70eef56, type: 2}
+  basePrice: 14
+  knownFromStart: 0
+  introduces: {fileID: 11400000, guid: c3eb0d77a6bb15d4e9105f7bfc99069c, type: 2}
+  routine:
+  - hour: 7
+    placeId: astillero
+  - hour: 12
+    placeId: taxis
+  - hour: 14
+    placeId: astillero
+  - hour: 18
+    placeId: esquina
+  - hour: 21
+    placeId: casa-nato
+  strangerLine: "Aqu\xED se trabaja. \xBFVienes a cargar o a estorbar?"
+  greeting: "Habla r\xE1pido, que tengo un barco al rev\xE9s."
+  friendGreeting: "\xA1Ese es mi compa! Oigan, a este no le cobren."
+  smallTalk:
+  - "Arreglo barcos. Los barcos no me arreglan a m\xED."
+  - "Beto trabaj\xF3 aqu\xED. Lo encontramos dormido en tres lanchas distintas."
+  - "Los Cangrejos quieren el astillero tambi\xE9n. Que vengan."
+  - "Esa gr\xFAa no se mueve desde 2009. Le tenemos cari\xF1o."

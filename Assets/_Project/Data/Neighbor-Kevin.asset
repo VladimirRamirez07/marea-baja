@@ -16,7 +16,7 @@ MonoBehaviour:
   likedAdditive: {fileID: 11400000, guid: 8979d57bb58dab646bd066688e031112, type: 2}
   basePrice: 17
   knownFromStart: 0
-  introduces: {fileID: 0}
+  introduces: {fileID: 11400000, guid: fac212d56198cff4aa6cf52133e5f216, type: 2}
   routine:
   - hour: 9
     placeId: malecon
