@@ -56,6 +56,7 @@ namespace MareaBaja.Tests
                 agent.Warp(town.FindPlace(from).transform.position);
                 var path = new NavMeshPath();
                 NavMesh.SamplePosition(town.FindPlace(to).transform.position, out var end, 1f, NavMesh.AllAreas);
+                Streets.Go(agent, end.position, calm: true);
                 Assert.IsTrue(agent.CalculatePath(end.position, path), to);
                 float onRoad = 0f;
                 for (int i = 1; i < path.corners.Length; i++)

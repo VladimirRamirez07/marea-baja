@@ -18,7 +18,7 @@ namespace MareaBaja.Gameplay
 
         /// <summary>
         /// A calm person takes care of the traffic. Somebody who runs takes the shortest way.
-        /// The costs go with every destination because Unity forgets them when it makes the agent again.
+        /// The costs go with every destination because Unity forgets them after a Warp or when the agent is made again.
         /// </summary>
         public static void Go(NavMeshAgent agent, Vector3 target, bool calm)
         {
