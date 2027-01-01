@@ -48,7 +48,7 @@ namespace MareaBaja.Tests
         public IEnumerator EveryNeighborHasADoorAndEveryRoutineStopExists()
         {
             var doors = Object.FindObjectsByType<HomeDoor>(FindObjectsSortMode.None);
-            Assert.AreEqual(10, town.Neighbors.Count);
+            Assert.AreEqual(18, town.Neighbors.Count);
             foreach (var neighbor in town.Neighbors)
             {
                 Assert.AreEqual(1, doors.Count(d => d.Resident == neighbor), neighbor.Profile.displayName);
@@ -85,6 +85,38 @@ namespace MareaBaja.Tests
 
             town.SkipTime(town.Clock.MinutesUntil(22f));
             Assert.IsFalse(from.CanInteract(player), "No bus during the curfew");
+        }
+
+        [UnityTest]
+        public IEnumerator TheStoreInLadrillalSells()
+        {
+            var store = Object.FindObjectsByType<Shop>(FindObjectsSortMode.None).Single(s => s.Keeper == "Yuli");
+            Assert.AreEqual(TownMap.Ladrillal, TownMap.At(store.transform.position));
+            var path = new NavMeshPath();
+            Assert.IsTrue(NavMesh.SamplePosition(store.transform.position + store.transform.forward * 2.4f, out var counter, 1f, NavMesh.AllAreas));
+            NavMesh.CalculatePath(new Vector3(160f, 0f, -27f), counter.position, NavMesh.AllAreas, path);
+            Assert.AreEqual(NavMeshPathStatus.PathComplete, path.status, "The entrance is open");
+
+            int cash = player.Wallet.Wallet.Cash;
+            store.Interact(player);
+            Assert.IsTrue(store.Buy(1));
+            Assert.AreEqual(cash - 7, player.Wallet.Wallet.Cash);
+            store.Close();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator PatrolCarsFlashAtNight()
+        {
+            player.Input.Motor.Teleport(new Vector3(176f, 0.2f, -24f), 180f);
+            yield return null;
+            var cars = Object.FindObjectsByType<PoliceLights>(FindObjectsSortMode.None);
+            Assert.AreEqual(2, cars.Length);
+            Assert.IsTrue(cars.All(c => !c.IsOn));
+            town.SkipTime(town.Clock.MinutesUntil(19.5f));
+            yield return null;
+            yield return null;
+            Assert.IsTrue(cars.All(c => c.IsOn));
         }
 
         [UnityTest]

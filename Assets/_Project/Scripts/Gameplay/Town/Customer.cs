@@ -65,6 +65,11 @@ namespace MareaBaja.Gameplay
 
         public bool CanInteract(Interactor interactor) => !IsIndoors;
 
+        /// <summary>The town where this neighbor sleeps.</summary>
+        public TownArea HomeTown => TownMap.At(town.FindPlace(profile.PlaceAt(0f)).transform.position);
+
+        public void Speak(string line) => animator.Speak(line);
+
         public void Interact(Interactor interactor)
         {
             animator.Wave();

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: Neighbor-Dante
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: Dante
+  likedAdditive: {fileID: 11400000, guid: 3ac5bde9f4fb00341a93e76ff7c2ddae, type: 2}
+  basePrice: 23
+  knownFromStart: 0
+  introduces: {fileID: 11400000, guid: 71ed6a03b3db18547bdc228d631d993b, type: 2}
+  routine:
+  - hour: 8
+    placeId: parada-ladrillal
+  - hour: 11
+    placeId: piscina
+  - hour: 16
+    placeId: tienda24
+  - hour: 19
+    placeId: billar
+  - hour: 21
+    placeId: cuarto-dante
+  strangerLine: "El bolso es ropa. \xBFPor qu\xE9 me miras el bolso?"
+  greeting: Sigo de paso. Llevo ocho meses de paso.
+  friendGreeting: "Socio, si un d\xEDa me voy, te aviso. Quiz\xE1s."
+  smallTalk:
+  - El motel tiene piscina. El agua tiene opiniones.
+  - Nunca desempaco. Da mala suerte.
+  - En cada pueblo hay un billar. En cada billar, un Memo.
+  - Me gusta el coco. Me recuerda a un lugar que no puedo decir.

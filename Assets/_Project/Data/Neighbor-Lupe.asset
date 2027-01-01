@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: Neighbor-Lupe
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: Lupe
+  likedAdditive: {fileID: 11400000, guid: 3ac5bde9f4fb00341a93e76ff7c2ddae, type: 2}
+  basePrice: 20
+  knownFromStart: 0
+  introduces: {fileID: 11400000, guid: 439c6fb2e11fe004b9e09fab20c87a00, type: 2}
+  routine:
+  - hour: 7
+    placeId: ferreteria
+  - hour: 12
+    placeId: tienda24
+  - hour: 14
+    placeId: ferreteria
+  - hour: 18
+    placeId: puente
+  - hour: 20
+    placeId: casa-lupe
+  strangerLine: "\xBFTornillo, tuerca o problema?"
+  greeting: "\xBFQu\xE9 se te rompi\xF3 ahora?"
+  friendGreeting: "\xA1Ese es mi cliente! Hoy no te cobro el consejo."
+  smallTalk:
+  - "Todo se arregla con cinta. Lo dem\xE1s se arregla con m\xE1s cinta."
+  - El puente cruje de noche. Yo le aprieto los tornillos gratis.
+  - Memo dice que es peligroso. Le tiene miedo a las palomas.
+  - Si ves a Brenes, no corras. Le encanta que corran.

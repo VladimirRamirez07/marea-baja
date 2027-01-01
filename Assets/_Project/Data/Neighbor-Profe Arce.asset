@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: Neighbor-Profe Arce
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: Profe Arce
+  likedAdditive: {fileID: 11400000, guid: 206150559ab6bd548845f741e70eef56, type: 2}
+  basePrice: 22
+  knownFromStart: 0
+  introduces: {fileID: 11400000, guid: 53ec9cfe138dbcd48a9777747ee88956, type: 2}
+  routine:
+  - hour: 8
+    placeId: empeno
+  - hour: 12
+    placeId: parque
+  - hour: 14
+    placeId: empeno
+  - hour: 18
+    placeId: billar
+  - hour: 21
+    placeId: casa-arce
+  strangerLine: "Si vienes a empe\xF1ar, ese reloj es falso. Lo s\xE9 desde aqu\xED."
+  greeting: Adelante. Toca todo, rompe nada.
+  friendGreeting: Mi mejor alumno. Y eso que nunca te di clases.
+  smallTalk:
+  - "Fui profesor de qu\xEDmica treinta a\xF1os. No preguntes m\xE1s."
+  - "En la casa de empe\xF1o hay catorce guitarras. Ning\xFAn m\xFAsico."
+  - "Cada cosa tiene su precio. Las personas tambi\xE9n, pero con descuento."
+  - "La menta es lo \xFAnico que no se puede falsificar. Lo intent\xE9."

@@ -17,6 +17,8 @@ namespace MareaBaja.EditorTools
             public Material Skin, Shirt, Legs, Hair;
             public HairStyle Style;
             public float Width;
+            public Extras Extras;
+            public Material Accent;
         }
 
         enum Role { Shirt, Legs, Hair, Skin }
@@ -44,7 +46,19 @@ namespace MareaBaja.EditorTools
             ["Guard B"] = ("Man_Punk", "Man_Punk", 1.04f),
             ["Tono"] = ("Man_Casual", "Man_Beach", 1f),
             ["Pulga"] = ("Woman_Worker", "Woman_Casual", 0.95f),
-            ["Mosca"] = ("Man_Casual_Hoodie", "Man_Casual", 0.95f)
+            ["Mosca"] = ("Man_Casual_Hoodie", "Man_Casual", 0.95f),
+            ["Yuli"] = ("Woman_Worker", "Woman_Casual", 0.97f),
+            ["Memo"] = ("Man_Punk", "Man_Suit", 1.04f),
+            ["Lupe"] = ("Woman_Suit", "Woman_Soldier", 1f),
+            ["Profe Arce"] = ("Man_Farmer", "Man_Suit", 0.99f),
+            ["Sami"] = ("Man_Casual_Hoodie", "Man_Casual", 0.98f),
+            ["Dante"] = ("Man_Casual_Hoodie", "Man_Beach", 1.03f),
+            ["Poncho"] = ("Man_Casual", "Man_Casual_Hoodie", 0.97f),
+            ["Ivo"] = ("Man_Punk", "Man_Casual_Hoodie", 1f),
+            ["Doña Cuca"] = ("Woman_Formal", "Woman_Suit", 0.92f),
+            ["Oficial Brenes"] = ("Man_Casual", "Man_Suit", 1.03f),
+            ["Oficial Solís"] = ("Woman_Soldier", "Woman_Casual", 1f),
+            ["Cabo Cruz"] = ("Man_Casual", "Man_Casual_Hoodie", 1.05f)
         };
 
         /// <summary>Which original colors of each part change to the colors of the character.</summary>
@@ -100,13 +114,16 @@ namespace MareaBaja.EditorTools
                 skin.updateWhenOffscreen = false;
             }
             Headwear(bones, look, root, headName);
+            var headSkin = skins.First(s => s.name.EndsWith("_Head"));
+            var mouth = Face(root, bones, headSkin, look, headSkin.sharedMaterials.Select(m => m.name).Contains("Person-31251C") ? "Person-31251C" : string.Empty);
+            Dress(root, bones, skins, look);
 
             var animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
             animator.runtimeAnimatorController = Movements(bodyName.StartsWith("Woman") ? "Woman_Casual" : "Man_Casual_Hoodie");
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.CullCompletely;
-            root.gameObject.AddComponent<CharacterAnimator>().Configure(body, animator);
+            root.gameObject.AddComponent<CharacterAnimator>().Configure(body, animator, mouth);
         }
 
         static Material Dye(string model, string part, Material original, Look look)
@@ -124,6 +141,7 @@ namespace MareaBaja.EditorTools
                 color = Of(look.Skin) * (name == "Skin" ? 1f : 0.88f);
                 smoothness = 0.35f;
             }
+            else if (part == "Feet" && look.Style == HairStyle.PoliceCap) color = new Color(0.10f, 0.10f, 0.11f);
             else if (name == "Hair" || name == "DarkBrown") color = Of(look.Hair);
             else if (name == "Eyebrows" || name == "Hair_Brown") color = Of(look.Hair) * 0.7f;
             // The helmet of the worker becomes the cap of the sergeant.
@@ -163,6 +181,7 @@ namespace MareaBaja.EditorTools
                 brim.localRotation = Quaternion.Euler(10f, 0f, 0f);
                 if (police) Part(pivot, new Vector3(0f, 0.20f, 0.13f), new Vector3(0.05f, 0.05f, 0.012f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f));
             }
+            if ((look.Extras & Extras.BackwardsCap) != 0) pivot.rotation *= Quaternion.Euler(0f, 180f, 0f);
             pivot.SetParent(head, true);
         }
 
