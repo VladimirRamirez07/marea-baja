@@ -22,12 +22,19 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 8ae0ac7c4c8890b4fb71f0ec4c77f796, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Clouds: 0.46
     - _DiscSize: 0.045
     - _Stars: 0
     m_Colors:
+    - _CloudColor: {r: 1, g: 0.974493, b: 0.9590066, a: 1}
+    - _CloudShade: {r: 0.65635616, g: 0.695404, b: 0.7726711, a: 1}
     - _DiscColor: {r: 1, g: 0.9381163, b: 0.8126299, a: 1}
     - _DiscDirection: {r: 0.6160958, g: 0.5942831, b: -0.51696575, a: 0}
     - _GroundColor: {r: 0.6000309, g: 0.6517704, b: 0.6708234, a: 0.75}
