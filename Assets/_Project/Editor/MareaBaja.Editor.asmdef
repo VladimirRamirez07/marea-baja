@@ -1,7 +1,7 @@
 {
     "name": "MareaBaja.Editor",
     "rootNamespace": "MareaBaja.EditorTools",
-    "references": ["MareaBaja.Core", "MareaBaja.Gameplay", "Unity.InputSystem"],
+    "references": ["MareaBaja.Core", "MareaBaja.Gameplay", "Unity.InputSystem", "Unity.AI.Navigation"],
     "includePlatforms": ["Editor"],
     "autoReferenced": true
 }

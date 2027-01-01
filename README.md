@@ -2,7 +2,7 @@
 
 Open-world 3D tycoon and stealth game set in a fictional tropical coastal neighborhood. Start with one rented room and no money, build an underground business, learn the routines of your neighbors, and stay ahead of the police.
 
-**Status:** Phase 2, core business loop
+**Status:** Phase 3, neighbors with routines and conversations
 
 **Engine:** Unity 6.3 LTS (6000.3.31f1), URP, C#
 
@@ -33,7 +33,9 @@ The design document (in Spanish) is in [docs/GDD.md](docs/GDD.md).
 1. Pick up the algae and bags in your room, or buy them from Dona Mirna across the street.
 2. Mix at the pot: stop the needle inside the light band three times. Hold mint or syrup to add it.
 3. Bag the result at the press.
-4. Sell to the neighbors. Each one prefers a different additive and pays more for it.
+4. Talk to the neighbors to sell. Each one prefers a different additive and pays more for it.
+5. Win over strangers with a free sample, check orders on the phone and deliver on time to build trust.
+6. Keep spare goods in the chest and sleep from 20:00 to skip the night.
 
 ## Controls
 
@@ -46,6 +48,7 @@ The design document (in Spanish) is in [docs/GDD.md](docs/GDD.md).
 | Interact | E | West button |
 | Drop item | G | D-pad down |
 | Flashlight | F | D-pad up |
+| Phone | Tab | Select |
 | Select slot | 1 to 8, mouse wheel | Shoulders |
 | Pause | Esc | Start |
 

@@ -68,14 +68,24 @@ namespace MareaBaja.Tests
             yield return Wait(0.35f);
             Assert.IsFalse(interactor.TryInteract(), "Nothing left to pack");
 
-            var nico = Object.FindObjectsByType<Customer>(FindObjectsSortMode.None).Single(c => c.CustomerName == "Nico");
-            yield return Face(nico.transform.position + nico.transform.forward * 1.5f, nico.transform.position + Vector3.up * 1.2f);
-            Assert.AreSame(nico, interactor.Current);
-            Assert.IsTrue(interactor.TryInteract());
-            Assert.AreEqual(cashAfterShopping + 23, wallet.Cash, "Excellent and with the additive he likes");
-            Assert.IsFalse(interactor.TryInteract(), "He has enough for now");
+            var nico = Object.FindAnyObjectByType<TownDirectory>().Neighbors.Single(n => n.Profile.displayName == "Nico");
+            int trust = nico.Relationship.Trust;
+            var talk = new Conversation(nico, interactor);
+            int offer = nico.OfferFor(hotbar.Peek(nico.Product));
+            Assert.AreEqual(24, offer, "Excellent, with the additive he likes and a little trust");
+            Choose(talk, "Vender");
+            Assert.AreEqual(cashAfterShopping + offer, wallet.Cash);
+            Assert.AreEqual(trust + 5, nico.Relationship.Trust);
+            Assert.IsFalse(talk.Options.Single(o => o.Label.StartsWith("Vender")).Enabled, "He has enough for now");
             yield return null;
             Assert.IsTrue(nico.IsFloating);
+        }
+
+        static void Choose(Conversation talk, string label)
+        {
+            int index = talk.Options.ToList().FindIndex(o => o.Label.StartsWith(label));
+            Assert.IsTrue(index >= 0 && talk.Options[index].Enabled, label);
+            talk.Choose(index);
         }
 
         [UnityTest]

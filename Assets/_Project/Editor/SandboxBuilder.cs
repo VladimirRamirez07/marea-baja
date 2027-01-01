@@ -1,8 +1,11 @@
+using System.Collections.Generic;
 using MareaBaja.Core;
 using MareaBaja.Gameplay;
+using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
@@ -22,6 +25,7 @@ namespace MareaBaja.EditorTools
         }
 
         static Transform level;
+        static readonly List<Light> lamps = new List<Light>();
 
         [MenuItem("Marea Baja/Rebuild Sandbox")]
         public static void Build()
@@ -42,7 +46,8 @@ namespace MareaBaja.EditorTools
                 Packed = BuildItem("BrisaEmpacada", "Bolsita de Brisa", new Color(0.20f, 0.55f, 0.90f), 20, PouchVisual, hasQuality: true)
             };
 
-            BuildSun();
+            lamps.Clear();
+            BuildSky(out var sun, out var moon);
             level = new GameObject("Level").transform;
             BuildGround();
             BuildRoom(goods);
@@ -50,11 +55,12 @@ namespace MareaBaja.EditorTools
             BuildBlocks();
             BuildProps();
             BuildBounds();
+            BakeNavigation();
 
             var player = BuildPlayer();
             player.transform.SetPositionAndRotation(new Vector3(-10f, Curb + 0.05f, 0f), Quaternion.Euler(0f, 90f, 0f));
-            BuildHud(player, goods);
-            BuildCustomers(goods);
+            var town = BuildTown(goods, player, sun, moon);
+            BuildHud(player, goods, town);
 
             string path = Root + "/Scenes/" + SceneNames.Sandbox + ".unity";
             EditorSceneManager.SaveScene(scene, path);
@@ -65,20 +71,32 @@ namespace MareaBaja.EditorTools
 
         // World
 
-        static void BuildSun()
+        static void BuildSky(out Light sun, out Light moon)
         {
-            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.93f, 0.80f);
-            sun.intensity = 1.6f;
             sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
+            moon = new GameObject("Moon").AddComponent<Light>();
+            moon.type = LightType.Directional;
+            moon.color = new Color(0.55f, 0.68f, 1f);
+            moon.intensity = 0.35f;
+            moon.shadows = LightShadows.Soft;
+            moon.transform.rotation = Quaternion.Euler(55f, 40f, 0f);
+
             RenderSettings.sun = sun;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.52f, 0.66f, 0.78f);
-            RenderSettings.ambientEquatorColor = new Color(0.50f, 0.50f, 0.47f);
-            RenderSettings.ambientGroundColor = new Color(0.30f, 0.26f, 0.22f);
             RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
+        }
+
+        static void BakeNavigation()
+        {
+            const string path = Root + "/Scenes/NavMesh-Sandbox.asset";
+            var surface = level.gameObject.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.BuildNavMesh();
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(surface.navMeshData, path);
         }
 
         static void BuildGround()
@@ -147,9 +165,12 @@ namespace MareaBaja.EditorTools
             Box("Panel", door.transform, door.transform.position + new Vector3(0f, 1.1f, 0.49f), new Vector3(0.07f, 2.16f, 0.96f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f), isStatic: false);
             Box("Knob", door.transform, door.transform.position + new Vector3(0f, 1.05f, 0.86f), new Vector3(0.18f, 0.07f, 0.07f), trim, solid: false, isStatic: false);
 
-            Box("BedFrame", group, new Vector3(-12.3f, 0.4f, 2.1f), new Vector3(2f, 0.5f, 2.2f), wood);
-            Box("Mattress", group, new Vector3(-12.3f, 0.72f, 2.1f), new Vector3(1.9f, 0.18f, 2.1f), cloth);
-            Box("Pillow", group, new Vector3(-12.95f, 0.87f, 2.1f), new Vector3(0.45f, 0.14f, 1.2f), trim, solid: false);
+            var bed = new GameObject("Bed").transform;
+            bed.SetParent(group);
+            bed.gameObject.AddComponent<Bed>();
+            Box("BedFrame", bed, new Vector3(-12.3f, 0.4f, 2.1f), new Vector3(2f, 0.5f, 2.2f), wood);
+            Box("Mattress", bed, new Vector3(-12.3f, 0.72f, 2.1f), new Vector3(1.9f, 0.18f, 2.1f), cloth);
+            Box("Pillow", bed, new Vector3(-12.95f, 0.87f, 2.1f), new Vector3(0.45f, 0.14f, 1.2f), trim, solid: false);
             Table(group, new Vector3(-12.5f, Curb, -2.2f), new Vector3(1.4f, 0.85f, 2f), wood);
 
             var bulb = new GameObject("CeilingLight").AddComponent<Light>();
@@ -168,6 +189,14 @@ namespace MareaBaja.EditorTools
             Place(goods.Bags, new Vector3(-12.3f, 1.14f, -1.8f), 10);
             BuildMixingStation(group, goods);
             BuildPackingStation(group, goods);
+
+            var chest = Child("Chest", group, new Vector3(-12.95f, Curb, -0.1f));
+            chest.localPosition = new Vector3(-12.95f, Curb, -0.1f);
+            Box("ChestBody", chest, chest.position + Vector3.up * 0.25f, new Vector3(0.65f, 0.5f, 1.1f), Mat("DoorBrown", 0.40f, 0.26f, 0.20f), isStatic: false);
+            var lid = Child("Lid", chest, new Vector3(-0.32f, 0.5f, 0f));
+            Part(lid, new Vector3(0.32f, 0.07f, 0f), new Vector3(0.69f, 0.14f, 1.14f), wood);
+            Part(lid, new Vector3(0.67f, 0.02f, 0f), new Vector3(0.05f, 0.14f, 0.16f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f));
+            Assign(chest.gameObject.AddComponent<StorageBox>(), ("lid", lid));
         }
 
         static void BuildMixingStation(Transform room, Goods goods)
@@ -290,9 +319,53 @@ namespace MareaBaja.EditorTools
             }, stock.Algae, stock.Bags, new[] { stock.Loose, stock.Packed });
         }
 
-        static void BuildCustomers(Goods goods)
+        static TownDirectory BuildTown(Goods goods, GameObject player, Light sun, Light moon)
         {
-            var group = Group("Customers");
+            var townObject = new GameObject("Town");
+            var clock = townObject.AddComponent<TownClock>();
+            var town = townObject.AddComponent<TownDirectory>();
+            townObject.AddComponent<DayLight>().Configure(clock, sun, moon, lamps.ToArray());
+            Assign(townObject.AddComponent<OrderBook>(), ("town", town));
+
+            var places = BuildPlaces();
+            var neighbors = BuildNeighbors(goods, town);
+            town.Configure(clock, player.transform, player.GetComponent<PlayerMessages>(), places, neighbors);
+            Assign(player.GetComponent<Phone>(), ("town", town));
+            Assign(Object.FindAnyObjectByType<Bed>(), ("town", town));
+            townObject.GetComponent<DayLight>().Apply(8f);
+            return town;
+        }
+
+        static Place[] BuildPlaces()
+        {
+            var group = Group("Places");
+            var places = new List<Place>();
+            void Add(string id, string label, float x, float z, float yaw, bool indoors = false)
+            {
+                var place = new GameObject(id).AddComponent<Place>();
+                place.transform.SetParent(group);
+                place.transform.SetPositionAndRotation(new Vector3(x, Curb, z), Quaternion.Euler(0f, yaw, 0f));
+                place.Configure(id, label, indoors);
+                places.Add(place);
+            }
+
+            Add("pulperia", "la pulpería", 5.3f, 2.2f, -90f);
+            Add("parada", "la parada de bus", -5.2f, -6f, 90f);
+            Add("callejon", "el callejón", -6.2f, 6f, 90f);
+            Add("esquina", "la esquina", 5.3f, 23f, -90f);
+            Add("malecon", "el malecón", 0f, 46.5f, 180f);
+            Add("muelle", "el muelle", 0f, 60f, 0f);
+            Add("casa-chispa", "su casa", -5.9f, 16.3f, 90f, true);
+            Add("casa-nico", "su casa", 5.9f, 16.3f, -90f, true);
+            Add("casa-flor", "su casa", -5.9f, 31.3f, 90f, true);
+            Add("casa-beto", "su casa", 5.9f, -13f, -90f, true);
+            Add("hotel", "el hotel", 5.9f, 31.3f, -90f, true);
+            return places.ToArray();
+        }
+
+        static Customer[] BuildNeighbors(Goods goods, TownDirectory town)
+        {
+            var group = Group("Neighbors");
             var light = Mat("SkinLight", 0.93f, 0.74f, 0.58f);
             var tan = Mat("SkinTan", 0.72f, 0.49f, 0.35f);
             var dark = Mat("SkinDark", 0.42f, 0.27f, 0.20f);
@@ -302,20 +375,86 @@ namespace MareaBaja.EditorTools
             var teal = Mat("DoorTeal", 0.16f, 0.48f, 0.48f);
             var red = Mat("AwningRed", 0.82f, 0.30f, 0.26f);
 
-            void Add(string name, float x, float z, float yaw, ItemDefinition likes, int price, Look look)
+            var kevin = Profile("Kevin", goods.Syrup, 17, false, null,
+                "Hello! ¿Dónde está la... cómo se dice... la diversión?",
+                "¡Pura vida, amigo! ¿Así se dice?",
+                "¡Mi mejor amigo del Caribe! ¿O es el Pacífico?",
+                new[] { "El protector solar era factor 2. Compré el número equivocado.", "En el hotel me cobraron por la sombra. ¿Eso es normal?", "Vine por tres días. Eso fue en marzo.", "Anything with sirope. Yo soy simple." },
+                (9, "malecon"), (13, "pulperia"), (15, "muelle"), (19, "malecon"), (22, "hotel"));
+            var flor = Profile("Flor", goods.Syrup, 13, false, kevin,
+                "No compro nada, no firmo nada y no creo en nada. ¿Qué quieres?",
+                "Ah, eres tú. Habla rápido, que tengo cosas que hacer.",
+                "Qué bueno verte. No se lo digas a nadie, pero me caes bien.",
+                new[] { "El bus pasa a las siete. De qué día, nadie sabe.", "Hay un turista que lleva meses en el hotel. Le cobran hasta el saludo.", "Lo dulce me calma. Por eso ando siempre con sirope.", "Doña Mirna sabe todo. Si quieres un secreto, no compres pan." },
+                (7, "parada"), (9, "esquina"), (12, "pulperia"), (16, "malecon"), (20, "casa-flor"));
+            var beto = Profile("Beto", goods.Mint, 13, false, null,
+                "Estás tapando el sol, joven.",
+                "Buenas. ¿Traes algo o solo vienes a saludar?",
+                "¡Campeón! Siéntate, que de pie gastas energía.",
+                new[] { "Yo antes cargaba lanchas. Ahora cargo con los recuerdos.", "La menta es medicina. Lo dice mi primo, que casi fue doctor.", "Anda con cuidado por el muelle. Los Cangrejos no perdonan.", "Mi rutina es sencilla: me siento aquí, luego me siento allá." },
+                (8, "parada"), (12, "pulperia"), (15, "callejon"), (19, "esquina"), (22, "casa-beto"));
+            var nico = Profile("Nico", goods.Mint, 12, true, beto,
+                "¿Te conozco?",
+                "¿Qué hay, Teo? ¿Todo tranquilo?",
+                "¡Teo! Justo estaba pensando en ti. Bueno, en lo que vendes.",
+                new[] { "Hoy no picó ni un pez. Creo que ya me reconocen.", "Si la mezclas con menta, respiro hasta por las orejas.", "Beto es buena gente. Habla mucho, pero sentado.", "El muelle era de todos. Ahora hay que pedir permiso." },
+                (6, "muelle"), (11, "pulperia"), (13, "esquina"), (17, "malecon"), (21, "casa-nico"));
+            var chispa = Profile("Chispa", goods.Syrup, 12, true, flor,
+                "¿Te conozco?",
+                "¡Volviste al barrio! Dime que traes algo.",
+                "¡Socio! Esto va creciendo, ¿eh?",
+                new[] { "La herencia de tu tío era una deuda, ¿no? Clásico.", "Un consejo: vende de día. De noche todo se pone raro.", "Con sirope se vende solo. Bueno, me lo vendes a mí.", "Flor parece brava, pero con una buena muestra se ablanda." },
+                (7, "callejon"), (11, "pulperia"), (14, "muelle"), (18, "callejon"), (23, "casa-chispa"));
+
+            var neighbors = new List<Customer>();
+            void Add(NeighborProfile profile, Look look)
             {
-                var root = new GameObject(name).transform;
+                var root = new GameObject(profile.displayName).transform;
                 root.SetParent(group);
-                root.SetPositionAndRotation(new Vector3(x, Curb, z), Quaternion.Euler(0f, yaw, 0f));
-                var body = Character(root, look);
-                root.gameObject.AddComponent<Customer>().Configure(name, goods.Packed, likes, price, body);
+                root.position = new Vector3(-5.2f, Curb, 10f + neighbors.Count);
+                Character(root, look);
+                var agent = root.gameObject.AddComponent<NavMeshAgent>();
+                agent.radius = 0.3f;
+                agent.height = 1.8f;
+                agent.speed = 1.5f;
+                agent.acceleration = 6f;
+                agent.angularSpeed = 260f;
+                agent.stoppingDistance = 0.1f;
+                var customer = root.gameObject.AddComponent<Customer>();
+                customer.Configure(profile, goods.Packed, town, neighbors.Count);
+                neighbors.Add(customer);
             }
 
-            Add("Chispa", -5.2f, 5.2f, 90f, goods.Syrup, 12, new Look { Skin = tan, Shirt = red, Legs = jeans, Hair = black, Style = HairStyle.Spikes, Width = 0.9f });
-            Add("Nico", 5.3f, 10.6f, -90f, goods.Mint, 12, new Look { Skin = dark, Shirt = Mat("WallMint", 0.55f, 0.78f, 0.68f), Legs = khaki, Hair = black, Style = HairStyle.Cap, Width = 1f });
-            Add("Flor", -5.3f, 20.5f, 90f, goods.Syrup, 13, new Look { Skin = light, Shirt = Mat("WallLilac", 0.68f, 0.58f, 0.74f), Legs = teal, Hair = Mat("HairRed", 0.70f, 0.28f, 0.14f), Style = HairStyle.Bun, Width = 0.95f });
-            Add("Beto", 5.3f, -6.8f, -90f, goods.Mint, 13, new Look { Skin = tan, Shirt = Mat("WallBlue", 0.45f, 0.62f, 0.74f), Legs = jeans, Hair = black, Style = HairStyle.Bald, Width = 1.35f });
-            Add("Kevin", 1.2f, 47.5f, 180f, goods.Syrup, 17, new Look { Skin = Mat("SkinSunburn", 0.94f, 0.56f, 0.46f), Shirt = Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), Legs = khaki, Hair = Mat("HairBlond", 0.90f, 0.74f, 0.40f), Style = HairStyle.StrawHat, Width = 1.1f });
+            Add(chispa, new Look { Skin = tan, Shirt = red, Legs = jeans, Hair = black, Style = HairStyle.Spikes, Width = 0.9f });
+            Add(nico, new Look { Skin = dark, Shirt = Mat("WallMint", 0.55f, 0.78f, 0.68f), Legs = khaki, Hair = black, Style = HairStyle.Cap, Width = 1f });
+            Add(flor, new Look { Skin = light, Shirt = Mat("WallLilac", 0.68f, 0.58f, 0.74f), Legs = teal, Hair = Mat("HairRed", 0.70f, 0.28f, 0.14f), Style = HairStyle.Bun, Width = 0.95f });
+            Add(beto, new Look { Skin = tan, Shirt = Mat("WallBlue", 0.45f, 0.62f, 0.74f), Legs = jeans, Hair = black, Style = HairStyle.Bald, Width = 1.35f });
+            Add(kevin, new Look { Skin = Mat("SkinSunburn", 0.94f, 0.56f, 0.46f), Shirt = Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), Legs = khaki, Hair = Mat("HairBlond", 0.90f, 0.74f, 0.40f), Style = HairStyle.StrawHat, Width = 1.1f });
+            return neighbors.ToArray();
+        }
+
+        static NeighborProfile Profile(string name, ItemDefinition likes, int price, bool known, NeighborProfile introduces,
+            string stranger, string greeting, string friendGreeting, string[] smallTalk, params (int hour, string place)[] routine)
+        {
+            string path = Root + "/Data/Neighbor-" + name + ".asset";
+            var profile = AssetDatabase.LoadAssetAtPath<NeighborProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<NeighborProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            profile.displayName = name;
+            profile.likedAdditive = likes;
+            profile.basePrice = price;
+            profile.knownFromStart = known;
+            profile.introduces = introduces;
+            profile.strangerLine = stranger;
+            profile.greeting = greeting;
+            profile.friendGreeting = friendGreeting;
+            profile.smallTalk = smallTalk;
+            profile.routine = System.Array.ConvertAll(routine, stop => new RoutineStop { hour = stop.hour, placeId = stop.place });
+            EditorUtility.SetDirty(profile);
+            return profile;
         }
 
         enum HairStyle { Bald, Spikes, Bun, Cap, StrawHat }
@@ -328,7 +467,7 @@ namespace MareaBaja.EditorTools
         }
 
         /// <summary>Blocky neighbor: big wedge head, short legs and oversized hands. Feet at the origin, facing forward.</summary>
-        static Transform Character(Transform root, Look look)
+        static void Character(Transform root, Look look)
         {
             var collider = root.gameObject.AddComponent<CapsuleCollider>();
             collider.height = 1.85f;
@@ -340,17 +479,24 @@ namespace MareaBaja.EditorTools
             var dark = Mat("HairBlack", 0.12f, 0.10f, 0.10f);
             float w = look.Width;
 
-            for (int s = -1; s <= 1; s += 2)
+            var legs = new Transform[2];
+            var arms = new Transform[2];
+            for (int i = 0; i < 2; i++)
             {
-                Part(body, new Vector3(s * 0.12f * w, 0.05f, 0.05f), new Vector3(0.17f, 0.1f, 0.3f), dark);
-                Part(body, new Vector3(s * 0.12f * w, 0.25f, 0f), new Vector3(0.13f, 0.34f, 0.14f), look.Skin);
-                Part(body, new Vector3(s * 0.12f * w, 0.52f, 0f), new Vector3(0.21f * w, 0.32f, 0.25f), look.Legs);
-                var arm = Part(body, new Vector3(s * (0.27f * w + 0.05f), 0.95f, 0f), new Vector3(0.13f, 0.34f, 0.16f), look.Shirt);
+                int s = i == 0 ? -1 : 1;
+                legs[i] = Child(i == 0 ? "LeftLeg" : "RightLeg", body, new Vector3(s * 0.12f * w, 0.66f, 0f));
+                Part(legs[i], new Vector3(0f, -0.61f, 0.05f), new Vector3(0.17f, 0.1f, 0.3f), dark);
+                Part(legs[i], new Vector3(0f, -0.41f, 0f), new Vector3(0.13f, 0.34f, 0.14f), look.Skin);
+                Part(legs[i], new Vector3(0f, -0.14f, 0f), new Vector3(0.21f * w, 0.32f, 0.25f), look.Legs);
+
+                arms[i] = Child(i == 0 ? "LeftArm" : "RightArm", body, new Vector3(s * 0.27f * w, 1.09f, 0f));
+                var arm = Part(arms[i], new Vector3(s * 0.05f, -0.14f, 0f), new Vector3(0.13f, 0.34f, 0.16f), look.Shirt);
                 arm.localRotation = Quaternion.Euler(0f, 0f, s * 10f);
-                var forearm = Part(body, new Vector3(s * (0.27f * w + 0.1f), 0.7f, 0.03f), new Vector3(0.1f, 0.28f, 0.1f), look.Skin);
+                var forearm = Part(arms[i], new Vector3(s * 0.1f, -0.39f, 0.03f), new Vector3(0.1f, 0.28f, 0.1f), look.Skin);
                 forearm.localRotation = Quaternion.Euler(-10f, 0f, s * 6f);
-                Part(body, new Vector3(s * (0.27f * w + 0.12f), 0.53f, 0.06f), new Vector3(0.14f, 0.17f, 0.17f), look.Skin);
+                Part(arms[i], new Vector3(s * 0.12f, -0.56f, 0.06f), new Vector3(0.14f, 0.17f, 0.17f), look.Skin);
             }
+            root.gameObject.AddComponent<CharacterAnimator>().Configure(body, legs[0], legs[1], arms[0], arms[1]);
             Part(body, new Vector3(0f, 0.9f, 0f), new Vector3(0.48f * w, 0.5f, 0.3f * Mathf.Max(1f, w)), look.Shirt);
             Part(body, new Vector3(0f, 1.19f, 0f), new Vector3(0.14f, 0.1f, 0.14f), look.Skin);
 
@@ -368,7 +514,6 @@ namespace MareaBaja.EditorTools
                 Part(head, new Vector3(s * 0.225f, 0.01f, 0f), new Vector3(0.05f, 0.1f, 0.08f), look.Skin);
             }
             BuildHair(head, look);
-            return body;
         }
 
         static void BuildHair(Transform head, Look look)
@@ -467,7 +612,14 @@ namespace MareaBaja.EditorTools
             Box("Crate", group, new Vector3(7.6f, 0.35f, 7.8f), new Vector3(0.8f, 0.8f, 0.8f), wood);
             Box("Crate", group, new Vector3(8.5f, 0.45f, 8.6f), new Vector3(1f, 1f, 1f), wood);
 
-            foreach (float z in new[] { -8f, 7f, 22f, 38f }) LampPost(group, new Vector3(-4.4f, Curb, z), metal);
+            foreach (float z in new[] { -14f, -5f, 7f, 23f, 38f }) LampPost(group, new Vector3(-4.4f, Curb, z), metal);
+            // Bus stop
+            Box("BenchSeat", group, new Vector3(-6.1f, Curb + 0.45f, -6f), new Vector3(0.5f, 0.08f, 2f), wood);
+            Box("BenchLeg", group, new Vector3(-6.1f, Curb + 0.2f, -6.8f), new Vector3(0.4f, 0.42f, 0.1f), metal);
+            Box("BenchLeg", group, new Vector3(-6.1f, Curb + 0.2f, -5.2f), new Vector3(0.4f, 0.42f, 0.1f), metal);
+            Box("StopPole", group, new Vector3(-4.5f, Curb + 1.3f, -7.3f), new Vector3(0.08f, 2.6f, 0.08f), metal);
+            Box("StopSign", group, new Vector3(-4.5f, Curb + 2.5f, -7.3f), new Vector3(0.06f, 0.5f, 0.6f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f), solid: false);
+
             foreach (float z in new[] { -18f, 7f, 22.5f, 40f }) Palm(group, new Vector3(5.4f, Curb, z));
             Palm(group, new Vector3(-9f, 0f, 44f));
             Palm(group, new Vector3(11f, 0f, 45f));
@@ -485,6 +637,17 @@ namespace MareaBaja.EditorTools
             Box("LampPost", parent, position + Vector3.up * 2f, new Vector3(0.14f, 4f, 0.14f), metal);
             Box("LampArm", parent, position + new Vector3(0.5f, 3.95f, 0f), new Vector3(1.1f, 0.1f, 0.1f), metal, solid: false);
             Box("LampHead", parent, position + new Vector3(1f, 3.85f, 0f), new Vector3(0.45f, 0.14f, 0.25f), Mat("Trim", 0.95f, 0.91f, 0.82f), solid: false);
+
+            var lamp = Child("LampLight", parent, position + new Vector3(1f, 3.7f, 0f)).gameObject.AddComponent<Light>();
+            lamp.type = LightType.Spot;
+            lamp.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            lamp.spotAngle = 125f;
+            lamp.innerSpotAngle = 60f;
+            lamp.range = 11f;
+            lamp.intensity = 40f;
+            lamp.color = new Color(1f, 0.80f, 0.52f);
+            lamp.enabled = false;
+            lamps.Add(lamp);
         }
 
         static void Palm(Transform parent, Vector3 position)
@@ -582,18 +745,19 @@ namespace MareaBaja.EditorTools
             var interactor = player.AddComponent<Interactor>();
             var wallet = player.AddComponent<PlayerWallet>();
             var messages = player.AddComponent<PlayerMessages>();
+            var phone = player.AddComponent<Phone>();
             SetMask(interactor, "mask", mask);
             var actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(Root + "/Input/InputSystem_Actions.inputactions");
             var input = player.AddComponent<PlayerInputReader>();
             Assign(interactor, ("view", cameraObject.transform), ("inventory", inventory), ("wallet", wallet), ("messages", messages), ("input", input));
             Assign(input, ("actions", actions), ("motor", motor), ("look", look),
-                ("interactor", interactor), ("inventory", inventory), ("flashlight", flashlight));
+                ("interactor", interactor), ("inventory", inventory), ("flashlight", flashlight), ("phone", phone));
 
             PrefabUtility.SaveAsPrefabAssetAndConnect(player, Root + "/Prefabs/Player.prefab", InteractionMode.AutomatedAction);
             return player;
         }
 
-        static void BuildHud(GameObject player, Goods goods)
+        static void BuildHud(GameObject player, Goods goods, TownDirectory town)
         {
             string panelPath = Root + "/UI/HudPanel.asset";
             var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(panelPath);
@@ -615,12 +779,15 @@ namespace MareaBaja.EditorTools
             var input = player.GetComponent<PlayerInputReader>();
             var inventory = player.GetComponent<PlayerInventory>();
             var objective = hud.AddComponent<Objective>();
-            Assign(objective, ("inventory", inventory), ("ingredient", goods.Algae), ("bag", goods.Bags),
+            Assign(objective, ("inventory", inventory), ("town", town), ("ingredient", goods.Algae), ("bag", goods.Bags),
                 ("looseProduct", goods.Loose), ("packedProduct", goods.Packed));
             Assign(hud.AddComponent<HudView>(), ("input", input), ("inventory", inventory), ("interactor", player.GetComponent<Interactor>()),
-                ("wallet", player.GetComponent<PlayerWallet>()), ("messages", player.GetComponent<PlayerMessages>()), ("objective", objective));
+                ("wallet", player.GetComponent<PlayerWallet>()), ("messages", player.GetComponent<PlayerMessages>()), ("objective", objective), ("town", town));
             Assign(hud.AddComponent<MixingView>(), ("input", input));
             Assign(hud.AddComponent<ShopView>(), ("input", input));
+            Assign(hud.AddComponent<DialogueView>(), ("input", input));
+            Assign(hud.AddComponent<PhoneView>(), ("input", input));
+            Assign(hud.AddComponent<StorageView>(), ("input", input));
         }
 
         // Items
