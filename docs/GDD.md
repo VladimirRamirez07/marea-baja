@@ -83,7 +83,7 @@ Ninguno corresponde a una sustancia real. Las recetas son fantasía.
 
 | Producto | Base | Efecto cómico en el cliente |
 |---|---|---|
-| Brisa | Alga luminosa | Flota unos centímetros al caminar |
+| Brisa | Alga luminosa | Camina despacio y relajado |
 | Coral | Cristal de arrecife | Cambia de color según el humor |
 | Espuma | Burbuja de marea | Habla con voz aguda y suelta burbujas |
 | Trueno | Sal de tormenta | Camina en cámara rápida |
@@ -196,7 +196,7 @@ Trabajan con lo que hay en el baúl, también mientras el jugador duerme. Cobran
 ### Productos
 | Producto | Ingrediente | Valor | Efecto | Se abre |
 |---|---|---|---|---|
-| Brisa | Alga luminosa, $5 | x1 | Flota | Desde el inicio |
+| Brisa | Alga luminosa, $5 | x1 | Relajado | Desde el inicio |
 | Coral | Cristal de arrecife, $11 | x1.6 | Cambia de color | Al recuperar el malecón |
 | Trueno | Sal de tormenta, $18 | x2.3 | Va en cámara rápida | Al terminar la historia |
 | Bruma | Hoja lunar, se cultiva | x2 | Brilla en verde | Con la primera cosecha |
@@ -232,8 +232,19 @@ Todo el sonido y la música se generan con `Tools/make_sounds.py`. No hay grabac
 - **Ambiente:** mar, río, viento, aves de día, grillos de noche, lluvia y truenos. Bajo techo todo se oye apagado y la lluvia golpea el techo.
 - **Pasos:** cambian según el suelo: calle, madera, arena, césped y calle mojada.
 - **Voces:** cada persona habla con sílabas sin palabras y un tono propio, siempre el mismo.
-- **Música:** una canción de día, otra de noche y una rápida en las persecuciones. Entre canciones hay pausas para oír el pueblo.
-- **Radios:** se encienden y apagan. Cerca de una radio, la música del juego baja.
+- **Música:** solo en el menú principal. Durante la partida se oye el pueblo.
+- **Radios:** empiezan apagadas y se pueden encender.
+
+### Menú y partida guardada (Fase 7)
+
+- **Menú principal:** el pueblo al anochecer pasa despacio detrás del menú. Continuar, nueva partida, opciones, controles y salir.
+- **Opciones:** volumen, música del menú, velocidad del mouse, calidad gráfica y pantalla completa.
+- **Guardado:** hay una partida y se guarda sola cada 45 segundos, después de mover dinero, al dormir, al volver al menú y al cerrar el juego. Nunca en medio de una conversación o una persecución, salvo al cerrar. El archivo anterior queda de respaldo.
+- **Qué se guarda:** hora, lugar, dinero, banco, inventario, baúles, objetos en el suelo, plantas, propiedades, negocios, empleados, confianza y pedidos de los vecinos, e historia.
+
+### Después de fumar
+
+Todos los clientes sueltan humo, quedan con los ojos rojos y caminan más lento un rato. Los productos especiales suman su propio efecto.
 
 ## 11. Alcance
 
