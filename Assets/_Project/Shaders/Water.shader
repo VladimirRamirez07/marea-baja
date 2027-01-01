@@ -4,6 +4,7 @@ Shader "Marea Baja/Water"
     {
         [NoScaleOffset] _Noise ("Noise", 2D) = "gray" {}
         _Shallow ("Shallow", Color) = (0.20, 0.62, 0.60, 1)
+        _Foam ("Foam", Range(0, 1)) = 1
         _Deep ("Deep", Color) = (0.02, 0.17, 0.26, 1)
     }
     SubShader
@@ -28,6 +29,7 @@ Shader "Marea Baja/Water"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Shallow;
                 half4 _Deep;
+                half _Foam;
             CBUFFER_END
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
             struct Varyings { float4 position : SV_POSITION; float3 positionWS : TEXCOORD0; };
@@ -74,6 +76,7 @@ Shader "Marea Baja/Water"
                 half foam = smoothstep(0.34, 0.12, edge) * step(0.5, SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p * 0.45 + slope * 0.1).g + smoothstep(0.2, 0.0, edge) * 0.5);
                 foam = max(foam, smoothstep(1.78, 2.15, h) * smoothstep(0.55, 0.8, SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p * 0.6).g) * 0.35 * saturate(1 - away / 70));
 
+                foam *= _Foam;
                 InputData data = TownInput(input.positionWS, normal, input.position);
                 SurfaceData surface = (SurfaceData)0;
                 surface.albedo = lerp(body, half3(0.85, 0.90, 0.90), foam);

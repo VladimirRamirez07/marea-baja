@@ -62,7 +62,7 @@ Shader "Marea Baja/Window"
             }
 
             // Looks into a box behind the glass, as if there was a furnished room.
-            half3 Room(float2 uv, float2 size, float3 ray, float seed)
+            half3 Room(float2 uv, float2 size, float3 ray, float seed, half store)
             {
                 float2 roomSize = max(size * 1.5, float2(2.4, 2.5));
                 const float depth = 2.6;
@@ -81,8 +81,18 @@ Shader "Marea Baja/Window"
                 wall = lerp(wall, half3(0.92, 0.60, 0.48), step(0.75, frac(seed * 3.9)));
                 half3 color = wall;
                 float back = -hit.z / depth;
+                if (store > 0.5) color = half3(0.80, 0.86, 0.84);
                 if (t == ty) color = ray.y > 0 ? wall * 1.15 : half3(0.42, 0.28, 0.18);
                 else if (t == tx) color = wall * 0.8;
+                else if (store > 0.5)
+                {
+                    // Shelves full of colored packages
+                    float2 cell = float2(hit.x / 0.17 + seed * 40, hit.y / 0.36 + 9);
+                    float2 at = frac(cell);
+                    float pick = frac(sin(dot(floor(cell), float2(12.9898, 78.233))) * 43758.5);
+                    half3 product = saturate(0.55 + 0.5 * cos(6.283 * (pick + float3(0, 0.33, 0.67))));
+                    color = at.y < 0.1 ? half3(0.50, 0.52, 0.52) : at.x > 0.1 && at.x < 0.92 && at.y < 0.5 + 0.38 * frac(pick * 7.1) ? product : half3(0.14, 0.16, 0.17);
+                }
                 else
                 {
                     // A picture, a shelf and furniture on the back wall.
@@ -95,6 +105,7 @@ Shader "Marea Baja/Window"
                 // The lamp hangs in the middle, so corners are darker.
                 float3 lamp = float3(0, roomSize.y * 0.32, -depth * 0.5);
                 float distance = length(hit - lamp);
+                if (store > 0.5) return color * (1.15 - 0.3 * back);
                 return color * (1.5 / (0.6 + distance * distance)) * (1 - 0.25 * back);
             }
 
@@ -108,7 +119,7 @@ Shader "Marea Baja/Window"
                 float seed = input.room.z;
 
                 half lit = saturate(step(frac(seed * 17.7), 0.55) + input.room.w);
-                half3 room = Room(input.uv, input.room.xy, ray, seed) * half3(1, 0.86, 0.66);
+                half3 room = Room(input.uv, input.room.xy, ray, seed, input.room.w) * lerp(half3(1, 0.86, 0.66), half3(0.92, 1, 0.98), input.room.w);
 
                 // Curtains on both sides, some of them almost closed.
                 float open = lerp(0.16, 0.42, frac(seed * 2.9)) * (1 - input.room.w);
@@ -117,7 +128,7 @@ Shader "Marea Baja/Window"
                 half3 curtain = lerp(half3(0.90, 0.80, 0.62), half3(0.62, 0.24, 0.20), step(0.7, frac(seed * 4.3))) * fold;
                 room = lerp(room, curtain * 0.42, smoothstep(0, 0.02, open - side));
 
-                half3 inside = room * lerp(0.05, _RoomLight * lit + 0.012, _TownNight);
+                half3 inside = room * lerp(0.05 + 0.22 * input.room.w, _RoomLight * lit + 0.012, _TownNight);
 
                 InputData data = TownInput(input.positionWS, normal, input.position);
                 SurfaceData surface = (SurfaceData)0;

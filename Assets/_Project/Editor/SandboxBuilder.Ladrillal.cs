@@ -234,7 +234,7 @@ namespace MareaBaja.EditorTools
                     bag.Box(iron, new Vector3(x, top, side), new Vector3(0.8f, 0.7f, 0.06f), Quaternion.identity);
                     bag.Box(iron, new Vector3(x, 0.15f, side), new Vector3(0.8f, 0.7f, 0.06f), Quaternion.identity);
                 }
-                foreach (float y in new[] { 0.55f, 0.85f, 1.15f }) bag.Box(iron, new Vector3(middle, y, side - s * 0.22f), new Vector3(length, 0.06f, 0.06f), Quaternion.identity);
+                foreach (float y in new[] { 0.55f, 0.85f, 1.15f }) bag.Box(iron, new Vector3(middle, y, side - s * 0.22f), new Vector3(length - 4f, 0.06f, 0.06f), Quaternion.identity);
                 Box("Rail", group, new Vector3(middle, 0.6f, side), new Vector3(length, 1.2f, 0.3f), iron).GetComponent<MeshRenderer>().enabled = false;
             }
             for (int i = 1; i < 7; i++)
@@ -425,7 +425,7 @@ namespace MareaBaja.EditorTools
             site.Solid("RoofTop", 0f, height + 0.03f, -depth * 0.5f, width - 0.3f, 0.06f, depth - 0.3f, Mat("RoofFlat", 0.55f, 0.50f, 0.46f), solid: false);
             site.Detail(dark, 0f, height + 0.1f, 0.1f, width + 0.3f, 1.5f, 0.35f);
             for (int s = -1; s <= 1; s += 2) site.Detail(dark, s * (width * 0.5f - 0.1f), height + 0.1f, -depth * 0.5f, 0.35f, 0.9f, depth);
-            foreach (float x in new[] { -4.4f, 1.9f, 4.6f }) site.Window("ShopWindow", x, 1.75f, 0f, x < 0f ? 3.4f : 2.3f, 2.5f);
+            foreach (float x in new[] { -4.4f, 1.9f, 4.6f }) site.Window("StoreWindow", x, 1.75f, 0f, x < 0f ? 3.4f : 2.3f, 2.5f);
             site.Solid("Door", -0.9f, 1.15f, 0f, 1.5f, 2.1f, 0.2f, Mat("DoorTeal", 0.16f, 0.48f, 0.48f));
             site.Detail(Mat("Concrete", 0.56f, 0.56f, 0.54f), 0f, 0.2f, -depth * 0.5f, width + 0.12f, 0.5f, depth + 0.12f);
 

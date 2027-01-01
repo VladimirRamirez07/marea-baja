@@ -271,8 +271,29 @@ namespace MareaBaja.EditorTools
             DressPlants();
             DressSea();
             SwapMaterials();
-            var noShadow = new HashSet<string> { "Window", "Puddle", "GrassBlade", "Water", "PineNeedles", "RoadPaint", hillLeaf.name };
+            var noShadow = new HashSet<string> { "Window", "Puddle", "GrassBlade", "Water", "River", "PineNeedles", "RoadPaint", hillLeaf.name };
             bag.Build(group, Root + "/Scenes/TownMesh-Sandbox.asset", material => !noShadow.Contains(material.name) && !material.name.StartsWith("Neon"));
+            SortByDistance(group);
+        }
+
+        /// <summary>Small things go to layers that the camera stops drawing far away.</summary>
+        static void SortByDistance(Transform details)
+        {
+            var far = new HashSet<string> { "HillLeaves", "PineNeedles", "Water", "River", "BridgeIron", "RoadPaint", "TreeLeaves", "PalmLeaves", "PalmTrunk", "LampGlass" };
+            var near = new HashSet<string> { "GrassBlade", "Iron", "Chrome", "HeadLens", "TailLens", "TurnLens", "Rubber", "CamperSeam" };
+            foreach (Transform piece in details)
+            {
+                string material = piece.GetComponent<Renderer>().sharedMaterial.name;
+                if (far.Contains(material) || material.StartsWith("Neon") || material.Contains("Brick") || material.Contains("Roof") || material.StartsWith("Surface-Sand")) continue;
+                piece.gameObject.layer = near.Contains(material) ? DetailDistance.SmallLayer : DetailDistance.MediumLayer;
+            }
+            foreach (var renderer in level.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (renderer.transform.parent == details || renderer.gameObject.layer != 0) continue;
+                float size = renderer.bounds.size.magnitude;
+                if (size < 2.6f) renderer.gameObject.layer = DetailDistance.SmallLayer;
+                else if (size < 7f) renderer.gameObject.layer = DetailDistance.MediumLayer;
+            }
         }
 
         static void SwapMaterials()
@@ -283,6 +304,7 @@ namespace MareaBaja.EditorTools
                 var original = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/" + name + ".mat");
                 if (original == null) return null;
                 var skin = ArtLibrary.Surface(name, texture, (tint ?? original.GetColor("_BaseColor")) * light, scale, gloss, grime, 1f, porous, joints);
+                skin.SetFloat("_Dye", name.StartsWith("Brick") ? 1f : 0.3f);
                 skin.SetFloat("_Wear", texture == "PaintedPlaster015" ? 0.36f : 1f);
                 return skins[name] = skin;
             }
@@ -303,8 +325,8 @@ namespace MareaBaja.EditorTools
             Make("Grass", "Grass004", 0.45f, tint: new Color(1.05f, 1.05f, 0.8f), gloss: 0.15f, grime: 0.5f);
             Make("HillNear", "Grass004", 0.11f, tint: new Color(0.72f, 0.80f, 0.52f), gloss: 0.1f, grime: 0.9f);
             Make("RiverBank", "Ground048", 0.35f, tint: new Color(1.5f, 1.35f, 1.1f), gloss: 0.6f, grime: 0.4f);
-            Make("BrickRed", "Bricks059", 0.55f, tint: new Color(0.92f, 0.86f, 0.84f), grime: 0.55f);
-            Make("BrickDark", "Bricks097", 0.5f, tint: new Color(1.05f, 0.95f, 0.92f), grime: 0.5f);
+            Make("BrickRed", "Bricks059", 0.55f, tint: new Color(1.12f, 0.82f, 0.76f), grime: 0.55f);
+            Make("BrickDark", "Bricks097", 0.5f, tint: new Color(1.12f, 0.80f, 0.74f), grime: 0.5f);
             Make("BrickPale", "Bricks085", 0.5f, tint: new Color(1.15f, 1.02f, 0.92f), grime: 0.5f);
             Make("StorePlaster", "PaintedPlaster017", 0.45f, 1.2f, grime: 0.8f);
             Make("RoofShingle", "RoofingTiles013A", 0.5f, tint: new Color(2.1f, 1.95f, 1.85f), grime: 0.6f, porous: 0.5f);
@@ -336,13 +358,13 @@ namespace MareaBaja.EditorTools
             var trim = Mat("Trim", 0.95f, 0.91f, 0.82f);
             var iron = Mat("Iron", 0.07f, 0.07f, 0.075f, 0.4f);
             var dark = Mat("FrameDark", 0.10f, 0.13f, 0.13f, 0.35f);
-            var names = new HashSet<string> { "Window", "BackWindow", "HighWindow", "ShopWindow", "SteelWindow" };
+            var names = new HashSet<string> { "Window", "BackWindow", "HighWindow", "ShopWindow", "SteelWindow", "StoreWindow" };
             var panes = level.GetComponentsInChildren<MeshRenderer>(true).Where(r => names.Contains(r.name) && r.gameObject.isStatic).ToArray();
             int count = 0;
             foreach (var pane in panes)
             {
                 var target = pane.transform;
-                bool modern = pane.name == "ShopWindow" || pane.name == "SteelWindow";
+                bool modern = pane.name == "ShopWindow" || pane.name == "SteelWindow" || pane.name == "StoreWindow";
                 var frame = modern ? dark : trim;
                 var size = target.lossyScale;
                 var thin = size.x < size.z ? target.right : target.forward;
@@ -354,7 +376,7 @@ namespace MareaBaja.EditorTools
                 float seed = Mathf.Repeat(center.x * 0.137f + center.y * 0.291f + center.z * 0.417f, 1f);
                 Vector3 At(float x, float y, float z) => center + turn * new Vector3(x, y, z);
 
-                bag.Pane(glass, At(0f, 0f, 0.03f), outside, width, height, new Vector4(width, height, seed + 0.001f, 0f));
+                bag.Pane(glass, At(0f, 0f, 0.03f), outside, width, height, new Vector4(width, height, seed + 0.001f, pane.name == "StoreWindow" ? 1f : 0f));
                 const float bar = 0.1f;
                 for (int s = -1; s <= 1; s += 2)
                 {
@@ -367,7 +389,7 @@ namespace MareaBaja.EditorTools
                 {
                     for (int s = -1; s <= 1; s += 2) bag.Box(frame, At(s * width * 0.25f, 0f, 0.045f), new Vector3(0.04f, height, 0.05f), turn);
                 }
-                if (pane.name != "ShopWindow") bag.Box(frame, At(0f, height * 0.18f, 0.045f), new Vector3(width, 0.04f, 0.05f), turn);
+                if (pane.name != "ShopWindow" && pane.name != "StoreWindow") bag.Box(frame, At(0f, height * 0.18f, 0.045f), new Vector3(width, 0.04f, 0.05f), turn);
 
                 if (!modern && center.y - (center.x < -47f ? TerraceHeight : 0f) < 2.7f && seed < 0.6f)
                 {
@@ -656,6 +678,7 @@ namespace MareaBaja.EditorTools
                 {
                     var spot = new Vector3(Range(bounds.min.x, bounds.max.x), bounds.max.y + 0.6f, Range(bounds.min.z, bounds.max.z));
                     if (Physics.CheckSphere(spot, 0.15f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Physics.Raycast(spot, Vector3.down, out var below, 1f) && below.point.y > bounds.max.y + 0.01f) continue;
                     Tuft(spot - Vector3.up * 0.6f, Range(0.14f, 0.30f), 6);
                 }
             }
@@ -690,7 +713,13 @@ namespace MareaBaja.EditorTools
                     bag.Pane(water, new Vector3(x + 25f, bounds.max.y, bounds.center.z), Vector3.up, 50f, bounds.size.z);
                 }
             }
-            for (float z = -188f; z < 50f; z += 17f) bag.Pane(water, new Vector3(81.5f, -0.4f, z + 8.5f), Vector3.up, 46f, 17f);
+            var river = ArtLibrary.Simple("River", "Marea Baja/Water");
+            river.SetTexture("_Noise", ArtLibrary.Noise);
+            river.SetColor("_Shallow", new Color(0.16f, 0.42f, 0.38f));
+            river.SetColor("_Deep", new Color(0.03f, 0.15f, 0.18f));
+            river.SetFloat("_Foam", 0.15f);
+            EditorUtility.SetDirty(river);
+            for (float z = -188f; z < 50f; z += 17f) bag.Pane(river, new Vector3(81.5f, -0.4f, z + 8.5f), Vector3.up, 46f, 17f);
             // The beach goes down into the water, and the bottom gets darker.
             var sand = Mat("Sand", 0.86f, 0.77f, 0.58f);
             bag.Box(sand, new Vector3((RiverWest - 95f) * 0.5f, -1.07f, 55.6f), new Vector3(RiverWest + 95f, 0.3f, 11.4f), Quaternion.Euler(9.6f, 0f, 0f));
@@ -778,6 +807,7 @@ namespace MareaBaja.EditorTools
             SkyReflection.Configure(probe);
             probe.gameObject.AddComponent<SkyReflection>();
 
+            player.GetComponentInChildren<Camera>().gameObject.AddComponent<DetailDistance>();
             var data = player.GetComponentInChildren<Camera>().GetUniversalAdditionalCameraData();
             data.renderPostProcessing = true;
             data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;

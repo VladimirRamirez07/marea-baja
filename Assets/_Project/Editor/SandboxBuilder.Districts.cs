@@ -550,7 +550,9 @@ namespace MareaBaja.EditorTools
             float away = Mathf.Max(-62f - x, x - TownEast - 4f, -64f - z), river = RiverDistance(x, z);
             bool inValley = x > 60.5f && x < 103.5f;
             if (away <= 0f && !inValley) return FlatLand;
-            float land = -0.02f;
+            // The road reaches the bridge over a bank that stays below it.
+            bool underRoad = away <= 0f && Mathf.Abs(z + 27f) < 10f;
+            float land = underRoad ? -0.75f : -0.02f;
             if (away > 0f)
             {
                 float rise = Mathf.SmoothStep(0f, 1f, away / 38f);
@@ -561,7 +563,7 @@ namespace MareaBaja.EditorTools
                 land = Mathf.Lerp(flat, land, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(15f, 52f, river)));
             }
             if (!inValley) return land;
-            land += Mathf.PerlinNoise(x * 0.16f, z * 0.16f) * 0.35f * Mathf.InverseLerp(0f, 3f, Mathf.Min(x - 60.5f, 103.5f - x));
+            if (!underRoad) land += Mathf.PerlinNoise(x * 0.16f, z * 0.16f) * 0.35f * Mathf.InverseLerp(0f, 3f, Mathf.Min(x - 60.5f, 103.5f - x));
             land = Mathf.Lerp(land, RiverBed, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(44f, 64f, z)));
             return Mathf.Lerp(RiverBed, land, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(6f, 14f, river)));
         }
