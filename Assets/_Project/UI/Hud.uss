@@ -1,0 +1,156 @@
+.hud {
+    flex-grow: 1;
+    color: rgb(247, 239, 222);
+}
+
+.hidden {
+    display: none;
+}
+
+.crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    border-radius: 3px;
+    background-color: rgba(247, 239, 222, 0.75);
+}
+
+.crosshair--active {
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    margin-top: -6px;
+    border-radius: 6px;
+    border-width: 2px;
+    border-color: rgb(247, 239, 222);
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.prompt {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 56%;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.prompt__key {
+    width: 30px;
+    height: 30px;
+    margin-right: 6px;
+    padding: 0;
+    border-radius: 4px;
+    background-color: rgb(247, 239, 222);
+    color: rgb(24, 44, 48);
+    font-size: 18px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.prompt__text {
+    padding: 4px 12px;
+    border-radius: 4px;
+    background-color: rgba(18, 38, 42, 0.72);
+    font-size: 20px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.prompt--blocked .prompt__key {
+    display: none;
+}
+
+.prompt--blocked .prompt__text {
+    color: rgb(255, 170, 130);
+}
+
+.bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 28px;
+    align-items: center;
+}
+
+.item-name {
+    height: 30px;
+    margin-bottom: 4px;
+    font-size: 18px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.hotbar {
+    flex-direction: row;
+    height: 80px;
+    align-items: flex-end;
+}
+
+.slot {
+    width: 68px;
+    height: 68px;
+    margin-left: 3px;
+    margin-right: 3px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background-color: rgba(18, 38, 42, 0.72);
+}
+
+.slot--selected {
+    height: 76px;
+    border-bottom-width: 4px;
+    border-bottom-color: rgb(255, 133, 89);
+    background-color: rgba(18, 38, 42, 0.92);
+}
+
+.slot__swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+}
+
+.slot__number {
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgba(247, 239, 222, 0.65);
+}
+
+.slot__count {
+    position: absolute;
+    right: 5px;
+    bottom: 2px;
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+.pause {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(10, 24, 28, 0.78);
+}
+
+.pause__title {
+    font-size: 54px;
+    -unity-font-style: bold;
+}
+
+.pause__hint {
+    margin-top: 8px;
+    font-size: 20px;
+}

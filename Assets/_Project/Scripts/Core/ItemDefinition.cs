@@ -1,0 +1,27 @@
+using UnityEngine;
+
+namespace MareaBaja.Core
+{
+    /// <summary>Static data of an item: what it is called, how it stacks and how it looks.</summary>
+    [CreateAssetMenu(menuName = "Marea Baja/Item", fileName = "Item")]
+    public sealed class ItemDefinition : ScriptableObject
+    {
+        [SerializeField] string displayName = "Objeto";
+        [SerializeField, Min(1)] int maxStack = 10;
+        [SerializeField] Color color = Color.white;
+        [SerializeField] GameObject worldPrefab;
+
+        public string DisplayName => displayName;
+        public int MaxStack => maxStack;
+        public Color Color => color;
+        public GameObject WorldPrefab => worldPrefab;
+
+        public void Configure(string itemName, int stackLimit, Color itemColor, GameObject prefab)
+        {
+            displayName = itemName;
+            maxStack = Mathf.Max(1, stackLimit);
+            color = itemColor;
+            worldPrefab = prefab;
+        }
+    }
+}
