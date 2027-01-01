@@ -24,11 +24,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _Albedo:
-        m_Texture: {fileID: 2800000, guid: 2a9a771bb92443042b00d4b92c5f4251, type: 3}
+        m_Texture: {fileID: 2800000, guid: bf574022f956fe54b8f51699ed037f76, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Bump:
-        m_Texture: {fileID: 2800000, guid: e124f3b655e9f494fbe21f329f68d203, type: 3}
+        m_Texture: {fileID: 2800000, guid: cd579b055134d99449f5ec713b1bab93, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Metal:
@@ -40,7 +40,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Rough:
-        m_Texture: {fileID: 2800000, guid: 61521089b6369504e9226447e732dc59, type: 3}
+        m_Texture: {fileID: 2800000, guid: 8488973b62d886443b017735d6ea5aa2, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -49,12 +49,13 @@ Material:
     - _Cull: 2
     - _Cutout: 0
     - _Gloss: 1
-    - _Grime: 0.45
+    - _Grime: 0.55
     - _Joints: 0
     - _ModelUV: 0
     - _Porous: 1
-    - _Scale: 0.3
+    - _Scale: 0.27
+    - _Wear: 0.36
     m_Colors:
-    - _BaseColor: {r: 1.488, g: 1.216, b: 0.67199993, a: 1.6}
+    - _BaseColor: {r: 1.395, g: 1.14, b: 0.62999994, a: 1.5}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
