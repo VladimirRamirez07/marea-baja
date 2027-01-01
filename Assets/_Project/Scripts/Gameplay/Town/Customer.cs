@@ -10,8 +10,6 @@ namespace MareaBaja.Gameplay
     {
         const double RestockMinutes = 90d;
         const float PersonalSpace = 1.7f;
-        const float SpotSpacing = 0.9f;
-        const int SpotsPerRow = 5;
         const float WalkSpeed = 1.5f;
         const float RainSpeed = 2f;
         const float FleeSpeed = 4.8f;
@@ -22,7 +20,7 @@ namespace MareaBaja.Gameplay
         [SerializeField] NeighborProfile profile;
         [SerializeField] ItemDefinition product;
         [SerializeField] TownDirectory town;
-        [SerializeField, Tooltip("Keeps people who meet in the same place apart.")] int spotIndex;
+        [SerializeField, Tooltip("Makes everybody a little different.")] int spotIndex;
 
         NavMeshAgent agent;
         CharacterAnimator animator;
@@ -47,7 +45,8 @@ namespace MareaBaja.Gameplay
         public bool IsAtPlace => destination != null && !destination.IsIndoors && !IsWalking && !IsFarVisit;
 
         /// <summary>Where this person stands in the current place.</summary>
-        public Vector3 Spot => SpotIn(destination);
+        public Vector3 Spot { get; private set; }
+
         public bool IsIndoors { get; private set; }
         public bool IsUnderEffect => animator.IsStoned;
 
@@ -182,15 +181,14 @@ namespace MareaBaja.Gameplay
 
         public void CatchUpWithRoutine()
         {
-            destination = town.FindPlace(profile.PlaceAt(town.Clock.Hour));
-            if (destination == null) return;
+            var place = PlaceNow;
+            if (place == null) return;
             SetIndoors(false);
             Life.StartOver();
-            isVisiting = false;
-            turn = 0f;
-            agent.Warp(SpotIn(destination));
-            Streets.Go(agent, SpotIn(destination), calm: !Life.IsRunning);
-            transform.rotation = destination.transform.rotation;
+            Head(place);
+            agent.Warp(Spot);
+            Streets.Go(agent, Spot, calm: !Life.IsRunning);
+            transform.rotation = Quaternion.Euler(0f, turn, 0f) * destination.transform.rotation;
             if (destination.IsIndoors) SetIndoors(true);
         }
 
@@ -224,12 +222,12 @@ namespace MareaBaja.Gameplay
         public void ReturnToRoutine()
         {
             isVisiting = false;
-            if (destination != null) Streets.Go(agent, SpotIn(destination), calm: !Life.IsRunning);
+            if (destination != null) Streets.Go(agent, Spot, calm: !Life.IsRunning);
         }
 
-        public void TurnABit(float degrees) => turn = degrees;
+        public void TurnABit(float degrees) => turn += degrees;
 
-        bool IsFarVisit => isVisiting && Flat(transform.position - destination.transform.position).sqrMagnitude > 36f;
+        bool IsFarVisit => isVisiting && Flat(transform.position - Spot).sqrMagnitude > 36f;
 
         /// <summary>Two people who block each other try another way.</summary>
         void GetUnstuck(bool stays)
@@ -245,24 +243,38 @@ namespace MareaBaja.Gameplay
 
         void FollowRoutine()
         {
-            var next = town.FindPlace(profile.PlaceAt(town.Clock.Hour));
+            var next = PlaceNow;
             if (next != null && next != destination && !IsTalking)
             {
-                destination = next;
-                isVisiting = false;
-                turn = 0f;
+                Head(next);
                 Life.LeaveShelter();
                 SetIndoors(false);
-                Streets.Go(agent, SpotIn(next), calm: !Life.IsRunning);
+                Streets.Go(agent, Spot, calm: !Life.IsRunning);
             }
             if (destination != null && destination.IsIndoors && !IsIndoors && !IsWalking && !IsTalking && !isVisiting) SetIndoors(true);
         }
 
-        Vector3 SpotIn(Place place)
+        /// <summary>Leaves the old place and gets a spot of its own in the next one.</summary>
+        void Head(Place next)
         {
-            var target = place.IsIndoors ? place.transform.position : place.transform.position + place.transform.right * ((spotIndex % SpotsPerRow - 2) * SpotSpacing) + place.transform.forward * (spotIndex / SpotsPerRow);
-            return NavMesh.SamplePosition(target, out var hit, 2f, NavMesh.AllAreas) ? hit.position : place.transform.position;
+            if (destination != null && destination != next) destination.Leave(this);
+            destination = next;
+            isVisiting = false;
+            Spot = next.Take(this);
+            turn = Random.Range(-100f, 100f);
         }
+
+        /// <summary>Goes to another spot of the same place.</summary>
+        public void ChangeSpot()
+        {
+            Head(destination);
+            Streets.Go(agent, Spot, calm: true);
+        }
+
+        Place PlaceNow => town.FindPlace(profile.PlaceAt(town.Clock.Hour + Earliness));
+
+        /// <summary>Not everybody looks at the same clock.</summary>
+        float Earliness => spotIndex * 7 % 10 * 0.06f;
 
         void SetIndoors(bool value)
         {

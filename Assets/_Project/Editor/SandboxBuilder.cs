@@ -582,7 +582,7 @@ namespace MareaBaja.EditorTools
                 "Buenas vibras, hermano. ¿Qué traes?",
                 "¡Hermano de mar! Contigo el agua está más tibia.",
                 new[] { "La ola perfecta pasó ayer. Yo estaba durmiendo.", "Kevin quiso surfear. El mar dijo que no.", "Con coco sabe a vacaciones. Y yo vivo de vacaciones.", "Cuando llueve hay que meterse al mar. Ya estás mojado, entonces no pierdes nada." },
-                (6, "playa"), (11, "pulperia"), (14, "playa"), (19, "malecon"), (21, "casa-turi"));
+                (6, "playa"), (11, "plaza"), (14, "playa"), (19, "malecon"), (21, "casa-turi"));
             var wilmer = Profile("Wílmer", goods.Mint, 15, false, memo,
                 "¿Taxi? ¿No? Entonces no me tape el parabrisas.",
                 "¿A dónde lo llevo? Broma. El carro no arranca.",
@@ -600,31 +600,31 @@ namespace MareaBaja.EditorTools
                 "¡Pura vida, amigo! ¿Así se dice?",
                 "¡Mi mejor amigo del Caribe! ¿O es el Pacífico?",
                 new[] { "El protector solar era factor 2. Compré el número equivocado.", "En el hotel me cobraron por la sombra. ¿Eso es normal?", "Vine por tres días. Eso fue en marzo.", "Anything with sirope. Yo soy simple." },
-                (9, "malecon"), (13, "pulperia"), (15, "muelle"), (19, "malecon"), (21, "hotel"));
+                (9, "malecon"), (12, "pulperia"), (15, "muelle"), (18, "esquina"), (21, "hotel"));
             var flor = Profile("Flor", goods.Syrup, 13, false, kevin,
                 "No compro nada, no firmo nada y no creo en nada. ¿Qué quieres?",
                 "Ah, eres tú. Habla rápido, que tengo cosas que hacer.",
                 "Qué bueno verte. No se lo digas a nadie, pero me caes bien.",
                 new[] { "El bus pasa a las siete. De qué día, nadie sabe.", "Hay un turista que lleva meses en el hotel. Le cobran hasta el saludo.", "Lo dulce me calma. Por eso ando siempre con sirope.", "Doña Mirna sabe todo. Si quieres un secreto, no compres pan." },
-                (7, "parada"), (9, "esquina"), (12, "pulperia"), (16, "malecon"), (20, "casa-flor"));
+                (7, "parada"), (9, "esquina"), (12, "plaza"), (16, "malecon"), (20, "casa-flor"));
             var beto = Profile("Beto", goods.Mint, 13, false, nato,
                 "Estás tapando el sol, joven.",
                 "Buenas. ¿Traes algo o solo vienes a saludar?",
                 "¡Campeón! Siéntate, que de pie gastas energía.",
                 new[] { "Yo antes cargaba lanchas. Ahora cargo con los recuerdos.", "La menta es medicina. Lo dice mi primo, que casi fue doctor.", "Anda con cuidado por el muelle. Los Cangrejos no perdonan.", "Mi rutina es sencilla: me siento aquí, luego me siento allá." },
-                (8, "parada"), (12, "pulperia"), (15, "callejon"), (19, "esquina"), (21, "casa-beto"));
+                (8, "parada"), (12, "mercado"), (15, "callejon"), (19, "esquina"), (21, "casa-beto"));
             var nico = Profile("Nico", goods.Mint, 12, true, beto,
                 "¿Te conozco?",
                 "¿Qué hay, Teo? ¿Todo tranquilo?",
                 "¡Teo! Justo estaba pensando en ti. Bueno, en lo que vendes.",
                 new[] { "Hoy no picó ni un pez. Creo que ya me reconocen.", "Si la mezclas con menta, respiro hasta por las orejas.", "Beto es buena gente. Habla mucho, pero sentado.", "El muelle era de todos. Ahora hay que pedir permiso." },
-                (6, "muelle"), (11, "pulperia"), (13, "esquina"), (17, "malecon"), (21, "casa-nico"));
+                (6, "muelle"), (11, "pulperia"), (14, "esquina"), (17, "malecon"), (21, "casa-nico"));
             var chispa = Profile("Chispa", goods.Syrup, 12, true, flor,
                 "¿Te conozco?",
                 "¡Volviste al barrio! Dime que traes algo.",
                 "¡Socio! Esto va creciendo, ¿eh?",
                 new[] { "La herencia de tu tío era una deuda, ¿no? Clásico.", "Un consejo: vende de día. De noche todo se pone raro.", "Con sirope se vende solo. Bueno, me lo vendes a mí.", "Flor parece brava, pero con una buena muestra se ablanda." },
-                (7, "callejon"), (11, "pulperia"), (14, "muelle"), (18, "callejon"), (21, "casa-chispa"));
+                (7, "callejon"), (13, "pulperia"), (15, "esquina"), (18, "callejon"), (21, "casa-chispa"));
 
             var neighbors = new List<Customer>();
             void Add(NeighborProfile profile, Look look)
