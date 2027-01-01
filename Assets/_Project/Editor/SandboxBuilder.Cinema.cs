@@ -3,7 +3,6 @@ using System.Linq;
 using MareaBaja.Gameplay;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.AI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
@@ -44,21 +43,30 @@ namespace MareaBaja.EditorTools
             return director;
         }
 
-        /// <summary>A copy of somebody without a will of its own: only the body and its animations stay.</summary>
+        /// <summary>A copy of the body of somebody, without a will of its own.</summary>
         static Transform Double(CharacterAnimator original, Transform group)
         {
-            var copy = Object.Instantiate(original.gameObject, group);
-            copy.name = original.name;
-            // Some parts need others, so those go first.
-            bool IsNeeded(MonoBehaviour part) => copy.GetComponents<MonoBehaviour>().Any(other => other.GetType().GetCustomAttributes(typeof(RequireComponent), true).Cast<RequireComponent>()
-                .Any(need => new[] { need.m_Type0, need.m_Type1, need.m_Type2 }.Any(type => type != null && type.IsInstanceOfType(part))));
-            MonoBehaviour[] Wills() => copy.GetComponents<MonoBehaviour>().Where(part => !(part is CharacterAnimator)).ToArray();
-            while (Wills().Length > 0) Object.DestroyImmediate(Wills().First(part => !IsNeeded(part)));
-            foreach (var agent in copy.GetComponents<NavMeshAgent>()) Object.DestroyImmediate(agent);
-            foreach (var collider in copy.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(collider);
-            var alert = copy.transform.Find("Alert");
-            if (alert != null) Object.DestroyImmediate(alert.gameObject);
-            return copy.transform;
+            var copy = new GameObject(original.name).transform;
+            copy.SetParent(group);
+            var body = Object.Instantiate(original.Body.gameObject, copy).transform;
+            body.name = original.Body.name;
+            body.localPosition = Vector3.zero;
+            body.localRotation = Quaternion.identity;
+            body.gameObject.SetActive(true);
+
+            // The parts of the copy are in the same order as the ones of the original.
+            var old = original.Body.GetComponentsInChildren<Transform>(true);
+            var parts = body.GetComponentsInChildren<Transform>(true);
+            var source = new SerializedObject(original);
+            Transform Same(Object part)
+            {
+                var place = part is GameObject thing ? thing.transform : part is Component piece ? piece.transform : null;
+                return place == null ? null : parts[System.Array.IndexOf(old, place)];
+            }
+            var eyes = Same(source.FindProperty("redEyes").objectReferenceValue);
+            copy.gameObject.AddComponent<CharacterAnimator>().Configure(body, Same(source.FindProperty("animator").objectReferenceValue).GetComponent<Animator>(),
+                Same(source.FindProperty("mouth").objectReferenceValue), eyes != null ? eyes.gameObject : null, source.FindProperty("skinColor").colorValue);
+            return copy;
         }
 
         static Volume BuildLens(Transform group)
