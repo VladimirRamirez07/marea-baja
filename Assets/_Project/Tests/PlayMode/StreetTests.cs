@@ -66,7 +66,7 @@ namespace MareaBaja.Tests
                         if (NavMesh.SamplePosition(point, out var hit, 0.5f, NavMesh.AllAreas) && hit.mask == 1 << Streets.Road && !NavMesh.SamplePosition(point, out _, 0.2f, 1 << Streets.Crossing)) onRoad += 0.25f;
                     }
                 }
-                Assert.Less(onRoad, 2.5f, $"{from} to {to}");
+                Assert.Less(onRoad, 2.5f, $"{from} to {to}: {string.Join(" ", path.corners)}");
             }
             yield return null;
         }
