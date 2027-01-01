@@ -60,29 +60,31 @@ namespace MareaBaja.EditorTools
             else AddFacing(part, b, a, d, c, -normal.normalized);
         }
 
-        /// <summary>Corners turn counterclockwise around the normal.</summary>
+        /// <summary>Four corners in order. The texture starts at the first one.</summary>
         static void AddFacing(Part part, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, Vector4 extra = default)
         {
             int first = part.Points.Count;
             var right = (b - a).normalized;
+            float hand = Vector3.Dot(Vector3.Cross(normal, right), d - a) >= 0f ? 1f : -1f;
             part.Points.AddRange(new[] { a, b, c, d });
             for (int i = 0; i < 4; i++)
             {
                 part.Normals.Add(normal);
-                part.Tangents.Add(new Vector4(right.x, right.y, right.z, 1f));
+                part.Tangents.Add(new Vector4(right.x, right.y, right.z, hand));
                 part.Extra.Add(extra);
             }
             part.Uvs.AddRange(new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up });
-            // Unity draws clockwise triangles.
-            part.Triangles.AddRange(new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
+            // Only the side that the normal points to is drawn.
+            bool forward = Vector3.Dot(Vector3.Cross(b - a, c - a), normal) > 0f;
+            part.Triangles.AddRange(forward ? new[] { first, first + 1, first + 2, first, first + 2, first + 3 } : new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
         }
 
         /// <summary>A rectangle that looks towards the normal, with its texture upright.</summary>
         public void Pane(Material material, Vector3 center, Vector3 normal, float width, float height, Vector4 extra = default)
         {
             var up = Mathf.Abs(normal.y) > 0.9f ? Vector3.forward : Vector3.up;
-            var right = Vector3.Cross(up, normal).normalized * (width * 0.5f);
-            up = Vector3.Cross(normal, right).normalized * (height * 0.5f);
+            var right = Vector3.Cross(normal, up).normalized * (width * 0.5f);
+            up = Vector3.Cross(right, normal).normalized * (height * 0.5f);
             var part = PartAt(material, center);
             AddFacing(part, center - right - up, center + right - up, center + right + up, center - right + up, normal, extra);
         }
@@ -90,6 +92,23 @@ namespace MareaBaja.EditorTools
         /// <summary>A flat piece with any four corners that looks away from the inside point.</summary>
         public void Sheet(Material material, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 inside) =>
             Face(PartAt(material, a), inside, a, b, c, d);
+
+        /// <summary>A leaf or blade: wide at the base, narrow at the tip, seen from both sides.</summary>
+        public void Leaf(Material material, Vector3 root, Vector3 tip, Vector3 side, float width, Vector3 normal, float swayRoot, float swayTip, float tone, float tipWidth = 0.15f)
+        {
+            var part = PartAt(material, root);
+            int first = part.Points.Count;
+            var half = side.normalized * (width * 0.5f);
+            part.Points.AddRange(new[] { root - half, root + half, tip + half * tipWidth, tip - half * tipWidth });
+            part.Uvs.AddRange(new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up });
+            for (int i = 0; i < 4; i++)
+            {
+                part.Normals.Add(normal.normalized);
+                part.Tangents.Add(new Vector4(1f, 0f, 0f, 1f));
+                part.Extra.Add(new Vector4(i < 2 ? swayRoot : swayTip, tone, 0f, 0f));
+            }
+            part.Triangles.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
+        }
 
         public void Disc(Material material, Vector3 center, Vector3 normal, float radius, int sides = 18)
         {

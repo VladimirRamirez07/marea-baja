@@ -66,9 +66,9 @@ namespace MareaBaja.Gameplay
             sun.enabled = isDay;
             moon.enabled = !isDay;
 
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.10f, 0.13f, 0.21f), new Color(0.52f, 0.66f, 0.78f), strength);
-            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.09f, 0.10f, 0.15f), new Color(0.50f, 0.50f, 0.47f), strength);
-            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.06f, 0.055f, 0.06f), new Color(0.30f, 0.26f, 0.22f), strength);
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.20f, 0.25f, 0.38f), new Color(0.52f, 0.66f, 0.78f), strength);
+            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.17f, 0.19f, 0.26f), new Color(0.50f, 0.50f, 0.47f), strength);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.11f, 0.10f, 0.11f), new Color(0.30f, 0.26f, 0.22f), strength);
 
             RenderSettings.reflectionIntensity = Mathf.Lerp(0.12f, 1f - 0.3f * rain, strength);
 
@@ -87,8 +87,8 @@ namespace MareaBaja.Gameplay
         void ApplySky(Material target, bool isDay, float strength, float noon, float rain)
         {
             var dayHorizon = Color.Lerp(new Color(1f, 0.56f, 0.34f), new Color(0.78f, 0.90f, 0.95f), noon);
-            var horizon = Color.Lerp(new Color(0.105f, 0.125f, 0.19f), dayHorizon, strength);
-            var top = Color.Lerp(new Color(0.02f, 0.03f, 0.10f), new Color(0.22f, 0.47f, 0.80f), strength);
+            var horizon = Color.Lerp(new Color(0.13f, 0.14f, 0.19f), dayHorizon, strength);
+            var top = Color.Lerp(new Color(0.035f, 0.05f, 0.10f), new Color(0.22f, 0.47f, 0.80f), strength);
             horizon = Color.Lerp(horizon, Color.Lerp(new Color(0.07f, 0.09f, 0.14f), new Color(0.56f, 0.62f, 0.66f), strength), rain);
             top = Color.Lerp(top, horizon * 0.72f, rain);
             RenderSettings.fogColor = horizon;

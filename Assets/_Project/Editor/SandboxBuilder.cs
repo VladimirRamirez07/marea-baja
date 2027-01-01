@@ -97,7 +97,7 @@ namespace MareaBaja.EditorTools
             moon = new GameObject("Moon").AddComponent<Light>();
             moon.type = LightType.Directional;
             moon.color = new Color(0.55f, 0.68f, 1f);
-            moon.intensity = 0.28f;
+            moon.intensity = 0.55f;
             moon.shadows = LightShadows.Soft;
             moon.transform.rotation = Quaternion.Euler(55f, 40f, 0f);
 
@@ -1006,11 +1006,11 @@ namespace MareaBaja.EditorTools
             var lamp = Child("LampLight", parent, head - Vector3.up * 0.14f).gameObject.AddComponent<Light>();
             lamp.type = LightType.Spot;
             lamp.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            lamp.spotAngle = 128f;
+            lamp.spotAngle = 142f;
             lamp.innerSpotAngle = 52f;
             lamp.range = 16f;
-            lamp.intensity = 70f;
-            lamp.color = new Color(1f, 0.70f, 0.38f);
+            lamp.intensity = 105f;
+            lamp.color = new Color(1f, 0.72f, 0.42f);
             LightCone(lamp.transform, 1.2f);
             lamp.gameObject.SetActive(false);
             lamps.Add(lamp);
@@ -1022,25 +1022,7 @@ namespace MareaBaja.EditorTools
             strut.transform.rotation = Quaternion.LookRotation(to - from);
         }
 
-        static void Palm(Transform parent, Vector3 position)
-        {
-            var trunk = Mat("PalmTrunk", 0.58f, 0.44f, 0.30f);
-            var leaf = Mat("PalmLeaf", 0.28f, 0.58f, 0.32f);
-            for (int i = 0; i < 5; i++)
-            {
-                var part = Box("Trunk", parent, position + new Vector3(i * i * 0.025f, 0.5f + i * 0.95f, 0f), new Vector3(0.34f - i * 0.03f, 1f, 0.34f - i * 0.03f), trunk, solid: i < 2);
-                part.transform.rotation = Quaternion.Euler(0f, i * 17f, -i * 3f);
-            }
-            var top = position + new Vector3(0.5f, 4.85f, 0f);
-            for (int i = 0; i < 7; i++)
-            {
-                var yaw = Quaternion.Euler(0f, i * (360f / 7f), 0f);
-                var inner = Box("Leaf", parent, top + yaw * new Vector3(0f, 0.12f, 0.6f), new Vector3(0.42f, 0.05f, 1.3f), leaf, solid: false);
-                inner.transform.rotation = yaw * Quaternion.Euler(-8f, 0f, 0f);
-                var outer = Box("Leaf", parent, top + yaw * new Vector3(0f, -0.12f, 1.65f), new Vector3(0.3f, 0.05f, 1.1f), leaf, solid: false);
-                outer.transform.rotation = yaw * Quaternion.Euler(32f, 0f, 0f);
-            }
-        }
+        static void Palm(Transform parent, Vector3 position) => Plant(parent, position, 1f, isPalm: true);
 
         static void BuildBounds()
         {

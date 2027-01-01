@@ -115,18 +115,7 @@ namespace MareaBaja.EditorTools
             });
         }
 
-        static void Tree(Transform parent, Vector3 position, float size = 1f)
-        {
-            var trunk = Mat("PalmTrunk", 0.58f, 0.44f, 0.30f);
-            var leaf = Mat("TreeLeaf", 0.24f, 0.50f, 0.28f);
-            Box("Trunk", parent, position + Vector3.up * 1.1f * size, new Vector3(0.35f, 2.3f, 0.35f) * size, trunk);
-            for (int i = 0; i < 3; i++)
-            {
-                float w = (3.4f - i * 0.9f) * size;
-                var crown = Box("Crown", parent, position + Vector3.up * (2.5f + i * 0.75f) * size, new Vector3(w, 0.7f * size, w), leaf, solid: false);
-                crown.transform.rotation = Quaternion.Euler(0f, i * 31f + position.x * 7f, 0f);
-            }
-        }
+        static void Tree(Transform parent, Vector3 position, float size = 1f) => Plant(parent, position, size, isPalm: false);
 
         static void Bench(Transform parent, Vector3 position, float yaw)
         {

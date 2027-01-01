@@ -12,6 +12,7 @@ Shader "Marea Baja/Surface"
         _BumpScale ("Normal strength", Range(0, 2)) = 1
         _Gloss ("Smoothness", Range(0, 2)) = 1
         _Grime ("Dirt", Range(0, 1)) = 0.5
+        _Joints ("Meters between slabs", Float) = 0
         _Porous ("How much it drinks water", Range(0, 1)) = 1
         [Toggle(_MODEL_UV)] _ModelUV ("Use the UVs of the model", Float) = 0
         [Toggle(_CUTOUT)] _Cutout ("Cutout", Float) = 0
@@ -28,6 +29,7 @@ Shader "Marea Baja/Surface"
         half _Gloss;
         half _Grime;
         half _Porous;
+        float _Joints;
         float _ModelUV;
         float _Cutout;
         float _Cull;
@@ -141,6 +143,15 @@ Shader "Marea Baja/Surface"
                 float3 p = input.positionWS;
                 half up = saturate(normal.y * 2 - 1);
                 #if !defined(_MODEL_UV)
+                if (_Joints > 0)
+                {
+                    float2 slab = (up > 0.5 ? p.xz : float2(p.x + p.z, p.y)) / _Joints;
+                    float2 edge2 = abs(frac(slab) - 0.5) * _Joints;
+                    float gap = _Joints * 0.5 - max(edge2.x, edge2.y);
+                    float soft = max(0.012, fwidth(gap));
+                    half joint = smoothstep(0.012 + soft, 0.012, gap);
+                    color *= (1 - 0.6 * joint) * (0.88 + 0.24 * Hash21(floor(slab)));
+                }
                 float wide = Fbm(up > 0.5 ? p.xz * 0.33 : float2(p.x + p.z, p.y * 0.6) * 0.45);
                 half dirt = smoothstep(0.38, 0.78, wide);
                 // Rain streaks on walls and splashes close to the ground.

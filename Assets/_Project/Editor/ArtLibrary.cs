@@ -52,7 +52,7 @@ namespace MareaBaja.EditorTools
             }
         }
 
-        public static Material Surface(string name, string texture, Color tint, float scale, float gloss = 1f, float grime = 0.5f, float bump = 1f, float porous = 1f)
+        public static Material Surface(string name, string texture, Color tint, float scale, float gloss = 1f, float grime = 0.5f, float bump = 1f, float porous = 1f, float joints = 0f)
         {
             var material = Load("Surface-" + name, "Marea Baja/Surface");
             material.SetTexture("_Albedo", Texture($"{Art}/Surfaces/{texture}_Color.jpg"));
@@ -64,6 +64,7 @@ namespace MareaBaja.EditorTools
             material.SetFloat("_Grime", grime);
             material.SetFloat("_BumpScale", bump);
             material.SetFloat("_Porous", porous);
+            material.SetFloat("_Joints", joints);
             EditorUtility.SetDirty(material);
             return material;
         }

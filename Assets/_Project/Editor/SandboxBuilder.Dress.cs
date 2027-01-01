@@ -80,7 +80,7 @@ namespace MareaBaja.EditorTools
             Prop("potted_plant_04", new Vector3(-6.15f, Curb, 1.3f), 200f);
 
             // Road
-            foreach (var spot in new[] { new Vector3(1.6f, 0.004f, 6f), new Vector3(-1.5f, 0.004f, 21f), new Vector3(1.4f, 0.004f, -14f) }) Prop("water_manhole_cover", spot, spot.z * 31f, solid: false);
+            foreach (var spot in new[] { new Vector3(1.6f, -0.045f, 6f), new Vector3(-1.5f, -0.045f, 21f), new Vector3(1.4f, -0.045f, -14f) }) Prop("water_manhole_cover", spot, spot.z * 31f, solid: false);
             Prop("covered_car", new Vector3(2.8f, 0f, 28.5f), 180f);
 
             // Shipyard
@@ -149,9 +149,9 @@ namespace MareaBaja.EditorTools
                 if (bothSides) bag.Pane(material, position - normal * 0.056f, -normal, width, height);
                 var light = Child("Glow " + name, group, position + normal * (bothSides ? 0f : 0.9f) + Vector3.down * 0.2f).gameObject.AddComponent<Light>();
                 light.type = LightType.Point;
-                light.color = Color.Lerp(letters, frame, 0.3f);
+                light.color = Color.Lerp(letters, Color.white, 0.18f);
                 light.range = 7f;
-                light.intensity = 9f;
+                light.intensity = 6f;
                 light.gameObject.SetActive(false);
                 lamps.Add(light);
             }
@@ -260,27 +260,28 @@ namespace MareaBaja.EditorTools
             DressWindows();
             DressWalls();
             DressRoads(group);
+            DressPlants();
             SwapMaterials();
-            var noShadow = new HashSet<string> { "Window", "Puddle" };
+            var noShadow = new HashSet<string> { "Window", "Puddle", "GrassBlade" };
             bag.Build(group, Root + "/Scenes/TownMesh-Sandbox.asset", material => !noShadow.Contains(material.name) && !material.name.StartsWith("Neon"));
         }
 
         static void SwapMaterials()
         {
             var skins = new Dictionary<string, Material>();
-            Material Make(string name, string texture, float scale, float light = 1f, float gloss = 1f, float grime = 0.6f, float porous = 1f, Color? tint = null)
+            Material Make(string name, string texture, float scale, float light = 1f, float gloss = 1f, float grime = 0.6f, float porous = 1f, Color? tint = null, float joints = 0f)
             {
                 var original = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/" + name + ".mat");
                 if (original == null) return null;
-                return skins[name] = ArtLibrary.Surface(name, texture, (tint ?? original.GetColor("_BaseColor")) * light, scale, gloss, grime, 1f, porous);
+                return skins[name] = ArtLibrary.Surface(name, texture, (tint ?? original.GetColor("_BaseColor")) * light, scale, gloss, grime, 1f, porous, joints);
             }
-            foreach (var wall in new[] { "WallCoral", "WallLilac", "PoliceWall", "WallSand" }) Make(wall, "PaintedPlaster015", 0.34f, 1.12f, grime: 0.8f);
-            foreach (var wall in new[] { "WallYellow", "WallBlue" }) Make(wall, "PaintedPlaster014", 0.30f, 1.15f, grime: 0.7f);
-            foreach (var wall in new[] { "WallMint", "ChurchWhite" }) Make(wall, "PaintedPlaster017", 0.40f, 1.05f, grime: 0.75f);
+            foreach (var wall in new[] { "WallCoral", "WallLilac", "PoliceWall", "WallSand" }) Make(wall, "PaintedPlaster015", 0.34f, 1.55f, grime: 0.5f);
+            foreach (var wall in new[] { "WallYellow", "WallBlue" }) Make(wall, "PaintedPlaster014", 0.30f, 1.6f, grime: 0.45f);
+            foreach (var wall in new[] { "WallMint", "ChurchWhite" }) Make(wall, "PaintedPlaster017", 0.40f, 1.25f, grime: 0.6f);
             Make("Trim", "PaintedPlaster017", 0.6f, 0.9f, grime: 0.6f);
             Make("Plinth", "Bricks075A", 0.55f, tint: Color.white, grime: 0.6f);
             Make("Asphalt", "Asphalt025C", 0.42f, tint: new Color(1.35f, 1.32f, 1.28f), grime: 0.45f);
-            Make("Sidewalk", "Concrete031", 0.38f, tint: new Color(1.30f, 1.22f, 1.10f), grime: 0.8f);
+            Make("Sidewalk", "Concrete031", 0.38f, tint: new Color(1.45f, 1.38f, 1.26f), grime: 0.7f, joints: 1.25f);
             Make("PlazaTile", "PavingStones136", 0.42f, tint: new Color(1f, 0.80f, 0.66f), grime: 0.6f);
             Make("FloorTile", "Tiles040", 0.8f, tint: new Color(0.78f, 0.48f, 0.36f), gloss: 1.3f);
             Make("Concrete", "Concrete036", 0.25f, tint: new Color(0.95f, 0.93f, 0.90f), grime: 0.8f);
@@ -444,6 +445,151 @@ namespace MareaBaja.EditorTools
             bag.Box(curb, new Vector3(0f, 0.07f, -30.56f), new Vector3(79f, 0.2f, 0.2f), none);
             for (int i = 0; i < 8; i++) bag.Box(paint, new Vector3(-3.15f + i * 0.9f, 0.005f, -20.6f), new Vector3(0.5f, 0.007f, 2.4f), none);
             for (int i = 0; i < 8; i++) bag.Box(paint, new Vector3(-3.15f + i * 0.9f, 0.005f, 35f), new Vector3(0.5f, 0.007f, 2.4f), none);
+        }
+
+        static readonly List<(Vector3 position, float size, bool isPalm)> plants = new List<(Vector3, float, bool)>();
+
+        static void Plant(Transform parent, Vector3 position, float size, bool isPalm)
+        {
+            var trunk = new GameObject(isPalm ? "Palm" : "Tree").AddComponent<BoxCollider>();
+            trunk.transform.SetParent(parent);
+            trunk.transform.position = position + Vector3.up;
+            trunk.size = new Vector3(0.36f, 2f, 0.36f) * size;
+            plants.Add((position, size, isPalm));
+        }
+
+        static Material Leaves(string name, Color color, Color tips, float wind)
+        {
+            var material = ArtLibrary.Simple(name, "Marea Baja/Foliage");
+            material.SetColor("_BaseColor", color);
+            material.SetColor("_TipColor", tips);
+            material.SetFloat("_Wind", wind);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        static void DressPlants()
+        {
+            var random = new System.Random(5);
+            float Range(float from, float to) => from + (float)random.NextDouble() * (to - from);
+            var bark = Mat("PalmTrunk", 0.58f, 0.44f, 0.30f);
+            var palmLeaf = Leaves("PalmLeaves", new Color(0.13f, 0.30f, 0.10f), new Color(0.40f, 0.56f, 0.18f), 0.5f);
+            var treeLeaf = Leaves("TreeLeaves", new Color(0.10f, 0.24f, 0.08f), new Color(0.34f, 0.50f, 0.17f), 0.3f);
+            var grass = Leaves("GrassBlade", new Color(0.15f, 0.27f, 0.08f), new Color(0.48f, 0.58f, 0.22f), 0.35f);
+
+            foreach (var (position, size, isPalm) in plants)
+            {
+                float lean = Range(0.35f, 0.9f), direction = Range(0f, 360f);
+                var tilt = Quaternion.Euler(0f, direction, 0f) * Vector3.forward * lean;
+                if (isPalm)
+                {
+                    const int rings = 15;
+                    float tall = Range(4.9f, 6.2f);
+                    var path = new List<Vector3>();
+                    for (int i = 0; i <= rings; i++)
+                    {
+                        float t = i / (float)rings;
+                        path.Add(position + tilt * (t * t) + Vector3.up * (tall * t - 0.1f));
+                    }
+                    bag.Tube(bark, path, 0.19f, 9, 0.11f);
+                    // Old leaf scars around the trunk.
+                    for (int i = 1; i < rings; i++) bag.Tube(bark, new[] { path[i], path[i] + Vector3.up * 0.06f }, Mathf.Lerp(0.215f, 0.13f, i / (float)rings), 9);
+                    var top = path[rings];
+                    for (int i = 0; i < 4; i++) bag.Tube(Mat("DoorBrown", 0.40f, 0.26f, 0.20f), new[] { top + Quaternion.Euler(0f, i * 90f + 20f, 0f) * new Vector3(0.14f, -0.22f, 0f), top + Quaternion.Euler(0f, i * 90f + 20f, 0f) * new Vector3(0.17f, -0.02f, 0f) }, 0.1f, 7, 0.07f);
+
+                    const int fronds = 13;
+                    for (int f = 0; f < fronds; f++)
+                    {
+                        float yaw = f * 137.5f + Range(-8f, 8f), rise = Mathf.Lerp(62f, -8f, f / (float)(fronds - 1)), length = Range(2.3f, 2.9f);
+                        var heading = Quaternion.Euler(0f, yaw, 0f);
+                        var point = top;
+                        const int pieces = 9;
+                        for (int i = 0; i < pieces; i++)
+                        {
+                            float t = i / (float)pieces;
+                            var along = heading * Quaternion.Euler(-(rise - t * t * 78f), 0f, 0f) * Vector3.forward;
+                            var across = heading * Vector3.right;
+                            var above = Vector3.Cross(along, across).normalized;
+                            if (above.y < 0f) above = -above;
+                            var next = point + along * (length / pieces);
+                            bag.Leaf(palmLeaf, point, next, across, 0.05f, above, t * t, (t + 0.11f) * (t + 0.11f), 0.4f, 0.8f);
+                            float reach = 0.72f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 0.9f + 0.14f));
+                            for (int k = 0; k < 2; k++)
+                            {
+                                var from = Vector3.Lerp(point, next, k * 0.5f);
+                                for (int s = -1; s <= 1; s += 2)
+                                {
+                                    var out1 = (across * s * 0.9f + along * 0.62f - above * (0.20f + t * 0.45f)).normalized;
+                                    bag.Leaf(palmLeaf, from, from + out1 * reach, along, 0.085f, above + across * s * 0.3f, t * t, t * t + 0.25f, Range(0.25f, 0.95f));
+                                }
+                            }
+                            point = next;
+                        }
+                    }
+                }
+                else
+                {
+                    float tall = 2.1f * size;
+                    bag.Tube(bark, new[] { position - Vector3.up * 0.1f, position + tilt * 0.1f + Vector3.up * tall * 0.55f, position + tilt * 0.2f + Vector3.up * tall }, 0.2f * size, 8, 0.13f * size);
+                    var crown = position + tilt * 0.2f + Vector3.up * tall;
+                    for (int b = 0; b < 7; b++)
+                    {
+                        var heading = Quaternion.Euler(0f, b * 51f + direction, 0f) * Vector3.forward;
+                        var center = crown + (b == 6 ? Vector3.up * 1.5f : heading * Range(0.7f, 1.15f) + Vector3.up * Range(0.35f, 1.1f)) * size;
+                        bag.Tube(bark, new[] { crown - Vector3.up * 0.1f, Vector3.Lerp(crown, center, 0.9f) }, 0.07f * size, 5, 0.03f * size);
+                        float radius = Range(0.8f, 1.05f) * size;
+                        for (int i = 0; i < 95; i++)
+                        {
+                            float height = Range(-0.75f, 1f), angle = Range(0f, Mathf.PI * 2f), flat = Mathf.Sqrt(1f - height * height);
+                            var normal = new Vector3(Mathf.Cos(angle) * flat, height, Mathf.Sin(angle) * flat);
+                            var root = center + Vector3.Scale(normal, new Vector3(radius, radius * 0.72f, radius)) * Range(0.72f, 1f);
+                            var side = Vector3.Cross(normal, new Vector3(Range(-1f, 1f), Range(-1f, 1f), Range(-1f, 1f)));
+                            if (side.sqrMagnitude < 0.01f) side = Vector3.right;
+                            var tip = root + (normal * 0.35f + Vector3.Cross(side.normalized, normal) * 0.8f + Vector3.down * 0.25f) * Range(0.26f, 0.42f) * size;
+                            bag.Leaf(treeLeaf, root, tip, side, Range(0.17f, 0.27f) * size, normal + Vector3.up * 0.25f, 0.25f, 0.4f, Mathf.Clamp01(0.35f + height * 0.35f + Range(-0.2f, 0.3f)), 0.35f);
+                        }
+                    }
+                }
+            }
+            plants.Clear();
+
+            void Tuft(Vector3 root, float height, int blades)
+            {
+                for (int i = 0; i < blades; i++)
+                {
+                    float yaw = Range(0f, 360f);
+                    var side = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
+                    var bend = Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.right * Range(0.1f, 0.6f);
+                    var foot = root + new Vector3(Range(-0.09f, 0.09f), 0f, Range(-0.09f, 0.09f));
+                    bag.Leaf(grass, foot, foot + (Vector3.up + bend) * height * Range(0.6f, 1.1f), side, 0.035f, Vector3.up + bend * 0.5f, 0f, 0.12f, Range(0.2f, 1f), 0.1f);
+                }
+            }
+            foreach (var lawn in level.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "Grass").ToArray())
+            {
+                var bounds = lawn.bounds;
+                int count = Mathf.RoundToInt(bounds.size.x * bounds.size.z * 2.2f);
+                for (int i = 0; i < count; i++)
+                {
+                    var spot = new Vector3(Range(bounds.min.x, bounds.max.x), bounds.max.y + 0.6f, Range(bounds.min.z, bounds.max.z));
+                    if (Physics.CheckSphere(spot, 0.15f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    Tuft(spot - Vector3.up * 0.6f, Range(0.14f, 0.30f), 6);
+                }
+            }
+            // Weeds where walls meet the ground.
+            foreach (var wall in level.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "Plinth" && r.gameObject.isStatic).ToArray())
+            {
+                var bounds = wall.bounds;
+                float around = 2f * (bounds.size.x + bounds.size.z);
+                for (int i = 0; i < around * 0.9f; i++)
+                {
+                    float at = Range(0f, around);
+                    Vector3 spot;
+                    if (at < bounds.size.x * 2f) spot = new Vector3(bounds.min.x + at % bounds.size.x, 0f, at < bounds.size.x ? bounds.min.z - 0.05f : bounds.max.z + 0.05f);
+                    else spot = new Vector3(at < bounds.size.x * 2f + bounds.size.z ? bounds.min.x - 0.05f : bounds.max.x + 0.05f, 0f, bounds.min.z + (at - bounds.size.x * 2f) % bounds.size.z);
+                    if (!Physics.Raycast(new Vector3(spot.x, bounds.max.y + 0.2f, spot.z), Vector3.down, out var hit, 3f) || hit.normal.y < 0.9f) continue;
+                    Tuft(hit.point, Range(0.08f, 0.24f), 5);
+                }
+            }
         }
 
         static void LightCone(Transform lamp, float scale)
