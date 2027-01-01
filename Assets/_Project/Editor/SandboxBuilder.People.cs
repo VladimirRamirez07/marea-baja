@@ -28,7 +28,7 @@ namespace MareaBaja.EditorTools
             ["Nico"] = ("Man_Casual", "Man_Casual", 1f),
             ["Flor"] = ("Woman_Casual", "Woman_Casual", 0.98f),
             ["Beto"] = ("Man_Farmer", "Man_Farmer", 0.98f),
-            ["Kevin"] = ("Man_Beach", "Man_Beach", 1.04f),
+            ["Kevin"] = ("Man_Beach", "Man_Suit", 1.04f),
             ["Ñato"] = ("Man_Worker", "Man_Worker", 1.02f),
             ["Wílmer"] = ("Man_Casual", "Man_Suit", 0.98f),
             ["Turi"] = ("Man_Beach", "Man_Punk", 1.02f),

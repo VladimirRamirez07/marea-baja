@@ -45,6 +45,8 @@ namespace MareaBaja.EditorTools
                 importer.importCameras = false;
                 importer.importLights = false;
                 importer.importBlendShapes = false;
+                importer.importNormals = ModelImporterNormals.Calculate;
+                importer.normalSmoothingAngle = 62f;
                 importer.isReadable = true;
                 importer.generateMeshLods = true;
                 importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
@@ -65,13 +67,15 @@ namespace MareaBaja.EditorTools
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var importer = (ModelImporter)AssetImporter.GetAtPath(path);
                 bool animated = Animated.Contains(Path.GetFileNameWithoutExtension(path));
-                if (importer.userData == "person") continue;
+                if (importer.userData == "person smooth") continue;
                 importer.animationType = ModelImporterAnimationType.Generic;
                 importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
                 importer.importAnimation = animated;
                 importer.importCameras = false;
                 importer.importLights = false;
                 importer.importBlendShapes = false;
+                importer.importNormals = ModelImporterNormals.Calculate;
+                importer.normalSmoothingAngle = 62f;
                 if (animated)
                 {
                     importer.clipAnimations = importer.defaultClipAnimations.Select(clip =>
@@ -81,7 +85,7 @@ namespace MareaBaja.EditorTools
                         return clip;
                     }).Where(clip => Loops.Contains(clip.name) || Gestures.Contains(clip.name)).ToArray();
                 }
-                importer.userData = "person";
+                importer.userData = "person smooth";
                 importer.SaveAndReimport();
             }
         }

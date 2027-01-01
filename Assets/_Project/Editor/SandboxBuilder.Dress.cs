@@ -256,6 +256,8 @@ namespace MareaBaja.EditorTools
 
         // Final pass over the finished scene
 
+        static Material hillLeaf;
+
         static void DressTown()
         {
             var group = Group("Details");
@@ -269,7 +271,7 @@ namespace MareaBaja.EditorTools
             DressPlants();
             DressSea();
             SwapMaterials();
-            var noShadow = new HashSet<string> { "Window", "Puddle", "GrassBlade", "Water" };
+            var noShadow = new HashSet<string> { "Window", "Puddle", "GrassBlade", "Water", hillLeaf.name };
             bag.Build(group, Root + "/Scenes/TownMesh-Sandbox.asset", material => !noShadow.Contains(material.name) && !material.name.StartsWith("Neon"));
         }
 
@@ -280,7 +282,9 @@ namespace MareaBaja.EditorTools
             {
                 var original = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/" + name + ".mat");
                 if (original == null) return null;
-                return skins[name] = ArtLibrary.Surface(name, texture, (tint ?? original.GetColor("_BaseColor")) * light, scale, gloss, grime, 1f, porous, joints);
+                var skin = ArtLibrary.Surface(name, texture, (tint ?? original.GetColor("_BaseColor")) * light, scale, gloss, grime, 1f, porous, joints);
+                skin.SetFloat("_Wear", texture == "PaintedPlaster015" ? 0.36f : 1f);
+                return skins[name] = skin;
             }
             foreach (var wall in new[] { "WallCoral", "WallLilac", "PoliceWall", "WallSand" }) Make(wall, "PaintedPlaster015", 0.34f, 1.55f, grime: 0.5f);
             foreach (var wall in new[] { "WallYellow", "WallBlue" }) Make(wall, "PaintedPlaster015", 0.27f, 1.5f, grime: 0.55f);
@@ -486,6 +490,7 @@ namespace MareaBaja.EditorTools
             float Range(float from, float to) => from + (float)random.NextDouble() * (to - from);
             var bark = Mat("PalmTrunk", 0.58f, 0.44f, 0.30f);
             var palmLeaf = Leaves("PalmLeaves", new Color(0.13f, 0.30f, 0.10f), new Color(0.40f, 0.56f, 0.18f), 0.5f);
+            hillLeaf = Leaves("HillLeaves", new Color(0.10f, 0.24f, 0.08f), new Color(0.34f, 0.50f, 0.17f), 0.3f);
             var treeLeaf = Leaves("TreeLeaves", new Color(0.10f, 0.24f, 0.08f), new Color(0.34f, 0.50f, 0.17f), 0.3f);
             var grass = Leaves("GrassBlade", new Color(0.15f, 0.27f, 0.08f), new Color(0.48f, 0.58f, 0.22f), 0.35f);
 
@@ -572,14 +577,14 @@ namespace MareaBaja.EditorTools
                 if (ground < 1.2f) continue;
                 float spread = Range(1.8f, 3.6f);
                 var center = new Vector3(x, ground + spread * 0.75f, z);
-                for (int k = 0; k < 42; k++)
+                for (int k = 0; k < 28; k++)
                 {
                     float height = Range(-0.5f, 1f), angle = Range(0f, Mathf.PI * 2f), flat = Mathf.Sqrt(1f - height * height);
                     var normal = new Vector3(Mathf.Cos(angle) * flat, height, Mathf.Sin(angle) * flat);
                     var side = Vector3.Cross(normal, new Vector3(Range(-1f, 1f), Range(-1f, 1f), Range(-1f, 1f)));
                     if (side.sqrMagnitude < 0.01f) side = Vector3.right;
                     var root = center + Vector3.Scale(normal, new Vector3(spread, spread * 0.8f, spread)) * 0.85f;
-                    bag.Leaf(treeLeaf, root, root + (normal * 0.3f + Vector3.Cross(side.normalized, normal) * 0.9f) * Range(1f, 1.7f), side, Range(0.8f, 1.3f), normal + Vector3.up * 0.3f, 0.1f, 0.25f, Mathf.Clamp01(0.3f + height * 0.4f + Range(-0.15f, 0.25f)), 0.4f);
+                    bag.Leaf(hillLeaf, root, root + (normal * 0.3f + Vector3.Cross(side.normalized, normal) * 0.9f) * Range(1f, 1.7f), side, Range(1f, 1.6f), normal + Vector3.up * 0.3f, 0.1f, 0.25f, Mathf.Clamp01(0.3f + height * 0.4f + Range(-0.15f, 0.25f)), 0.4f);
                 }
             }
 
