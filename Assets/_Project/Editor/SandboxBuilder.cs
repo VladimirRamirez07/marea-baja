@@ -1,0 +1,582 @@
+using MareaBaja.Core;
+using MareaBaja.Gameplay;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.UIElements;
+
+namespace MareaBaja.EditorTools
+{
+    /// <summary>Rebuilds the blockout street from code. Manual edits to the Sandbox scene are lost when it runs.</summary>
+    public static class SandboxBuilder
+    {
+        const string Root = "Assets/_Project";
+        const float Curb = 0.15f;
+        const int PlayerLayer = 6;
+
+        static Transform level;
+
+        [MenuItem("Marea Baja/Rebuild Sandbox")]
+        public static void Build()
+        {
+            foreach (var folder in new[] { "Materials", "Prefabs", "Data" })
+            {
+                if (!AssetDatabase.IsValidFolder(Root + "/" + folder)) AssetDatabase.CreateFolder(Root, folder);
+            }
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var items = new[]
+            {
+                BuildItem("Alga", "Alga luminosa", new Color(0.30f, 0.80f, 0.55f), 20, AlgaeVisual),
+                BuildItem("Sirope", "Sirope", new Color(0.85f, 0.25f, 0.30f), 10, BottleVisual),
+                BuildItem("Menta", "Menta", new Color(0.55f, 0.85f, 0.45f), 10, LeafVisual),
+                BuildItem("Bolsas", "Bolsas vacías", new Color(0.80f, 0.88f, 0.92f), 50, BagsVisual)
+            };
+
+            BuildSun();
+            level = new GameObject("Level").transform;
+            BuildGround();
+            BuildRoom(items[0], items[3]);
+            BuildShop(items[1], items[2]);
+            BuildBlocks();
+            BuildProps();
+            BuildBounds();
+
+            var player = BuildPlayer();
+            player.transform.SetPositionAndRotation(new Vector3(-10f, Curb + 0.05f, 0f), Quaternion.Euler(0f, 90f, 0f));
+            BuildHud(player);
+
+            string path = Root + "/Scenes/" + SceneNames.Sandbox + ".unity";
+            EditorSceneManager.SaveScene(scene, path);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(path, true) };
+            AssetDatabase.SaveAssets();
+            Debug.Log("SANDBOX_BUILT");
+        }
+
+        // World
+
+        static void BuildSun()
+        {
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.93f, 0.80f);
+            sun.intensity = 1.6f;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
+            RenderSettings.sun = sun;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.66f, 0.78f);
+            RenderSettings.ambientEquatorColor = new Color(0.50f, 0.50f, 0.47f);
+            RenderSettings.ambientGroundColor = new Color(0.30f, 0.26f, 0.22f);
+            RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
+        }
+
+        static void BuildGround()
+        {
+            var group = Group("Ground");
+            var sand = Mat("Sand", 0.86f, 0.77f, 0.58f);
+            var asphalt = Mat("Asphalt", 0.27f, 0.28f, 0.30f);
+            var walk = Mat("Sidewalk", 0.66f, 0.63f, 0.58f);
+            var paint = Mat("RoadPaint", 0.90f, 0.84f, 0.62f);
+
+            Box("Sand", group, new Vector3(0f, -0.55f, 15f), new Vector3(60f, 1f, 80f), sand);
+            Box("Road", group, new Vector3(0f, -0.25f, 14f), new Vector3(8f, 0.5f, 72f), asphalt);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Box("Sidewalk", group, new Vector3(s * 5.25f, Curb - 0.25f, 14f), new Vector3(2.5f, 0.5f, 72f), walk);
+            }
+            for (float z = -18f; z < 48f; z += 5f)
+            {
+                Box("Line", group, new Vector3(0f, 0.005f, z), new Vector3(0.15f, 0.01f, 2f), paint, solid: false);
+            }
+
+            var sea = Mat("Sea", 0.13f, 0.50f, 0.56f, 0.85f);
+            Box("Sea", group, new Vector3(0f, -0.9f, 105f), new Vector3(300f, 1f, 110f), sea);
+            var wood = Mat("Wood", 0.52f, 0.37f, 0.25f);
+            Box("Pier", group, new Vector3(0f, -0.1f, 66f), new Vector3(5f, 0.2f, 32f), wood);
+            for (int i = 0; i < 5; i++)
+            {
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    Box("PierPost", group, new Vector3(s * 2.4f, 0f, 53f + i * 7f), new Vector3(0.3f, 1.6f, 0.3f), wood);
+                }
+            }
+        }
+
+        static void BuildRoom(ItemDefinition algae, ItemDefinition bags)
+        {
+            var group = Group("Rented Room");
+            var wall = Mat("WallCoral", 0.90f, 0.53f, 0.42f);
+            var floor = Mat("FloorTile", 0.60f, 0.42f, 0.33f);
+            var roof = Mat("RoofZinc", 0.56f, 0.60f, 0.62f);
+            var trim = Mat("Trim", 0.95f, 0.91f, 0.82f);
+            var wood = Mat("Wood", 0.52f, 0.37f, 0.25f);
+            var cloth = Mat("Cloth", 0.25f, 0.45f, 0.60f);
+
+            Box("Floor", group, new Vector3(-10f, Curb - 0.25f, 0f), new Vector3(7f, 0.5f, 7f), floor);
+            Box("Roof", group, new Vector3(-9.9f, 3.25f, 0f), new Vector3(7.8f, 0.2f, 7.6f), roof);
+            Box("WallBack", group, new Vector3(-13.4f, 1.65f, 0f), new Vector3(0.2f, 3f, 7f), wall);
+            Box("WallSide", group, new Vector3(-10f, 1.65f, -3.4f), new Vector3(7f, 3f, 0.2f), wall);
+            Box("WallSide", group, new Vector3(-10f, 1.65f, 3.4f), new Vector3(7f, 3f, 0.2f), wall);
+
+            void Front(float z0, float z1, float y0, float y1) =>
+                Box("WallFront", group, new Vector3(-6.6f, Curb + (y0 + y1) / 2f, (z0 + z1) / 2f), new Vector3(0.2f, y1 - y0, z1 - z0), wall);
+            Front(-3.3f, -0.5f, 0f, 3f);
+            Front(-0.5f, 0.5f, 2.2f, 3f);
+            Front(0.5f, 1.5f, 0f, 3f);
+            Front(1.5f, 2.7f, 0f, 1f);
+            Front(1.5f, 2.7f, 2.2f, 3f);
+            Front(2.7f, 3.3f, 0f, 3f);
+            Box("WindowSill", group, new Vector3(-6.55f, Curb + 1f, 2.1f), new Vector3(0.4f, 0.08f, 1.4f), trim);
+            Box("WindowBar", group, new Vector3(-6.6f, Curb + 1.6f, 2.1f), new Vector3(0.06f, 1.2f, 0.06f), trim);
+
+            var door = new GameObject("Door");
+            door.transform.SetParent(group);
+            door.transform.position = new Vector3(-6.6f, Curb, -0.49f);
+            door.AddComponent<Door>();
+            Box("Panel", door.transform, door.transform.position + new Vector3(0f, 1.1f, 0.49f), new Vector3(0.07f, 2.16f, 0.96f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f), isStatic: false);
+            Box("Knob", door.transform, door.transform.position + new Vector3(0f, 1.05f, 0.86f), new Vector3(0.18f, 0.07f, 0.07f), trim, solid: false, isStatic: false);
+
+            Box("BedFrame", group, new Vector3(-12.3f, 0.4f, 2.1f), new Vector3(2f, 0.5f, 2.2f), wood);
+            Box("Mattress", group, new Vector3(-12.3f, 0.72f, 2.1f), new Vector3(1.9f, 0.18f, 2.1f), cloth);
+            Box("Pillow", group, new Vector3(-12.95f, 0.87f, 2.1f), new Vector3(0.45f, 0.14f, 1.2f), trim, solid: false);
+            Table(group, new Vector3(-12.5f, Curb, -2.2f), new Vector3(1.4f, 0.85f, 2f), wood);
+
+            var bulb = new GameObject("CeilingLight").AddComponent<Light>();
+            bulb.transform.SetParent(group);
+            bulb.transform.position = new Vector3(-10f, 2.75f, 0f);
+            bulb.type = LightType.Point;
+            bulb.color = new Color(1f, 0.82f, 0.58f);
+            bulb.intensity = 9f;
+            bulb.range = 8f;
+            bulb.enabled = false;
+
+            var toggle = Box("LightSwitch", group, new Vector3(-6.72f, Curb + 1.3f, 0.85f), new Vector3(0.05f, 0.16f, 0.12f), trim, isStatic: false);
+            Assign(toggle.AddComponent<LightSwitch>(), ("target", bulb));
+
+            Place(algae, new Vector3(-12.3f, 1.02f, -2.6f), 3);
+            Place(bags, new Vector3(-12.3f, 1.02f, -1.8f), 10);
+        }
+
+        static void BuildShop(ItemDefinition syrup, ItemDefinition mint)
+        {
+            var group = Group("Pulperia");
+            var wall = Mat("WallMint", 0.55f, 0.78f, 0.68f);
+            var floor = Mat("FloorTile", 0.60f, 0.42f, 0.33f);
+            var roof = Mat("RoofZinc", 0.56f, 0.60f, 0.62f);
+            var wood = Mat("Wood", 0.52f, 0.37f, 0.25f);
+            var cream = Mat("Trim", 0.95f, 0.91f, 0.82f);
+            var red = Mat("AwningRed", 0.82f, 0.30f, 0.26f);
+
+            Box("Floor", group, new Vector3(10f, Curb - 0.25f, 0f), new Vector3(7f, 0.5f, 9f), floor);
+            Box("Roof", group, new Vector3(10f, 3.45f, 0f), new Vector3(7.4f, 0.2f, 9.4f), roof);
+            Box("WallBack", group, new Vector3(13.4f, 1.75f, 0f), new Vector3(0.2f, 3.2f, 9f), wall);
+            Box("WallSide", group, new Vector3(10f, 1.75f, -4.4f), new Vector3(7f, 3.2f, 0.2f), wall);
+            Box("WallSide", group, new Vector3(10f, 1.75f, 4.4f), new Vector3(7f, 3.2f, 0.2f), wall);
+            Box("WallFront", group, new Vector3(6.6f, 1.75f, -3.65f), new Vector3(0.2f, 3.2f, 1.3f), wall);
+            Box("WallFront", group, new Vector3(6.6f, 1.75f, 3.65f), new Vector3(0.2f, 3.2f, 1.3f), wall);
+            Box("Lintel", group, new Vector3(6.6f, 2.95f, 0f), new Vector3(0.2f, 0.8f, 6f), wall);
+
+            for (int i = 0; i < 8; i++)
+            {
+                var strip = Box("Awning", group, new Vector3(5.85f, 2.62f, -3.5f + i), new Vector3(1.6f, 0.06f, 1f), i % 2 == 0 ? red : cream);
+                strip.transform.rotation = Quaternion.Euler(0f, 0f, 14f);
+            }
+
+            Box("Counter", group, new Vector3(9.4f, Curb + 0.5f, -0.6f), new Vector3(0.7f, 1f, 5.2f), wood);
+            Box("CounterTop", group, new Vector3(9.4f, Curb + 1.03f, -0.6f), new Vector3(0.9f, 0.06f, 5.4f), cream);
+
+            var goods = new[] { red, cream, Mat("DoorTeal", 0.16f, 0.48f, 0.48f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f) };
+            for (int shelf = 0; shelf < 3; shelf++)
+            {
+                float y = 0.8f + shelf * 0.75f;
+                Box("Shelf", group, new Vector3(13f, y, 0f), new Vector3(0.6f, 0.06f, 7.6f), wood);
+                for (int i = 0; i < 12; i++)
+                {
+                    float h = 0.24f + 0.07f * ((i * 5 + shelf) % 3);
+                    Box("Goods", group, new Vector3(13f, y + 0.03f + h / 2f, -3.5f + i * 0.63f), new Vector3(0.28f, h, 0.32f), goods[(i + shelf) % goods.Length], solid: false);
+                }
+            }
+
+            var lamp = new GameObject("ShopLight").AddComponent<Light>();
+            lamp.transform.SetParent(group);
+            lamp.transform.position = new Vector3(10.5f, 2.9f, 0f);
+            lamp.type = LightType.Point;
+            lamp.color = new Color(1f, 0.90f, 0.72f);
+            lamp.intensity = 8f;
+            lamp.range = 9f;
+
+            Place(syrup, new Vector3(9.25f, 1.26f, 0.6f), 2);
+            Place(mint, new Vector3(9.25f, 1.26f, -0.5f), 4);
+        }
+
+        static void BuildBlocks()
+        {
+            Block("Block A", -1, -13f, 10f, 5.5f, Mat("WallYellow", 0.93f, 0.76f, 0.42f));
+            Block("Block B", 1, -13f, 10f, 4f, Mat("WallBlue", 0.45f, 0.62f, 0.74f));
+            Block("Block C", -1, 15f, 11f, 6.5f, Mat("WallSand", 0.84f, 0.72f, 0.58f));
+            Block("Block D", 1, 15f, 11f, 4.2f, Mat("WallLilac", 0.68f, 0.58f, 0.74f));
+            Block("Block E", -1, 30f, 12f, 4.4f, Mat("WallMint", 0.55f, 0.78f, 0.68f));
+            Block("Block F", 1, 30f, 12f, 7f, Mat("WallCoral", 0.90f, 0.53f, 0.42f));
+        }
+
+        static void Block(string name, int side, float z, float width, float height, Material wall)
+        {
+            var group = Group(name);
+            var trim = Mat("Trim", 0.95f, 0.91f, 0.82f);
+            var glass = Mat("Glass", 0.20f, 0.32f, 0.38f, 0.8f);
+            var plinth = Mat("Plinth", 0.45f, 0.42f, 0.40f);
+            var door = Mat("DoorBrown", 0.40f, 0.26f, 0.20f);
+            float face = side * 6.5f;
+
+            Box("Body", group, new Vector3(side * 10f, height / 2f, z), new Vector3(7f, height, width), wall);
+            Box("Plinth", group, new Vector3(side * 9.97f, 0.35f, z), new Vector3(7.1f, 0.7f, width + 0.1f), plinth);
+            Box("Parapet", group, new Vector3(side * 10f, height + 0.15f, z), new Vector3(7.3f, 0.3f, width + 0.3f), trim);
+
+            int floors = Mathf.Max(1, Mathf.FloorToInt(height / 2.9f));
+            int columns = Mathf.FloorToInt(width / 2.6f);
+            for (int f = 0; f < floors; f++)
+            {
+                for (int c = 0; c < columns; c++)
+                {
+                    float wz = z + (c - (columns - 1) / 2f) * 2.6f;
+                    if (f == 0 && c == columns / 2)
+                    {
+                        Box("DoorFrame", group, new Vector3(face, Curb + 1.12f, wz), new Vector3(0.14f, 2.25f, 1.2f), trim);
+                        Box("Door", group, new Vector3(face, Curb + 1.05f, wz), new Vector3(0.2f, 2.1f, 0.96f), door);
+                        continue;
+                    }
+                    float wy = 1.75f + f * 2.7f;
+                    Box("WindowFrame", group, new Vector3(face, wy, wz), new Vector3(0.14f, 1.3f, 1.3f), trim, solid: false);
+                    Box("Window", group, new Vector3(face, wy, wz), new Vector3(0.18f, 1.1f, 1.1f), glass, solid: false);
+                }
+            }
+        }
+
+        static void BuildProps()
+        {
+            var group = Group("Props");
+            var wood = Mat("Wood", 0.52f, 0.37f, 0.25f);
+            var metal = Mat("Metal", 0.24f, 0.27f, 0.29f);
+            var green = Mat("DumpsterGreen", 0.20f, 0.40f, 0.30f);
+
+            // Jump practice: two steps that lead to a container lid.
+            Box("CrateLow", group, new Vector3(-9f, 0.4f, 8f), new Vector3(0.9f, 0.9f, 0.9f), wood);
+            Box("Dumpster", group, new Vector3(-10.6f, 0.75f, 8f), new Vector3(1.8f, 1.6f, 1.3f), green);
+            Box("DumpsterLid", group, new Vector3(-10.6f, 1.58f, 8f), new Vector3(1.9f, 0.08f, 1.4f), metal);
+
+            // Crouch practice: a pipe that crosses the alley.
+            Box("Pipe", group, new Vector3(-8f, 1.5f, 6.25f), new Vector3(0.35f, 0.45f, 5.5f), metal);
+
+            Box("Crate", group, new Vector3(7.6f, 0.35f, 7.8f), new Vector3(0.8f, 0.8f, 0.8f), wood);
+            Box("Crate", group, new Vector3(8.5f, 0.45f, 8.6f), new Vector3(1f, 1f, 1f), wood);
+
+            foreach (float z in new[] { -8f, 7f, 22f, 38f }) LampPost(group, new Vector3(-4.4f, Curb, z), metal);
+            foreach (float z in new[] { -18f, 7f, 22.5f, 40f }) Palm(group, new Vector3(5.4f, Curb, z));
+            Palm(group, new Vector3(-9f, 0f, 44f));
+            Palm(group, new Vector3(11f, 0f, 45f));
+
+            var wall = Mat("WallSand", 0.84f, 0.72f, 0.58f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Box("SeaWall", group, new Vector3(s * 10f, 0.45f, 49.7f), new Vector3(15f, 0.9f, 0.5f), wall);
+            }
+            Box("EndWall", group, new Vector3(0f, 1.4f, -21f), new Vector3(30f, 2.8f, 0.5f), wall);
+        }
+
+        static void LampPost(Transform parent, Vector3 position, Material metal)
+        {
+            Box("LampPost", parent, position + Vector3.up * 2f, new Vector3(0.14f, 4f, 0.14f), metal);
+            Box("LampArm", parent, position + new Vector3(0.5f, 3.95f, 0f), new Vector3(1.1f, 0.1f, 0.1f), metal, solid: false);
+            Box("LampHead", parent, position + new Vector3(1f, 3.85f, 0f), new Vector3(0.45f, 0.14f, 0.25f), Mat("Trim", 0.95f, 0.91f, 0.82f), solid: false);
+        }
+
+        static void Palm(Transform parent, Vector3 position)
+        {
+            var trunk = Mat("PalmTrunk", 0.58f, 0.44f, 0.30f);
+            var leaf = Mat("PalmLeaf", 0.28f, 0.58f, 0.32f);
+            for (int i = 0; i < 5; i++)
+            {
+                var part = Box("Trunk", parent, position + new Vector3(i * i * 0.025f, 0.5f + i * 0.95f, 0f), new Vector3(0.34f - i * 0.03f, 1f, 0.34f - i * 0.03f), trunk, solid: i < 2);
+                part.transform.rotation = Quaternion.Euler(0f, i * 17f, -i * 3f);
+            }
+            var top = position + new Vector3(0.5f, 4.85f, 0f);
+            for (int i = 0; i < 7; i++)
+            {
+                var yaw = Quaternion.Euler(0f, i * (360f / 7f), 0f);
+                var inner = Box("Leaf", parent, top + yaw * new Vector3(0f, 0.12f, 0.6f), new Vector3(0.42f, 0.05f, 1.3f), leaf, solid: false);
+                inner.transform.rotation = yaw * Quaternion.Euler(-8f, 0f, 0f);
+                var outer = Box("Leaf", parent, top + yaw * new Vector3(0f, -0.12f, 1.65f), new Vector3(0.3f, 0.05f, 1.1f), leaf, solid: false);
+                outer.transform.rotation = yaw * Quaternion.Euler(32f, 0f, 0f);
+            }
+        }
+
+        static void BuildBounds()
+        {
+            var group = Group("Bounds");
+            void Wall(Vector3 center, Vector3 size)
+            {
+                var go = new GameObject("Bound");
+                go.transform.SetParent(group);
+                go.transform.position = center;
+                go.AddComponent<BoxCollider>().size = size;
+            }
+            Wall(new Vector3(-15f, 6f, 14f), new Vector3(1f, 14f, 74f));
+            Wall(new Vector3(15f, 6f, 14f), new Vector3(1f, 14f, 74f));
+            Wall(new Vector3(0f, 6f, -21f), new Vector3(32f, 14f, 1f));
+            Wall(new Vector3(-9.3f, 6f, 50.3f), new Vector3(13f, 14f, 0.5f));
+            Wall(new Vector3(9.3f, 6f, 50.3f), new Vector3(13f, 14f, 0.5f));
+            Wall(new Vector3(-2.75f, 6f, 66f), new Vector3(0.4f, 14f, 32f));
+            Wall(new Vector3(2.75f, 6f, 66f), new Vector3(0.4f, 14f, 32f));
+            Wall(new Vector3(0f, 6f, 82.2f), new Vector3(6f, 14f, 0.5f));
+        }
+
+        // Player and HUD
+
+        static GameObject BuildPlayer()
+        {
+            string settingsPath = Root + "/Data/MovementSettings.asset";
+            var settings = AssetDatabase.LoadAssetAtPath<MovementSettings>(settingsPath);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<MovementSettings>();
+                AssetDatabase.CreateAsset(settings, settingsPath);
+            }
+
+            int mask = ~((1 << PlayerLayer) | (1 << 2));
+            var player = new GameObject("Player") { layer = PlayerLayer, tag = "Player" };
+            var body = player.AddComponent<CharacterController>();
+            body.height = 1.8f;
+            body.center = Vector3.up * 0.9f;
+            body.radius = 0.3f;
+            body.stepOffset = 0.3f;
+            body.skinWidth = 0.03f;
+            body.minMoveDistance = 0f;
+
+            var head = Child("Head", player.transform, Vector3.up * 1.66f);
+            var cameraObject = Child("Camera", head, Vector3.zero).gameObject;
+            cameraObject.tag = "MainCamera";
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.fieldOfView = 70f;
+            camera.nearClipPlane = 0.05f;
+            camera.farClipPlane = 250f;
+            cameraObject.AddComponent<AudioListener>();
+            var hand = Child("Hand", cameraObject.transform, new Vector3(0.3f, -0.26f, 0.55f));
+            hand.localRotation = Quaternion.Euler(0f, -15f, 0f);
+
+            var flashlight = Child("Flashlight", cameraObject.transform, new Vector3(0.15f, -0.1f, 0.1f)).gameObject.AddComponent<Light>();
+            flashlight.type = LightType.Spot;
+            flashlight.spotAngle = 52f;
+            flashlight.innerSpotAngle = 22f;
+            flashlight.range = 18f;
+            flashlight.intensity = 45f;
+            flashlight.color = new Color(1f, 0.96f, 0.86f);
+            flashlight.enabled = false;
+
+            var motor = player.AddComponent<PlayerMotor>();
+            Assign(motor, ("settings", settings), ("head", head));
+            SetMask(motor, "obstacleMask", mask);
+            var look = player.AddComponent<PlayerLook>();
+            Assign(look, ("head", head));
+            Assign(cameraObject.AddComponent<CameraBob>(), ("motor", motor));
+            var inventory = player.AddComponent<PlayerInventory>();
+            Assign(inventory, ("view", cameraObject.transform), ("hand", hand));
+            SetMask(inventory, "obstacleMask", mask);
+            var interactor = player.AddComponent<Interactor>();
+            Assign(interactor, ("view", cameraObject.transform), ("inventory", inventory));
+            SetMask(interactor, "mask", mask);
+            var actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(Root + "/Input/InputSystem_Actions.inputactions");
+            Assign(player.AddComponent<PlayerInputReader>(), ("actions", actions), ("motor", motor), ("look", look),
+                ("interactor", interactor), ("inventory", inventory), ("flashlight", flashlight));
+
+            return PrefabUtility.SaveAsPrefabAssetAndConnect(player, Root + "/Prefabs/Player.prefab", InteractionMode.AutomatedAction);
+        }
+
+        static void BuildHud(GameObject playerPrefab)
+        {
+            string panelPath = Root + "/UI/HudPanel.asset";
+            var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(panelPath);
+            if (panel == null)
+            {
+                panel = ScriptableObject.CreateInstance<PanelSettings>();
+                AssetDatabase.CreateAsset(panel, panelPath);
+            }
+            panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(Root + "/UI/HudTheme.tss");
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1920, 1080);
+            panel.match = 1f;
+            EditorUtility.SetDirty(panel);
+
+            var player = GameObject.FindWithTag("Player");
+            var hud = new GameObject("HUD");
+            var document = hud.AddComponent<UIDocument>();
+            document.panelSettings = panel;
+            document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Root + "/UI/Hud.uxml");
+            Assign(hud.AddComponent<HudView>(), ("input", player.GetComponent<PlayerInputReader>()),
+                ("inventory", player.GetComponent<PlayerInventory>()), ("interactor", player.GetComponent<Interactor>()));
+        }
+
+        // Items
+
+        static ItemDefinition BuildItem(string id, string displayName, Color color, int maxStack, System.Action<Transform, Material> buildVisual)
+        {
+            string dataPath = Root + "/Data/" + id + ".asset";
+            var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(dataPath);
+            if (item == null)
+            {
+                item = ScriptableObject.CreateInstance<ItemDefinition>();
+                AssetDatabase.CreateAsset(item, dataPath);
+            }
+
+            var go = new GameObject(id);
+            var visual = Child("Visual", go.transform, Vector3.zero);
+            buildVisual(visual, Mat("Item" + id, color.r, color.g, color.b, 0.35f));
+            go.AddComponent<BoxCollider>().size = new Vector3(0.24f, 0.24f, 0.24f);
+            var body = go.AddComponent<Rigidbody>();
+            body.mass = 0.5f;
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            Assign(go.AddComponent<ItemPickup>(), ("item", item), ("visual", visual));
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, Root + "/Prefabs/" + id + ".prefab");
+            Object.DestroyImmediate(go);
+
+            item.Configure(displayName, maxStack, color, prefab);
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        static void AlgaeVisual(Transform parent, Material material)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                var strand = Part(parent, new Vector3((i - 2) * 0.035f, 0f, (i % 2) * 0.03f), new Vector3(0.025f, 0.22f - Mathf.Abs(i - 2) * 0.03f, 0.05f), material);
+                strand.localRotation = Quaternion.Euler(0f, i * 25f, (2 - i) * 9f);
+            }
+        }
+
+        static void BottleVisual(Transform parent, Material material)
+        {
+            Part(parent, new Vector3(0f, -0.03f, 0f), new Vector3(0.11f, 0.17f, 0.11f), material);
+            Part(parent, new Vector3(0f, 0.07f, 0f), new Vector3(0.05f, 0.06f, 0.05f), material);
+            Part(parent, new Vector3(0f, 0.11f, 0f), new Vector3(0.06f, 0.03f, 0.06f), Mat("Trim", 0.95f, 0.91f, 0.82f));
+            Part(parent, new Vector3(0f, -0.03f, 0f), new Vector3(0.115f, 0.07f, 0.115f), Mat("Trim", 0.95f, 0.91f, 0.82f));
+        }
+
+        static void LeafVisual(Transform parent, Material material)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var leaf = Part(parent, Quaternion.Euler(0f, i * 90f, 0f) * new Vector3(0f, 0.02f, 0.06f), new Vector3(0.08f, 0.015f, 0.12f), material);
+                leaf.localRotation = Quaternion.Euler(0f, i * 90f, 0f) * Quaternion.Euler(-35f, 0f, 0f);
+            }
+            Part(parent, new Vector3(0f, -0.05f, 0f), new Vector3(0.02f, 0.13f, 0.02f), material);
+        }
+
+        static void BagsVisual(Transform parent, Material material)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                var bag = Part(parent, new Vector3(0f, -0.09f + i * 0.025f, 0f), new Vector3(0.2f, 0.018f, 0.16f), material);
+                bag.localRotation = Quaternion.Euler(0f, i * 11f, 0f);
+            }
+        }
+
+        static void Place(ItemDefinition item, Vector3 position, int count)
+        {
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(item.WorldPrefab);
+            instance.transform.position = position;
+            instance.GetComponent<ItemPickup>().SetCount(count);
+            EditorUtility.SetDirty(instance.GetComponent<ItemPickup>());
+            PrefabUtility.RecordPrefabInstancePropertyModifications(instance.GetComponent<ItemPickup>());
+        }
+
+        // Helpers
+
+        static Transform Group(string name)
+        {
+            var group = new GameObject(name).transform;
+            group.SetParent(level);
+            return group;
+        }
+
+        static Transform Child(string name, Transform parent, Vector3 localPosition)
+        {
+            var child = new GameObject(name).transform;
+            child.SetParent(parent, false);
+            child.localPosition = localPosition;
+            return child;
+        }
+
+        static GameObject Box(string name, Transform parent, Vector3 center, Vector3 size, Material material, bool solid = true, bool isStatic = true)
+        {
+            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = name;
+            box.transform.SetParent(parent);
+            box.transform.position = center;
+            box.transform.localScale = size;
+            box.GetComponent<Renderer>().sharedMaterial = material;
+            if (!solid) Object.DestroyImmediate(box.GetComponent<Collider>());
+            box.isStatic = isStatic;
+            return box;
+        }
+
+        static Transform Part(Transform parent, Vector3 localPosition, Vector3 size, Material material)
+        {
+            var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.DestroyImmediate(part.GetComponent<Collider>());
+            part.name = "Part";
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = size;
+            part.GetComponent<Renderer>().sharedMaterial = material;
+            return part.transform;
+        }
+
+        static void Table(Transform parent, Vector3 floorCenter, Vector3 size, Material material)
+        {
+            Box("TableTop", parent, floorCenter + Vector3.up * (size.y - 0.04f), new Vector3(size.x, 0.08f, size.z), material);
+            for (int i = 0; i < 4; i++)
+            {
+                float x = (i % 2 == 0 ? -1f : 1f) * (size.x / 2f - 0.08f);
+                float z = (i < 2 ? -1f : 1f) * (size.z / 2f - 0.08f);
+                Box("TableLeg", parent, floorCenter + new Vector3(x, (size.y - 0.08f) / 2f, z), new Vector3(0.08f, size.y - 0.08f, 0.08f), material);
+            }
+        }
+
+        static Material Mat(string name, float r, float g, float b, float smoothness = 0.08f)
+        {
+            string path = Root + "/Materials/" + name + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetColor("_BaseColor", new Color(r, g, b));
+            material.SetFloat("_Smoothness", smoothness);
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        static void Assign(Object target, params (string field, Object value)[] values)
+        {
+            var serialized = new SerializedObject(target);
+            foreach (var (field, value) in values)
+            {
+                var property = serialized.FindProperty(field);
+                if (property == null || value == null) throw new System.InvalidOperationException($"{target.GetType().Name}.{field} could not be assigned");
+                property.objectReferenceValue = value;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetMask(Object target, string field, int mask)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).intValue = mask;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}

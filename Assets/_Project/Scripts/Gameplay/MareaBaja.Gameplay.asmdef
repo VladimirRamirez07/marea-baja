@@ -1,0 +1,6 @@
+{
+    "name": "MareaBaja.Gameplay",
+    "rootNamespace": "MareaBaja.Gameplay",
+    "references": ["MareaBaja.Core", "Unity.InputSystem"],
+    "autoReferenced": true
+}

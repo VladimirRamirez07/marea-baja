@@ -1,0 +1,9 @@
+{
+    "name": "MareaBaja.Tests.PlayMode",
+    "rootNamespace": "MareaBaja.Tests",
+    "references": ["MareaBaja.Core", "MareaBaja.Gameplay", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
