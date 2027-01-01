@@ -325,7 +325,7 @@ namespace MareaBaja.EditorTools
             Make("Grass", "Grass004", 0.45f, tint: new Color(1.05f, 1.05f, 0.8f), gloss: 0.15f, grime: 0.5f);
             Make("HillNear", "Grass004", 0.11f, tint: new Color(0.72f, 0.80f, 0.52f), gloss: 0.1f, grime: 0.9f);
             Make("RiverBank", "Ground048", 0.35f, tint: new Color(1.5f, 1.35f, 1.1f), gloss: 0.6f, grime: 0.4f);
-            Make("BrickRed", "Bricks059", 0.55f, tint: new Color(1.12f, 0.82f, 0.76f), grime: 0.55f);
+            Make("BrickRed", "Bricks059", 0.55f, tint: new Color(1.0f, 0.78f, 0.72f), grime: 0.55f);
             Make("BrickDark", "Bricks097", 0.5f, tint: new Color(1.12f, 0.80f, 0.74f), grime: 0.5f);
             Make("BrickPale", "Bricks085", 0.5f, tint: new Color(1.15f, 1.02f, 0.92f), grime: 0.5f);
             Make("StorePlaster", "PaintedPlaster017", 0.45f, 1.2f, grime: 0.8f);

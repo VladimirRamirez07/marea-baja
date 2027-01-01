@@ -498,7 +498,7 @@ namespace MareaBaja.EditorTools
                     bag.Tube(Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), new[] { foot, foot + Vector3.up * 0.95f }, 0.09f, 10);
                 }
             }
-            for (int i = 0; i <= 4; i++) site.Detail(brick, -wide + i * wide * 0.5f, wall * 0.5f, 0.05f, 0.5f, wall, 0.24f);
+            for (int i = 0; i <= 2; i++) site.Detail(brick, -wide + i * wide, wall * 0.5f, 0.05f, 0.5f, wall, 0.24f);
             // Side and back windows with small panes
             foreach (float x in new[] { -7.2f, -2.4f, 2.4f, 7.2f }) site.Window("SteelWindow", x, 3.1f, -depth, 2.6f, 1.3f);
             for (int s = -1; s <= 1; s += 2)

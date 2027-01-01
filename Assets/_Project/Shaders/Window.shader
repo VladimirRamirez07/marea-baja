@@ -83,14 +83,14 @@ Shader "Marea Baja/Window"
                 float back = -hit.z / depth;
                 if (store > 0.5) color = half3(0.80, 0.86, 0.84);
                 if (t == ty) color = ray.y > 0 ? wall * 1.15 : half3(0.42, 0.28, 0.18);
-                else if (t == tx) color = wall * 0.8;
+                else if (t == tx && store < 0.5) color = wall * 0.8;
                 else if (store > 0.5)
                 {
                     // Shelves full of colored packages
-                    float2 cell = float2(hit.x / 0.17 + seed * 40, hit.y / 0.36 + 9);
+                    float2 cell = float2((t == tx ? hit.z : hit.x) / 0.17 + seed * 40, hit.y / 0.36 + 9);
                     float2 at = frac(cell);
                     float pick = frac(sin(dot(floor(cell), float2(12.9898, 78.233))) * 43758.5);
-                    half3 product = saturate(0.55 + 0.5 * cos(6.283 * (pick + float3(0, 0.33, 0.67))));
+                    half3 product = saturate(0.50 + 0.34 * cos(6.283 * (pick + float3(0, 0.33, 0.67)))) * (0.6 + 0.5 * frac(pick * 31));
                     color = at.y < 0.1 ? half3(0.50, 0.52, 0.52) : at.x > 0.1 && at.x < 0.92 && at.y < 0.5 + 0.38 * frac(pick * 7.1) ? product : half3(0.14, 0.16, 0.17);
                 }
                 else
@@ -105,7 +105,7 @@ Shader "Marea Baja/Window"
                 // The lamp hangs in the middle, so corners are darker.
                 float3 lamp = float3(0, roomSize.y * 0.32, -depth * 0.5);
                 float distance = length(hit - lamp);
-                if (store > 0.5) return color * (1.15 - 0.3 * back);
+                if (store > 0.5) return color * (0.95 - 0.3 * back);
                 return color * (1.5 / (0.6 + distance * distance)) * (1 - 0.25 * back);
             }
 
