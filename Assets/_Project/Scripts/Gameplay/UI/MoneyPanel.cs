@@ -32,6 +32,7 @@ namespace MareaBaja.Gameplay
             var everything = Line("money__line");
             everything.Add(putAll = Action(() => Move(place.Cash, true)));
             everything.Add(takeAll = Action(() => Move(place.Saved, false)));
+            putAll.AddToClassList("money__action--first");
 
             // Enter does the only thing that is possible, or saves the money if both are.
             amount.Confirmed += () => Move(amount.Value, place.Cash >= amount.Value);

@@ -13,8 +13,8 @@ namespace MareaBaja.Gameplay
 
         readonly SlotElement[] chest = new SlotElement[StorageBox.BigSize];
         readonly SlotElement[] pockets = new SlotElement[Hotbar.Size];
-        readonly MoneyPanel money = new MoneyPanel("En el baúl", "Guardar", "Sacar");
-        readonly AmountField units = new AmountField(1);
+        MoneyPanel money;
+        AmountField units;
         VisualElement panel, picker;
         Label question;
         Button move;
@@ -27,6 +27,8 @@ namespace MareaBaja.Gameplay
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
             panel = root.Q("storage");
+            money = new MoneyPanel("En el baúl", "Guardar", "Sacar");
+            units = new AmountField(1);
             root.Q("storage-money").Add(money);
             root.Q<Button>("storage-close").clicked += () => { if (box != null) box.Close(); };
             Build(root.Q("storage-chest"), chest, numbered: false, index => Ask(index, false));

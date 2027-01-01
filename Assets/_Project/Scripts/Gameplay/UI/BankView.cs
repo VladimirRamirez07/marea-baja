@@ -9,7 +9,7 @@ namespace MareaBaja.Gameplay
     {
         [SerializeField] PlayerInputReader input;
 
-        readonly MoneyPanel money = new MoneyPanel("En el banco", "Depositar", "Retirar");
+        MoneyPanel money;
         VisualElement panel;
         CashMachine machine;
 
@@ -17,6 +17,7 @@ namespace MareaBaja.Gameplay
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
             panel = root.Q("bank");
+            money = new MoneyPanel("En el banco", "Depositar", "Retirar");
             root.Q("bank-money").Add(money);
             root.Q<Button>("bank-close").clicked += () => { if (machine != null) machine.Close(); };
         }

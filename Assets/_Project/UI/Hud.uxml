@@ -85,7 +85,7 @@
                     <ui:Button name="picker-all" class="money__action" text="Todas" focusable="false" />
                 </ui:VisualElement>
                 <ui:VisualElement class="picker__line">
-                    <ui:Button name="picker-move" class="money__action money__action--main" focusable="false" />
+                    <ui:Button name="picker-move" class="money__action money__action--main money__action--first" focusable="false" />
                     <ui:Button name="picker-cancel" class="money__action" text="Cancelar" focusable="false" />
                 </ui:VisualElement>
             </ui:VisualElement>

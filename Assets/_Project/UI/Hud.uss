@@ -558,7 +558,7 @@
     font-size: 18px;
 }
 
-.money__line > .money__action:first-child, .picker__line > .money__action:first-child {
+.money__action--first {
     margin-left: 0;
 }
 
