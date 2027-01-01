@@ -635,3 +635,69 @@
     color: rgb(247, 239, 222);
     -unity-font-style: bold;
 }
+
+.phone__tab {
+    font-size: 15px;
+}
+
+.map {
+    width: 380px;
+    height: 462px;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.map__district {
+    position: absolute;
+    translate: -50% -50%;
+    color: rgba(20, 38, 42, 0.75);
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+
+.map__label {
+    position: absolute;
+    translate: -50% -50%;
+    padding: 0;
+    color: rgb(255, 255, 255);
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(18, 38, 42);
+}
+
+.map__dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    translate: -50% -50%;
+    border-width: 2px;
+    border-color: rgb(18, 38, 42);
+    border-radius: 6px;
+}
+
+.map__player {
+    position: absolute;
+    width: 22px;
+    height: 26px;
+    translate: -50% -50%;
+}
+
+.map__legend {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.map__swatch {
+    width: 10px;
+    height: 10px;
+    margin: 0 3px 0 4px;
+    border-radius: 5px;
+}
+
+.map__entry {
+    margin-right: 4px;
+    font-size: 14px;
+}

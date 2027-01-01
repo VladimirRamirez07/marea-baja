@@ -60,6 +60,7 @@
                 <ui:Button name="tab-orders" class="phone__tab" text="1 Pedidos" focusable="false" />
                 <ui:Button name="tab-contacts" class="phone__tab" text="2 Contactos" focusable="false" />
                 <ui:Button name="tab-business" class="phone__tab" text="3 Negocio" focusable="false" />
+                <ui:Button name="tab-map" class="phone__tab" text="4 Mapa" focusable="false" />
             </ui:VisualElement>
             <ui:VisualElement name="phone-content" />
         </ui:VisualElement>

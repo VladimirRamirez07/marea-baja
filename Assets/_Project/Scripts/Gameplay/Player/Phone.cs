@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MareaBaja.Gameplay
 {
-    /// <summary>The player's phone: orders, contacts and business.</summary>
+    /// <summary>The player's phone: orders, contacts, business and map.</summary>
     public sealed class Phone : MonoBehaviour, IPlayerModal
     {
         [SerializeField] TownDirectory town;
@@ -24,7 +24,7 @@ namespace MareaBaja.Gameplay
 
         public void Tick(ModalInput input)
         {
-            if (input.Number >= 1 && input.Number <= 3) PageRequest = input.Number - 1;
+            if (input.Number >= 1 && input.Number <= 4) PageRequest = input.Number - 1;
         }
 
         public void OnClosed() => PageRequest = -1;

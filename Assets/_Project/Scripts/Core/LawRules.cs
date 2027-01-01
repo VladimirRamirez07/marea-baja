@@ -16,12 +16,12 @@ namespace MareaBaja.Core
         public static bool IsCurfew(float hour) => hour >= CurfewStart || hour < CurfewEnd;
 
         /// <summary>How far an officer notices the player.</summary>
-        public static float VisibleRange(bool crouching, bool dark, bool flashlight)
+        public static float VisibleRange(bool crouching, bool dark, bool flashlight, float rain = 0f)
         {
             float range = ViewRange;
             if (crouching) range *= 0.65f;
             if (dark) range *= flashlight ? 1.3f : 0.7f;
-            return range;
+            return range * (1f + (WeatherRules.SightFactor - 1f) * rain);
         }
 
         /// <summary>Suspicion per second while an officer watches. Negative means it cools down.</summary>

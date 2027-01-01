@@ -160,6 +160,28 @@ namespace MareaBaja.Tests
             Assert.AreEqual(80, wallet.TotalEarned);
         }
 
+        [Test]
+        public void RainStartsDryAndFadesInAndOut()
+        {
+            Assert.AreEqual(0f, WeatherRules.RainAt(8 * 60));
+            Assert.AreEqual(0f, WeatherRules.RainAt(15 * 60));
+            Assert.AreEqual(0.5f, WeatherRules.RainAt(15 * 60 + 7.5), 0.01f);
+            Assert.AreEqual(1f, WeatherRules.RainAt(16 * 60));
+            Assert.AreEqual(0f, WeatherRules.RainAt(19 * 60));
+        }
+
+        [Test]
+        public void ItRainsSometimesButNotAlways()
+        {
+            int wet = 0;
+            for (int hour = 24; hour < 24 * 61; hour++) wet += WeatherRules.RainAt(hour * 60 + 30) > 0.5f ? 1 : 0;
+            Assert.That(wet / (24f * 60f), Is.InRange(0.12f, 0.36f));
+        }
+
+        [Test]
+        public void OfficersSeeLessInTheRain() =>
+            Assert.Less(LawRules.VisibleRange(false, false, false, 1f), LawRules.VisibleRange(false, false, false));
+
         static void StopAt(MixingSession session, float target)
         {
             while (Math.Abs(session.Needle - target) > 0.02f) session.Advance(0.005f);

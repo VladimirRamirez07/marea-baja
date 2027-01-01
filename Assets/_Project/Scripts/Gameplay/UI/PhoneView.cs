@@ -11,9 +11,18 @@ namespace MareaBaja.Gameplay
     {
         const float RefreshSeconds = 0.5f;
 
-        [SerializeField] PlayerInputReader input;
+        static readonly Color OrderColor = new Color(1f, 0.52f, 0.35f);
+        static readonly Color NeighborColor = new Color(0.97f, 0.94f, 0.87f);
+        static readonly Color ShopColor = new Color(0.98f, 0.80f, 0.30f);
+        static readonly Color MoneyColor = new Color(0.50f, 0.86f, 0.52f);
+        static readonly Color BusColor = new Color(0.36f, 0.76f, 0.95f);
+        static readonly Color HomeColor = new Color(0.80f, 0.60f, 0.95f);
+        static readonly Color GangColor = new Color(0.92f, 0.20f, 0.20f);
 
-        readonly Button[] tabs = new Button[3];
+        [SerializeField] PlayerInputReader input;
+        [SerializeField] Texture2D map;
+
+        readonly Button[] tabs = new Button[4];
         VisualElement panel, content;
         Label time;
         float refreshAt;
@@ -24,7 +33,7 @@ namespace MareaBaja.Gameplay
             var root = GetComponent<UIDocument>().rootVisualElement;
             panel = root.Q("phone");
             content = root.Q("phone-content");
-            string[] names = { "tab-orders", "tab-contacts", "tab-business" };
+            string[] names = { "tab-orders", "tab-contacts", "tab-business", "tab-map" };
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
@@ -62,7 +71,8 @@ namespace MareaBaja.Gameplay
             content.Clear();
             if (page == 0) ShowOrders(phone.Town);
             else if (page == 1) ShowContacts(phone.Town);
-            else ShowBusiness(phone.Owner);
+            else if (page == 2) ShowBusiness(phone.Owner);
+            else ShowMap(phone);
         }
 
         void ShowOrders(TownDirectory town)
@@ -93,6 +103,44 @@ namespace MareaBaja.Gameplay
             }
             int strangers = town.Neighbors.Count(n => !n.Relationship.IsKnown);
             if (strangers > 0) content.Add(Text(strangers == 1 ? "Queda 1 vecino por conocer" : $"Quedan {strangers} vecinos por conocer", "phone__detail"));
+        }
+
+        void ShowMap(Phone phone)
+        {
+            var picture = new MapElement(map);
+            content.Add(picture);
+            foreach (var stop in FindObjectsByType<BusStop>(FindObjectsSortMode.None)) picture.AddPoint(stop.transform.position, BusColor, string.Empty);
+            foreach (var shop in FindObjectsByType<Shop>(FindObjectsSortMode.None)) picture.AddPoint(shop.transform.position, ShopColor, string.Empty);
+            picture.AddPoint(FindAnyObjectByType<Bed>().transform.position, HomeColor, "Tu cuarto");
+            picture.AddPoint(FindAnyObjectByType<CashMachine>().transform.position, MoneyColor, string.Empty);
+            if (phone.Owner.Story.Stage == StoryStage.Posters)
+            {
+                foreach (var poster in FindObjectsByType<GangPoster>(FindObjectsSortMode.None)) picture.AddPoint(poster.transform.position, GangColor, string.Empty);
+            }
+            foreach (var neighbor in phone.Town.Neighbors.Where(n => n.Relationship.IsKnown))
+            {
+                picture.AddPoint(neighbor.transform.position, neighbor.Order != null ? OrderColor : NeighborColor, neighbor.Profile.displayName);
+            }
+            var player = phone.Owner.transform;
+            picture.AddPlayer(player.position, player.eulerAngles.y);
+
+            var legend = new VisualElement();
+            legend.AddToClassList("map__legend");
+            void Entry(Color color, string text)
+            {
+                var swatch = new VisualElement();
+                swatch.AddToClassList("map__swatch");
+                swatch.style.backgroundColor = color;
+                legend.Add(swatch);
+                legend.Add(Text(text, "map__entry"));
+            }
+            Entry(OrderColor, "Pedido");
+            Entry(NeighborColor, "Vecino");
+            Entry(ShopColor, "Tienda");
+            Entry(MoneyColor, "Cajero");
+            Entry(BusColor, "Bus");
+            if (phone.Owner.Story.Stage == StoryStage.Posters) Entry(GangColor, "Cartel");
+            content.Add(legend);
         }
 
         void ShowBusiness(Interactor owner)
