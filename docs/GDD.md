@@ -246,6 +246,17 @@ Todo el sonido y la música se generan con `Tools/make_sounds.py`. No hay grabac
 
 Todos los clientes sueltan humo, quedan con los ojos rojos y caminan más lento un rato. Los productos especiales suman su propio efecto.
 
+### Vida en la calle (Fase 7)
+
+- **Calles con reglas:** la gente prefiere la acera y cruza por los pasos peatonales. Si alguien corre, toma el camino más corto.
+- **Charlas:** dos vecinos que se encuentran se detienen, se miran y conversan. Lo que dicen aparece en un globo si el jugador está cerca.
+- **El jugador:** los conocidos saludan y reclaman su pedido. También avisan si lleva producto en la mano. Un desconocido desconfía de quien anda agachado, y quien recibe un empujón se queja.
+- **Persecuciones:** los desconocidos huyen. Los amigos se quedan y animan a correr.
+- **Lluvia:** quien está de pie busca un techo cercano y cierra el paraguas. Quien camina apura el paso.
+- **Vendedor:** camina hasta el cliente, entrega y vuelve a su esquina. Mientras el jugador duerme, la venta solo se anota.
+- **Policía:** en cada esquina se detiene y mira a los lados.
+- **Miradas:** la cabeza de cada persona sigue a quien tiene cerca.
+
 ## 11. Alcance
 
 **Prototipo (Fases 1 y 2):** una calle, un cuarto, un producto, cinco clientes y una mejora comprable.
