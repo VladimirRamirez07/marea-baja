@@ -11,6 +11,9 @@ namespace MareaBaja.Core
         public const int CurfewFine = 10;
         public const float BribeChance = 0.6f;
 
+        /// <summary>Seconds out of sight until the police stop looking for the player.</summary>
+        public const float EscapeSeconds = 60f;
+
         const float ViewRange = 15f;
 
         public static bool IsCurfew(float hour) => hour >= CurfewStart || hour < CurfewEnd;

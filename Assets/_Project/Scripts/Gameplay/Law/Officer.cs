@@ -24,8 +24,10 @@ namespace MareaBaja.Gameplay
         const float ChaseSpeed = 5.5f;
         const float TalkDistance = 1.9f;
         const float CatchDistance = 1.5f;
-        const float SearchSeconds = 14f;
         const float SearchRadius = 7f;
+        const float WideSearchRadius = 15f;
+        const float LegSeconds = 6f;
+        const float GiveUpChaseSeconds = 8f;
 
         [SerializeField] string displayName = "Oficial";
         [SerializeField] LawSystem law;
@@ -46,7 +48,7 @@ namespace MareaBaja.Gameplay
         Vector3 lastKnown;
         float lastSeenAt = float.NegativeInfinity;
         float waitUntil;
-        float stateEndsAt;
+        float legEndsAt;
         float fleeingFor;
         float pausesUntil;
         int nextPoint;
@@ -147,6 +149,12 @@ namespace MareaBaja.Gameplay
             MoveTo(route[nextPoint], WalkSpeed);
         }
 
+        /// <summary>Nobody found the player in time.</summary>
+        public void LoseTrail()
+        {
+            if (IsPursuing || State == OfficerState.Watching) ResumePatrol();
+        }
+
         public void ResetPatrol()
         {
             SetOnDuty(ShouldWork());
@@ -239,13 +247,13 @@ namespace MareaBaja.Gameplay
                 return;
             }
             if (sees && FlatDistance(law.Motor.transform.position) < CatchDistance) law.Arrest();
-            else if (!sees && SecondsSinceSeen > 1f && HasArrived()) StartSearch();
+            else if (!sees && SecondsSinceSeen > 1f && (HasArrived() || SecondsSinceSeen > GiveUpChaseSeconds)) StartSearch();
         }
 
         void StartSearch()
         {
             State = OfficerState.Searching;
-            stateEndsAt = Time.time + SearchSeconds;
+            legEndsAt = Time.time + LegSeconds;
             waitUntil = Time.time + 1f;
         }
 
@@ -256,16 +264,12 @@ namespace MareaBaja.Gameplay
                 StartChase();
                 return;
             }
-            if (Time.time >= stateEndsAt)
-            {
-                law.Player.Messages.Post($"{displayName} te perdió la pista");
-                ResumePatrol();
-                return;
-            }
-            if (!HasArrived() || Time.time < waitUntil) return;
+            // A place that cannot be reached, like a locked room, does not stop the search.
+            if (Time.time < waitUntil || (!HasArrived() && Time.time < legEndsAt)) return;
 
             waitUntil = Time.time + 1.2f;
-            var random = Random.insideUnitCircle * SearchRadius;
+            legEndsAt = Time.time + LegSeconds;
+            var random = Random.insideUnitCircle * Mathf.Lerp(WideSearchRadius, SearchRadius, law.EscapeLeft / LawRules.EscapeSeconds);
             if (NavMesh.SamplePosition(lastKnown + new Vector3(random.x, 0f, random.y), out var hit, 2f, NavMesh.AllAreas)) MoveTo(hit.position, ApproachSpeed);
         }
 

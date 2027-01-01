@@ -15,6 +15,7 @@ namespace MareaBaja.Gameplay
         const float HalfViewAngle = 62f;
         const float LookoutFactor = 0.7f;
         const float FavorFactor = 0.5f;
+        const float SeenSeconds = 0.3f;
 
         [SerializeField] TownDirectory town;
         [SerializeField] Interactor player;
@@ -34,6 +35,11 @@ namespace MareaBaja.Gameplay
         public HidingSpot HiddenIn { get; private set; }
         public bool WasSeenHiding { get; private set; }
         public bool IsBusy { get; private set; }
+        /// <summary>An officer is looking for the player right now.</summary>
+        public bool IsWanted { get; private set; }
+        /// <summary>Seconds until the police give up. It starts again every time somebody sees the player.</summary>
+        public float EscapeLeft { get; private set; } = LawRules.EscapeSeconds;
+        public bool IsEscaping => IsWanted && EscapeLeft < LawRules.EscapeSeconds;
         /// <summary>At home or in any other place that belongs to the player.</summary>
         public bool IsHome => home.Contains(Motor.transform.position) || safePlaces.Exists(place => place.Contains(Motor.transform.position));
 
@@ -63,7 +69,28 @@ namespace MareaBaja.Gameplay
                 wasCurfew = town.IsCurfew;
                 player.Messages.Post(wasCurfew ? "Toque de queda: que no te vean en la calle" : "Terminó el toque de queda");
             }
-            if (!IsBusy) UpdateSuspicion();
+            if (IsBusy) return;
+            UpdateEscape();
+            UpdateSuspicion();
+        }
+
+        void UpdateEscape()
+        {
+            IsWanted = false;
+            bool isSeen = WasSeenHiding;
+            foreach (var officer in officers)
+            {
+                IsWanted |= officer.IsPursuing;
+                isSeen |= officer.IsOnDuty && officer.SecondsSinceSeen < SeenSeconds;
+            }
+            EscapeLeft = IsWanted && !isSeen ? EscapeLeft - Time.deltaTime : LawRules.EscapeSeconds;
+            if (EscapeLeft > 0f) return;
+
+            foreach (var officer in officers) officer.LoseTrail();
+            IsWanted = false;
+            EscapeLeft = LawRules.EscapeSeconds;
+            Suspicion = 0f;
+            player.Messages.Post("La policía te perdió la pista");
         }
 
         void UpdateSuspicion()

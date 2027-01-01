@@ -93,11 +93,41 @@ namespace MareaBaja.Tests
             spot.Interact(interactor);
             Assert.IsFalse(law.WasSeenHiding);
 
-            yield return Until(() => obando.State == OfficerState.Patrol, 60f);
+            yield return Until(() => obando.State == OfficerState.Patrol, LawRules.EscapeSeconds + 5f);
             Assert.AreSame(spot, law.HiddenIn);
             interactor.Input.CloseModal();
             Assert.IsNull(law.HiddenIn);
             Assert.AreEqual(-7.5f, motor.transform.position.x, 0.1f);
+        }
+
+        [UnityTest]
+        public IEnumerator StayingAtHomeForAMinuteEndsTheSearch()
+        {
+            yield return PlaceOfficer(Post, 180f);
+            motor.Teleport(new Vector3(0f, 0.1f, 2f), 0f);
+            Physics.SyncTransforms();
+            law.ReportDeal();
+            yield return null;
+            yield return null;
+            Assert.IsFalse(law.IsEscaping, "They still see the player");
+            motor.Teleport(new Vector3(-9f, 0.2f, 0f), 0f);
+            yield return Wait(20f);
+            Assert.IsTrue(law.IsHome);
+            Assert.AreEqual(OfficerState.Searching, obando.State);
+            Assert.AreEqual(LawRules.EscapeSeconds - 20f, law.EscapeLeft, 1.5f);
+
+            // Somebody sees the player outside, so the minute starts again.
+            yield return PlaceOfficer(Post, 180f);
+            motor.Teleport(new Vector3(0f, 0.1f, 2f), 0f);
+            yield return Until(() => obando.State == OfficerState.Chasing, 2f);
+            Assert.AreEqual(LawRules.EscapeSeconds, law.EscapeLeft, 0.1f);
+
+            motor.Teleport(new Vector3(-9f, 0.2f, 0f), 0f);
+            yield return Wait(LawRules.EscapeSeconds - 5f);
+            Assert.IsTrue(law.IsWanted, "Not yet");
+            yield return Until(() => !law.IsWanted, 8f);
+            Assert.AreEqual(OfficerState.Patrol, obando.State);
+            Assert.AreEqual(0f, law.Suspicion);
         }
 
         [UnityTest]

@@ -156,7 +156,7 @@ Si el jugador se queda sin dinero ni mercancía, Doña Mirna le fía un alga.
 | Sospecha | Observa y se acerca |
 | Registro | Detiene y revisa el inventario |
 | Persecución | Corre detrás del jugador |
-| Búsqueda | Revisa la última posición conocida |
+| Búsqueda | Revisa la última posición conocida, cada vez más lejos |
 
 **Qué levanta sospecha** mientras un policía mira: llevar producto en la mano, correr o agacharse cerca de él, o estar en la calle durante el toque de queda. Vender a la vista provoca persecución inmediata.
 
@@ -166,7 +166,7 @@ Si el jugador se queda sin dinero ni mercancía, Doña Mirna le fía un alga.
 
 **Arresto:** decomiso, 30% del efectivo (mínimo $25, nunca más de la mitad) y tres horas perdidas. Lo guardado en el baúl está a salvo.
 
-**Escapar:** romper la línea de visión y meterse en un contenedor, bajo la lancha o en el cuarto. Si ve al jugador esconderse, lo saca.
+**Escapar:** romper la línea de visión y meterse en un contenedor, bajo la lancha o en el cuarto. Si ve al jugador esconderse, lo saca. Desde que nadie lo ve corre un contador de un minuto en pantalla. Si un policía lo vuelve a ver, el contador empieza de nuevo. Al llegar a cero, todos vuelven a su ronda.
 
 **Toque de queda (21:00 a 5:00):** todos los vecinos están en casa y se suma la Cadete Rojas. Tocar puertas paga 50% más.
 

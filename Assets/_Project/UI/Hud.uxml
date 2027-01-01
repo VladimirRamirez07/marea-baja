@@ -10,6 +10,7 @@
             <ui:VisualElement class="alert__bar">
                 <ui:VisualElement name="alert-fill" class="alert__fill" />
             </ui:VisualElement>
+            <ui:Label name="alert-time" class="alert__time hidden" />
         </ui:VisualElement>
         <ui:Label name="objective" class="objective" />
         <ui:Label name="cash" class="cash" />
