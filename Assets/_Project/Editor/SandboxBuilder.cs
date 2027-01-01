@@ -391,10 +391,11 @@ namespace MareaBaja.EditorTools
             Assign(player.AddComponent<PlayerInputReader>(), ("actions", actions), ("motor", motor), ("look", look),
                 ("interactor", interactor), ("inventory", inventory), ("flashlight", flashlight));
 
-            return PrefabUtility.SaveAsPrefabAssetAndConnect(player, Root + "/Prefabs/Player.prefab", InteractionMode.AutomatedAction);
+            PrefabUtility.SaveAsPrefabAssetAndConnect(player, Root + "/Prefabs/Player.prefab", InteractionMode.AutomatedAction);
+            return player;
         }
 
-        static void BuildHud(GameObject playerPrefab)
+        static void BuildHud(GameObject player)
         {
             string panelPath = Root + "/UI/HudPanel.asset";
             var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(panelPath);
@@ -409,7 +410,6 @@ namespace MareaBaja.EditorTools
             panel.match = 1f;
             EditorUtility.SetDirty(panel);
 
-            var player = GameObject.FindWithTag("Player");
             var hud = new GameObject("HUD");
             var document = hud.AddComponent<UIDocument>();
             document.panelSettings = panel;
