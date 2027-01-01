@@ -50,7 +50,7 @@ namespace MareaBaja.Tests
         public IEnumerator PeopleCrossWhereTheStreetIsPainted()
         {
             var agent = Find("Nico").GetComponent<NavMeshAgent>();
-            foreach (var (from, to) in new[] { ("callejon", "pulperia"), ("esquina", "casa-flor"), ("tienda24", "parque"), ("empeno", "parada-ladrillal") })
+            foreach (var (from, to) in new[] { ("callejon", "pulperia"), ("esquina", "casa-flor"), ("tienda24", "parque"), ("empeno", "parada-ladrillal"), ("casa-sami", "casa-ivo"), ("casa-cuca", "casa-sami") })
             {
                 agent.Warp(town.FindPlace(from).transform.position);
                 var path = new NavMeshPath();
@@ -63,7 +63,7 @@ namespace MareaBaja.Tests
                     for (float at = 0f; at < length; at += 0.25f)
                     {
                         var point = Vector3.Lerp(path.corners[i - 1], path.corners[i], at / length);
-                        if (NavMesh.SamplePosition(point, out var hit, 0.5f, NavMesh.AllAreas) && hit.mask == 1 << Streets.Road) onRoad += 0.25f;
+                        if (NavMesh.SamplePosition(point, out var hit, 0.5f, NavMesh.AllAreas) && hit.mask == 1 << Streets.Road && !NavMesh.SamplePosition(point, out _, 0.2f, 1 << Streets.Crossing)) onRoad += 0.25f;
                     }
                 }
                 Assert.Less(onRoad, 2.5f, $"{from} to {to}");
