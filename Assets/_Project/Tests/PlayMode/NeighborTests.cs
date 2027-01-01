@@ -69,7 +69,8 @@ namespace MareaBaja.Tests
         public IEnumerator PeopleDoNotPileUp()
         {
             foreach (var place in Object.FindObjectsByType<Place>(FindObjectsSortMode.None).Where(p => !p.IsIndoors)) Assert.GreaterOrEqual(place.Spots.Count, 5, place.Id);
-            foreach (float hour in new[] { 8.5f, 10.5f, 12.6f, 15.5f, 18.5f, 19.5f })
+            // Several days, because the spots are chosen by chance.
+            for (int day = 0; day < 6; day++) foreach (float hour in new[] { 8.5f, 10.5f, 12.6f, 15.5f, 18.5f, 19.5f })
             {
                 town.SkipTime(town.Clock.MinutesUntil(hour));
                 yield return null;
@@ -77,8 +78,9 @@ namespace MareaBaja.Tests
                 var outside = town.Neighbors.Where(n => !n.IsIndoors).ToArray();
                 foreach (var one in outside)
                 {
-                    float nearest = outside.Where(other => other != one).Min(other => Vector3.Distance(one.transform.position, other.transform.position));
-                    Assert.Greater(nearest, 1.5f, $"{one.name} at {hour}");
+                    var near = outside.Where(other => other != one).OrderBy(other => Vector3.Distance(one.transform.position, other.transform.position)).First();
+                    Assert.Greater(Vector3.Distance(one.Spot, near.Spot), 2f, $"Spots of {one.name} and {near.name}, day {day} at {hour}");
+                    Assert.Greater(Vector3.Distance(one.transform.position, near.transform.position), 1.5f, $"{one.name} and {near.name}, day {day} at {hour}");
                 }
             }
         }

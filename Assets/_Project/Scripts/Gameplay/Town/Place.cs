@@ -12,10 +12,13 @@ namespace MareaBaja.Gameplay
         public const float Spacing = 2.3f;
         const float Radius = 10f;
         const int Choices = 4;
+        const float MaxLoneliness = 6f;
 
         [SerializeField] string id;
         [SerializeField] string label;
         [SerializeField, Tooltip("People disappear inside when they arrive.")] bool indoors;
+
+        static readonly List<Place> Open = new List<Place>();
 
         List<Vector3> spots;
         readonly Dictionary<Object, Vector3> taken = new Dictionary<Object, Vector3>();
@@ -25,6 +28,10 @@ namespace MareaBaja.Gameplay
         public bool IsIndoors => indoors;
         public IReadOnlyList<Vector3> Spots => spots ??= FindSpots();
 
+        void OnEnable() => Open.Add(this);
+
+        void OnDisable() => Open.Remove(this);
+
         public void Configure(string placeId, string placeLabel, bool isIndoors)
         {
             id = placeId;
@@ -32,21 +39,21 @@ namespace MareaBaja.Gameplay
             indoors = isIndoors;
         }
 
-        /// <summary>A free spot, better far from the others. Asking again gives a different one.</summary>
+        /// <summary>A free spot, better far from the others, also from the ones of the places next door. Asking again gives a different one.</summary>
         public Vector3 Take(Object who)
         {
             if (indoors) return Spots[0];
             taken.TryGetValue(who, out var old);
             bool moves = taken.Remove(who);
-            var free = Spots.Where(spot => (!moves || spot != old) && !taken.ContainsValue(spot)).OrderBy(_ => Random.value).Take(Choices).ToArray();
-            var chosen = free.Length == 0 ? (moves ? old : Spots[Random.Range(0, Spots.Count)]) : free.OrderByDescending(Loneliness).First();
+            var others = Open.Where(place => !place.indoors).SelectMany(place => place.taken.Values).ToArray();
+            float Loneliness(Vector3 spot) => others.Length == 0 ? MaxLoneliness : Mathf.Min(MaxLoneliness, others.Min(other => Vector3.Distance(other, spot)));
+            var free = Spots.Where(spot => (!moves || spot != old) && Loneliness(spot) >= Spacing - 0.01f).OrderBy(_ => Random.value).Take(Choices).ToArray();
+            var chosen = free.Length > 0 ? free.OrderByDescending(Loneliness).First() : moves ? old : Spots.OrderByDescending(Loneliness).First();
             taken[who] = chosen;
             return chosen;
         }
 
         public void Leave(Object who) => taken.Remove(who);
-
-        float Loneliness(Vector3 spot) => taken.Count == 0 ? 0f : Mathf.Min(6f, taken.Values.Min(other => Vector3.Distance(other, spot)));
 
         /// <summary>Ground around the place where a person can stand: not in the street and without walls in between.</summary>
         List<Vector3> FindSpots()
