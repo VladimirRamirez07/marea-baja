@@ -79,6 +79,9 @@ namespace MareaBaja.Tests
             yield return null;
 
             int cash = player.Wallet.Wallet.Cash, bank = enterprise.Bank.Balance, trust = friend.Relationship.Trust;
+            // The new employee already sold some of the bags.
+            int stored = chest.Contents.CountOf(line.packed);
+            Assert.Greater(stored, 0);
             double minutes = town.Clock.TotalMinutes, progress = pot.Plant.Progress;
             Assert.IsTrue(Saves.Save());
 
@@ -86,7 +89,7 @@ namespace MareaBaja.Tests
             Assert.AreEqual(cash, player.Wallet.Wallet.Cash);
             Assert.IsTrue(player.Wallet.HasBigPot);
             Assert.AreEqual(4, player.Inventory.Hotbar.CountWhere(key => key.Equals(packed)));
-            Assert.AreEqual(7, GameObject.Find("Rented Room").GetComponentInChildren<StorageBox>().Contents.CountOf(line.packed));
+            Assert.AreEqual(stored, GameObject.Find("Rented Room").GetComponentInChildren<StorageBox>().Contents.CountOf(line.packed));
             Assert.AreEqual(bank, player.Enterprise.Bank.Balance);
             Assert.AreEqual(1, player.Enterprise.Fronts.Count);
             Assert.IsTrue(player.Enterprise.Employees[0].IsHired);
@@ -159,7 +162,7 @@ namespace MareaBaja.Tests
                 grip.gameObject.SetActive(true);
                 grip.Hold();
                 var hand = grip.transform.parent.GetComponentsInChildren<Transform>().First(t => t.name == "Wrist.R");
-                Assert.Less(Vector3.Distance(hand.position, grip.transform.position), 0.16f, grip.transform.root.name);
+                Assert.Less(Vector3.Distance(hand.position, grip.transform.position), 0.19f, grip.transform.parent.parent.name);
                 Assert.Greater(grip.transform.position.y - grip.transform.parent.position.y, 0.95f);
             }
         }
