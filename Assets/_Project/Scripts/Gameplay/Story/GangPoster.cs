@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 
 namespace MareaBaja.Gameplay
@@ -9,7 +10,7 @@ namespace MareaBaja.Gameplay
         public bool CanInteract(Interactor interactor)
         {
             bool canTear = interactor.Story.Stage >= StoryStage.Posters;
-            Prompt = canTear ? "Arrancar cartel de Los Cangrejos" : "Cartel de Los Cangrejos";
+            Prompt = canTear ? Words.Of("Arrancar cartel de Los Cangrejos") : Words.Of("Cartel de Los Cangrejos");
             return canTear;
         }
 

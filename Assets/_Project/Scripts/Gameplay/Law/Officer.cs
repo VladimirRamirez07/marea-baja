@@ -55,9 +55,9 @@ namespace MareaBaja.Gameplay
         bool talking;
 
         public OfficerState State { get; private set; } = OfficerState.Patrol;
-        public string DisplayName => displayName;
+        public string DisplayName => Words.Of(displayName);
         public bool IsSergeant => isSergeant;
-        public string Prompt => $"Hablar con {displayName}";
+        public string Prompt => Words.Say($"Hablar con {DisplayName}");
         public bool IsOnDuty => State != OfficerState.OffDuty;
         public bool IsPursuing => State == OfficerState.Approaching || State == OfficerState.Chasing || State == OfficerState.Searching;
         public Vector3 EyePosition => transform.position + Vector3.up * 1.6f;
@@ -125,7 +125,7 @@ namespace MareaBaja.Gameplay
         public void Interact(Interactor interactor)
         {
             talking = true;
-            var talk = new SimpleDialogue(displayName, interactor.Input, () => EyePosition, () => talking = false);
+            var talk = new SimpleDialogue(DisplayName, interactor.Input, () => EyePosition, () => talking = false);
             interactor.Story.TalkToOfficer(talk, this);
             interactor.Input.OpenModal(talk);
         }
@@ -139,7 +139,7 @@ namespace MareaBaja.Gameplay
             lastKnown = law.Motor.transform.position;
             lastSeenAt = Time.time;
             waitUntil = Time.time + headStart;
-            law.Player.Messages.Post($"{displayName}: ¡Alto ahí!");
+            law.Player.Messages.Post(Words.Say($"{DisplayName}: ¡Alto ahí!"));
         }
 
         public void ResumePatrol()
@@ -205,7 +205,7 @@ namespace MareaBaja.Gameplay
             {
                 State = OfficerState.Approaching;
                 fleeingFor = 0f;
-                law.Player.Messages.Post($"{displayName}: Un momento, joven. Registro.");
+                law.Player.Messages.Post(Words.Say($"{DisplayName}: Un momento, joven. Registro."));
             }
             else if (law.Suspicion < 20f)
             {

@@ -29,13 +29,13 @@ namespace MareaBaja.Gameplay
         public string Prompt => prompt;
         public bool IsExtended => Contents.Length > Size;
 
-        string prompt = "Abrir baúl";
+        string prompt = string.Empty;
 
         bool WillExtend(Interactor interactor) => !IsExtended && interactor.Inventory.Hotbar.Held.Item != null && interactor.Inventory.Hotbar.Held.Item.Tool == ToolUse.ChestExtension;
 
         public bool CanInteract(Interactor interactor)
         {
-            prompt = WillExtend(interactor) ? "Ampliar baúl al doble" : "Abrir baúl";
+            prompt = WillExtend(interactor) ? Words.Of("Ampliar baúl al doble") : Words.Of("Abrir baúl");
             return true;
         }
 
@@ -52,7 +52,7 @@ namespace MareaBaja.Gameplay
                 interactor.Inventory.Hotbar.TakeOne(interactor.Inventory.Hotbar.Held.Item);
                 Extend();
                 TownAudio.PlayAt(Sound.Press, transform.position);
-                interactor.Messages.Post($"Ahora caben {BigSize} cosas distintas");
+                interactor.Messages.Post(Words.Say($"Ahora caben {BigSize} cosas distintas"));
                 return;
             }
             owner = interactor;

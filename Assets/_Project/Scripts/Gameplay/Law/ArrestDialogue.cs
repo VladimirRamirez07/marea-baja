@@ -15,16 +15,16 @@ namespace MareaBaja.Gameplay
             law = system;
             int taken = law.Confiscate();
             int fine = law.Charge(LawRules.ArrestFine(law.Player.Wallet.Wallet.Cash));
-            string goods = taken > 0 ? $"Te quitaron {taken} {(taken == 1 ? "producto" : "productos")}" : "No llevabas nada encima";
-            Line = $"{goods} y pagaste ${fine} de multa. Lo que está en tu baúl sigue a salvo.";
-            options.Add(new DialogueOption("Volver a casa", true, () => law.Player.Input.CloseModal()));
+            string goods = taken > 1 ? Words.Say($"Te quitaron {taken} productos") : taken == 1 ? Words.Of("Te quitaron 1 producto") : Words.Of("No llevabas nada encima");
+            Line = Words.Say($"{goods} y pagaste ${fine} de multa. Lo que está en tu baúl sigue a salvo.");
+            options.Add(new DialogueOption(Words.Of("Volver a casa"), true, () => law.Player.Input.CloseModal()));
         }
 
         event Action IDialogue.Changed { add { } remove { } }
 
         public bool UsesCursor => true;
         public bool HasVoice => false;
-        public string Speaker => "Arrestado";
+        public string Speaker => Words.Of("Arrestado");
         public string Line { get; }
         public IReadOnlyList<DialogueOption> Options => options;
         public int Trust => -1;

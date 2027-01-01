@@ -13,7 +13,7 @@ namespace MareaBaja.Gameplay
             town = area;
             AddToClassList("map");
             style.backgroundImage = picture;
-            foreach (var (name, center) in town.Districts) AddText(name, "map__district", town.ToMap(center.x, center.y));
+            foreach (var (name, center) in town.Districts) AddText(Core.Words.Of(name), "map__district", town.ToMap(center.x, center.y));
         }
 
         public void AddPoint(Vector3 position, Color color, string text)

@@ -27,7 +27,7 @@ namespace MareaBaja.Gameplay
         public MixingSession Session { get; private set; }
         public bool UsesCursor => false;
         public string Prompt => prompt;
-        public string Title => additive != null ? $"{product.DisplayName} con {additive.DisplayName}" : product.DisplayName;
+        public string Title => additive != null ? Words.Say($"{product.DisplayName} con {additive.DisplayName}") : product.DisplayName;
 
         public void Configure(ProductLine[] lines, Transform stirrer, Renderer contents, GameObject upgradeVisual, int capacity = 1)
         {
@@ -46,13 +46,13 @@ namespace MareaBaja.Gameplay
             var available = AvailableRecipes(hotbar);
             if (available.Count == 0)
             {
-                prompt = $"Necesitas {recipes[0].ingredient.DisplayName}";
+                prompt = Words.Say($"Necesitas {recipes[0].ingredient.DisplayName}");
                 return false;
             }
 
             var extra = SelectedAdditive(hotbar);
-            string what = available.Count == 1 ? $"Mezclar {available[0].loose.DisplayName}" : "Mezclar";
-            prompt = extra != null ? $"{what} con {extra.DisplayName}" : what;
+            string what = available.Count == 1 ? Words.Say($"Mezclar {available[0].loose.DisplayName}") : Words.Of("Mezclar");
+            prompt = extra != null ? Words.Say($"{what} con {extra.DisplayName}") : what;
             return true;
         }
 
@@ -65,11 +65,11 @@ namespace MareaBaja.Gameplay
                 return;
             }
 
-            var choice = new SimpleDialogue("Olla", interactor.Input);
+            var choice = new SimpleDialogue(Words.Of("Olla"), interactor.Input);
             var answers = new List<DialogueOption>();
             foreach (var recipe in available) answers.Add(new DialogueOption(recipe.loose.DisplayName, true, () => Begin(recipe, interactor)));
-            answers.Add(choice.Close("Nada por ahora"));
-            choice.Say("¿Qué preparas?", answers.ToArray());
+            answers.Add(choice.Close(Words.Of("Nada por ahora")));
+            choice.Say(Words.Of("¿Qué preparas?"), answers.ToArray());
             interactor.Input.OpenModal(choice);
         }
 

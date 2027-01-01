@@ -38,7 +38,7 @@ namespace MareaBaja.Gameplay
                 int seconds = Mathf.CeilToInt(law.EscapeLeft);
                 panel.EnableInClassList("alert--danger", false);
                 fill.style.width = Length.Percent(law.EscapeLeft / LawRules.EscapeSeconds * 100f);
-                text.text = "Te están buscando";
+                text.text = Words.Of("Te están buscando");
                 time.text = $"{seconds / 60}:{seconds % 60:00}";
                 return;
             }
@@ -46,8 +46,8 @@ namespace MareaBaja.Gameplay
             bool chased = law.Officers.Any(o => o.State == OfficerState.Chasing);
             panel.EnableInClassList("alert--danger", chased);
             fill.style.width = Length.Percent(law.Suspicion);
-            text.text = chased ? "Te persiguen" : law.Officers.Any(o => o.State == OfficerState.Searching) ? "Te están buscando"
-                : law.Officers.Any(o => o.State == OfficerState.Approaching) ? "Te van a registrar" : law.Suspicion >= 50f ? "Sospechan de ti" : "Te observan";
+            text.text = chased ? Words.Of("Te persiguen") : law.Officers.Any(o => o.State == OfficerState.Searching) ? Words.Of("Te están buscando")
+                : law.Officers.Any(o => o.State == OfficerState.Approaching) ? Words.Of("Te van a registrar") : law.Suspicion >= 50f ? Words.Of("Sospechan de ti") : Words.Of("Te observan");
         }
     }
 }

@@ -64,7 +64,7 @@ namespace MareaBaja.Gameplay
             message.EnableInClassList("hidden", Time.time >= messageEndsAt);
             objectiveText.EnableInClassList("hidden", busy);
             objectiveText.text = objective.Current;
-            clockText.text = $"{(town.IsCurfew ? "Toque de queda   " : string.Empty)}{TownMap.DistrictAt(interactor.transform.position)}   Día {town.Clock.Day}   {town.Clock.TimeText}";
+            clockText.text = Words.Say($"{(town.IsCurfew ? Words.Of("Toque de queda   ") : string.Empty)}{Words.Of(TownMap.DistrictAt(interactor.transform.position))}   Día {town.Clock.Day}   {town.Clock.TimeText}");
             clockText.EnableInClassList("clock--curfew", town.IsCurfew);
         }
 
@@ -90,7 +90,7 @@ namespace MareaBaja.Gameplay
         {
             var hotbar = inventory.Hotbar;
             for (int i = 0; i < slots.Length; i++) slots[i].Show(hotbar[i], i == hotbar.SelectedIndex && !hotbar.IsPutAway);
-            itemName.text = hotbar.IsPutAway ? "Manos vacías" : hotbar.Held.Key.DisplayName;
+            itemName.text = hotbar.IsPutAway ? Words.Of("Manos vacías") : hotbar.Held.Key.DisplayName;
         }
     }
 }

@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -68,61 +69,71 @@ namespace MareaBaja.Gameplay
             if (saved != null)
             {
                 int day = (int)(saved.minutes / Core.GameClock.MinutesPerDay) + 1;
-                Add("Continuar", () => Leave(SessionMode.Continue), $"Día {day}, {Core.GameClock.Format(saved.minutes)}   {saved.district}   ${saved.cash}");
+                Add(Words.Of("Continuar"), () => Leave(SessionMode.Continue), Words.Say($"Día {day}, {Core.GameClock.Format(saved.minutes)}   {Words.Of(saved.district)}   ${saved.cash}"));
             }
-            Add("Nueva partida", () =>
+            Add(Words.Of("Nueva partida"), () =>
             {
                 if (saved == null) Leave(SessionMode.NewGame);
-                else Ask("¿Empezar de nuevo?", "La partida guardada se va a reemplazar.", "Sí, empezar de nuevo", () => Leave(SessionMode.NewGame), ShowMain);
+                else Ask(Words.Of("¿Empezar de nuevo?"), Words.Of("La partida guardada se va a reemplazar."), Words.Of("Sí, empezar de nuevo"), () => Leave(SessionMode.NewGame), ShowMain);
             });
-            Add("Opciones", () => ShowOptions(ShowMain));
-            Add("Controles", () => ShowControls(ShowMain));
-            Add("Salir", Quit);
+            Add(Words.Of("Opciones"), () => ShowOptions(ShowMain));
+            Add(Words.Of("Controles"), () => ShowControls(ShowMain));
+            Add(GameSettings.Language == Language.Spanish ? "English" : "Español", () =>
+            {
+                SwitchLanguage();
+                ShowMain();
+            });
+            Add(Words.Of("Salir"), Quit);
         }
 
         void ShowPause()
         {
-            Clear("Pausa");
-            Add("Seguir jugando", input.Resume);
-            Add("Opciones", () => ShowOptions(ShowPause));
-            Add("Controles", () => ShowControls(ShowPause));
-            Add("Guardar y volver al menú", () =>
+            Clear(Words.Of("Pausa"));
+            Add(Words.Of("Seguir jugando"), input.Resume);
+            Add(Words.Of("Opciones"), () => ShowOptions(ShowPause));
+            Add(Words.Of("Controles"), () => ShowControls(ShowPause));
+            Add(Words.Of("Guardar y volver al menú"), () =>
             {
                 if (GameSession.IsSaved && !saves.Save())
                 {
-                    Ask("No se pudo guardar", "Revisa que haya espacio en el disco.", "Salir sin guardar", () => Leave(SessionMode.Menu), ShowPause);
+                    Ask(Words.Of("No se pudo guardar"), Words.Of("Revisa que haya espacio en el disco."), Words.Of("Salir sin guardar"), () => Leave(SessionMode.Menu), ShowPause);
                     return;
                 }
                 Leave(SessionMode.Menu);
             });
-            note.text = "El juego se guarda solo.";
+            note.text = Words.Of("El juego se guarda solo.");
         }
 
         void ShowOptions(System.Action back)
         {
-            Clear("Opciones");
-            Row("Volumen general", () => Percent(GameSettings.Volume), step => GameSettings.Volume = Step(GameSettings.Volume, step, 0.1f, 0f, 1f));
-            Row("Música del menú", () => Percent(GameSettings.MusicVolume), step => GameSettings.MusicVolume = Step(GameSettings.MusicVolume, step, 0.1f, 0f, 1f));
-            Row("Velocidad del mouse", () => Percent(GameSettings.Sensitivity), step => GameSettings.Sensitivity = Step(GameSettings.Sensitivity, step, 0.1f, 0.3f, 2.5f));
-            Row("Gráficos", () => Levels[(int)GameSettings.Graphics], step => GameSettings.Graphics = (GraphicsLevel)Mathf.Clamp((int)GameSettings.Graphics + step, 0, Levels.Length - 1));
-            if (!Application.isEditor) Row("Pantalla completa", () => Screen.fullScreen ? "Sí" : "No", step => Screen.fullScreen = step > 0);
-            Add("Volver", back);
-            note.text = "Si el juego va lento, baja los gráficos.";
+            Clear(Words.Of("Opciones"));
+            Row("Idioma / Language", LanguageName, _ =>
+            {
+                SwitchLanguage();
+                ShowOptions(back);
+            });
+            Row(Words.Of("Volumen general"), () => Percent(GameSettings.Volume), step => GameSettings.Volume = Step(GameSettings.Volume, step, 0.1f, 0f, 1f));
+            Row(Words.Of("Música del menú"), () => Percent(GameSettings.MusicVolume), step => GameSettings.MusicVolume = Step(GameSettings.MusicVolume, step, 0.1f, 0f, 1f));
+            Row(Words.Of("Velocidad del mouse"), () => Percent(GameSettings.Sensitivity), step => GameSettings.Sensitivity = Step(GameSettings.Sensitivity, step, 0.1f, 0.3f, 2.5f));
+            Row(Words.Of("Gráficos"), () => Words.Of(Levels[(int)GameSettings.Graphics]), step => GameSettings.Graphics = (GraphicsLevel)Mathf.Clamp((int)GameSettings.Graphics + step, 0, Levels.Length - 1));
+            if (!Application.isEditor) Row(Words.Of("Pantalla completa"), () => Screen.fullScreen ? Words.Of("Sí") : Words.Of("No"), step => Screen.fullScreen = step > 0);
+            Add(Words.Of("Volver"), back);
+            note.text = Words.Of("Si el juego va lento, baja los gráficos.");
         }
 
         void ShowControls(System.Action back)
         {
-            Clear("Controles");
+            Clear(Words.Of("Controles"));
             foreach (var (action, key) in new[]
             {
-                ("Moverse", "W A S D"), ("Correr", "Shift"), ("Saltar", "Espacio"), ("Agacharse", "Ctrl"), ("Interactuar", "E"), ("Soltar objeto", "G"),
-                ("Teléfono", "Tab"), ("Linterna", "F"), ("Inventario", "1 a 8"), ("Pausa", "Esc")
+                (Words.Of("Moverse"), "W A S D"), (Words.Of("Correr"), "Shift"), (Words.Of("Saltar"), Words.Of("Espacio")), (Words.Of("Agacharse"), "Ctrl"), (Words.Of("Interactuar"), "E"), (Words.Of("Soltar objeto"), "G"),
+                (Words.Of("Teléfono"), "Tab"), (Words.Of("Linterna"), "F"), (Words.Of("Inventario"), Words.Of("1 a 8")), (Words.Of("Pausa"), "Esc")
             })
             {
                 var row = NewRow(action);
                 row.Add(NewLabel(key, "option__value"));
             }
-            Add("Volver", back);
+            Add(Words.Of("Volver"), back);
         }
 
         void Ask(string question, string detail, string yes, System.Action accept, System.Action back)
@@ -130,8 +141,12 @@ namespace MareaBaja.Gameplay
             Clear(question);
             note.text = detail;
             Add(yes, accept);
-            Add("No, volver", back);
+            Add(Words.Of("No, volver"), back);
         }
+
+        static string LanguageName() => GameSettings.Language == Language.Spanish ? "Español" : "English";
+
+        static void SwitchLanguage() => GameSettings.Language = GameSettings.Language == Language.Spanish ? Language.English : Language.Spanish;
 
         // Pieces
 

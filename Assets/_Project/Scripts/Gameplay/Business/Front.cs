@@ -15,6 +15,7 @@ namespace MareaBaja.Gameplay
         string prompt = string.Empty;
 
         public string BusinessName => businessName;
+        string Name => Words.Of(businessName);
         public int Price => price;
         public int DailyIncome => dailyIncome;
         public bool IsOwned { get; private set; }
@@ -40,22 +41,22 @@ namespace MareaBaja.Gameplay
             var enterprise = interactor.Enterprise;
             if (IsOwned)
             {
-                prompt = $"{businessName}: +${dailyIncome} al día en el banco";
+                prompt = Words.Say($"{Name}: +${dailyIncome} al día en el banco");
                 return false;
             }
             if (!enterprise.IsUnlocked(requires))
             {
-                prompt = $"{businessName} es territorio de Los Cangrejos";
+                prompt = Words.Say($"{Name} es territorio de Los Cangrejos");
                 return false;
             }
             bool affordable = enterprise.Bank.Balance >= price;
-            prompt = affordable ? $"Comprar {businessName} por ${price}" : $"{businessName}: ${price} en el banco (tienes ${enterprise.Bank.Balance})";
+            prompt = affordable ? Words.Say($"Comprar {Name} por ${price}") : Words.Say($"{Name}: ${price} en el banco (tienes ${enterprise.Bank.Balance})");
             return affordable;
         }
 
         public void Interact(Interactor interactor)
         {
-            if (interactor.Enterprise.Buy(this)) interactor.Messages.Post($"{businessName} ahora es tuya");
+            if (interactor.Enterprise.Buy(this)) interactor.Messages.Post(Words.Say($"{Name} ahora es tuya"));
         }
     }
 }

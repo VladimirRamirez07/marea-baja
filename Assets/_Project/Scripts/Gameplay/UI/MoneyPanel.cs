@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine.UIElements;
 
 namespace MareaBaja.Gameplay
@@ -75,12 +76,12 @@ namespace MareaBaja.Gameplay
             int inHand = place.Cash, there = place.Saved;
             amount.SetMax(System.Math.Max(inHand, there));
             amount.Refresh();
-            cash.text = $"En la mano: ${inHand}";
-            saved.text = $"{placeLabel}: ${there}";
-            put.text = $"{putVerb} ${amount.Value}";
-            take.text = $"{takeVerb} ${amount.Value}";
-            putAll.text = $"{putVerb} todo (${inHand})";
-            takeAll.text = $"{takeVerb} todo (${there})";
+            cash.text = Words.Say($"En la mano: ${inHand}");
+            saved.text = $"{Words.Of(placeLabel)}: ${there}";
+            put.text = $"{Words.Of(putVerb)} ${amount.Value}";
+            take.text = $"{Words.Of(takeVerb)} ${amount.Value}";
+            putAll.text = Words.Say($"{Words.Of(putVerb)} todo (${inHand})");
+            takeAll.text = Words.Say($"{Words.Of(takeVerb)} todo (${there})");
             put.SetEnabled(amount.Value > 0 && amount.Value <= inHand);
             take.SetEnabled(amount.Value > 0 && amount.Value <= there);
             putAll.SetEnabled(inHand > 0);

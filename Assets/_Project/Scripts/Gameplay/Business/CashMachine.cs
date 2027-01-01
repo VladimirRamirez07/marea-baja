@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 
 namespace MareaBaja.Gameplay
@@ -7,7 +8,7 @@ namespace MareaBaja.Gameplay
     {
         Interactor client;
 
-        public string Prompt => "Usar el cajero";
+        public string Prompt => Words.Of("Usar el cajero");
         public bool UsesCursor => true;
         public int Cash => client.Wallet.Wallet.Cash;
         public int Saved => client.Enterprise.Bank.Balance;

@@ -51,22 +51,22 @@ namespace MareaBaja.Gameplay
             if (!IsInstalled)
             {
                 bool hasKit = hotbar.CountWhere(IsKit) > 0;
-                prompt = hasKit ? "Armar el secador" : "Aquí cabe un secador (lo vende Vilma, en la ferretería)";
+                prompt = hasKit ? Words.Of("Armar el secador") : Words.Of("Aquí cabe un secador (lo vende Vilma, en la ferretería)");
                 return hasKit;
             }
             if (IsReady)
             {
-                prompt = $"Recoger {hanging.Count} hojas secas";
+                prompt = Words.Say($"Recoger {hanging.Count} hojas secas");
                 return true;
             }
             if (hanging.Count > 0)
             {
                 int left = Mathf.CeilToInt((float)(readyAt - town.Clock.TotalMinutes));
-                prompt = $"Secando {hanging.Count} hojas: faltan {left / 60} h {left % 60} min";
+                prompt = Words.Say($"Secando {hanging.Count} hojas: faltan {left / 60} h {left % 60} min");
                 return false;
             }
             int ready = Mathf.Min(Capacity, hotbar.CountWhere(CanHang));
-            prompt = ready > 0 ? $"Colgar {ready} hojas (mejoran de calidad)" : "Secador: trae hojas que no sean excelentes";
+            prompt = ready > 0 ? Words.Say($"Colgar {ready} hojas (mejoran de calidad)") : Words.Of("Secador: trae hojas que no sean excelentes");
             return ready > 0;
         }
 
@@ -78,12 +78,12 @@ namespace MareaBaja.Gameplay
                 hotbar.TakeOneWhere(IsKit);
                 IsInstalled = true;
                 TownAudio.PlayAt(Sound.Press, transform.position);
-                interactor.Messages.Post("Secador listo. Las hojas colgadas suben de calidad");
+                interactor.Messages.Post(Words.Of("Secador listo. Las hojas colgadas suben de calidad"));
             }
             else if (IsReady)
             {
                 foreach (var batch in hanging.GroupBy(key => key)) interactor.Inventory.Give(new ItemKey(batch.Key.Item, batch.Key.Quality + 1), batch.Count());
-                interactor.Messages.Post($"+{hanging.Count} hojas secas");
+                interactor.Messages.Post(Words.Say($"+{hanging.Count} hojas secas"));
                 hanging.Clear();
                 TownAudio.PlayAt(Sound.Harvest, transform.position);
             }

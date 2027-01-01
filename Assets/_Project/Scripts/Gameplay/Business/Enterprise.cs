@@ -47,7 +47,7 @@ namespace MareaBaja.Gameplay
             Time = time;
         }
 
-        public string Detail => Buyer.Length > 0 ? $"1 {Product.ProductName} a {Buyer}" : $"1 {Product.ProductName} en la calle";
+        public string Detail => Buyer.Length > 0 ? Words.Say($"1 {Product.ProductName} a {Buyer}") : Words.Say($"1 {Product.ProductName} en la calle");
     }
 
     /// <summary>The player's business: products, bank, fronts and people. It runs on the town clock, also while sleeping.</summary>
@@ -267,10 +267,10 @@ namespace MareaBaja.Gameplay
             }
 
             var parts = new List<string>();
-            if (soldToday > 0) parts.Add($"Tu gente vendió {soldToday} por ${earnedToday}");
-            if (income > 0) parts.Add($"negocios +${income}");
-            if (wages > 0) parts.Add($"sueldos -${wages}");
-            if (unpaid.Count > 0) parts.Add($"sin pago no trabaja: {string.Join(", ", unpaid)}");
+            if (soldToday > 0) parts.Add(Words.Say($"Tu gente vendió {soldToday} por ${earnedToday}"));
+            if (income > 0) parts.Add(Words.Say($"negocios +${income}"));
+            if (wages > 0) parts.Add(Words.Say($"sueldos -${wages}"));
+            if (unpaid.Count > 0) parts.Add(Words.Say($"sin pago no trabaja: {string.Join(", ", unpaid)}"));
             if (parts.Count > 0) owner.Messages.Post(string.Join("   ", parts));
             soldToday = 0;
             earnedToday = 0;
@@ -283,7 +283,7 @@ namespace MareaBaja.Gameplay
             {
                 if (officer.State != OfficerState.Patrol || Vector3.Distance(officer.transform.position, owner.transform.position) > LookoutRange) continue;
                 lookoutQuietUntil = Time.time + LookoutSilence;
-                owner.Messages.Post($"{employees.First(e => e.job == Job.Lookout).name}: ojo, {officer.DisplayName} anda cerca");
+                owner.Messages.Post(Words.Say($"{employees.First(e => e.job == Job.Lookout).name}: ojo, {officer.DisplayName} anda cerca"));
                 return;
             }
         }

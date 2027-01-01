@@ -71,7 +71,7 @@ namespace MareaBaja.Gameplay
 
         void Refresh(Phone phone)
         {
-            time.text = $"Día {phone.Town.Clock.Day}   {phone.Town.Clock.TimeText}";
+            time.text = Words.Say($"Día {phone.Town.Clock.Day}   {phone.Town.Clock.TimeText}");
             for (int i = 0; i < tabs.Length; i++) tabs[i].EnableInClassList("phone__tab--active", i == page);
             content.Clear();
             if (page == 0) ShowOrders(phone.Town);
@@ -85,10 +85,10 @@ namespace MareaBaja.Gameplay
             foreach (var neighbor in town.Neighbors.Where(n => n.Order != null).OrderBy(n => n.Order.Deadline))
             {
                 var row = Row(content, neighbor.Profile.displayName, $"${neighbor.Order.Reward}");
-                row.Add(Text($"{neighbor.Order.Summary}, antes de las {GameClock.Format(neighbor.Order.Deadline)}", "phone__detail"));
+                row.Add(Text(Words.Say($"{neighbor.Order.Summary}, antes de las {GameClock.Format(neighbor.Order.Deadline)}"), "phone__detail"));
                 row.Add(Text(neighbor.Whereabouts, "phone__detail"));
             }
-            if (content.childCount == 0) content.Add(Text("No hay pedidos por ahora", "phone__detail"));
+            if (content.childCount == 0) content.Add(Text(Words.Of("No hay pedidos por ahora"), "phone__detail"));
         }
 
         void ShowContacts(TownDirectory town)
@@ -97,7 +97,7 @@ namespace MareaBaja.Gameplay
             var residents = town.Neighbors.Where(n => n.HomeTown == area).ToArray();
             foreach (var neighbor in residents.Where(n => n.Relationship.IsKnown))
             {
-                string taste = neighbor.KnowsTaste ? $"Le gusta: {neighbor.Profile.likedAdditive.DisplayName}" : string.Empty;
+                string taste = neighbor.KnowsTaste ? Words.Say($"Le gusta: {neighbor.Profile.likedAdditive.DisplayName}") : string.Empty;
                 var row = Row(content, neighbor.Profile.displayName, taste);
                 row.Add(Text(neighbor.Whereabouts, "phone__detail"));
                 var bar = new VisualElement();
@@ -109,7 +109,7 @@ namespace MareaBaja.Gameplay
                 row.Add(bar);
             }
             int strangers = residents.Count(n => !n.Relationship.IsKnown);
-            if (strangers > 0) content.Add(Text(strangers == 1 ? "Queda 1 vecino por conocer" : $"Quedan {strangers} vecinos por conocer", "phone__detail"));
+            if (strangers > 0) content.Add(Text(strangers == 1 ? Words.Of("Queda 1 vecino por conocer") : Words.Say($"Quedan {strangers} vecinos por conocer"), "phone__detail"));
         }
 
         /// <summary>A button that changes between the town where the player is and the other one. Returns the one to show.</summary>
@@ -118,7 +118,7 @@ namespace MareaBaja.Gameplay
             var here = TownMap.At(player);
             var away = here == TownMap.Ladrillal ? TownMap.PuertoCalma : TownMap.Ladrillal;
             var shown = otherTown ? away : here;
-            var change = new Button(() => { otherTown = !otherTown; refreshAt = 0f; }) { text = $"{shown.Name}   (ver {(otherTown ? here : away).Name})", focusable = false };
+            var change = new Button(() => { otherTown = !otherTown; refreshAt = 0f; }) { text = Words.Say($"{shown.Name}   (ver {(otherTown ? here : away).Name})"), focusable = false };
             change.AddToClassList("map__switch");
             content.Add(change);
             return shown;
@@ -160,33 +160,33 @@ namespace MareaBaja.Gameplay
                 legend.Add(swatch);
                 legend.Add(Text(text, "map__entry"));
             }
-            Entry(HomeColor, "Tuyo");
-            Entry(SaleColor, "En venta");
-            Entry(OrderColor, "Pedido");
-            Entry(NeighborColor, "Vecino");
-            Entry(ShopColor, "Tienda");
-            Entry(MoneyColor, "Cajero");
+            Entry(HomeColor, Words.Of("Tuyo"));
+            Entry(SaleColor, Words.Of("En venta"));
+            Entry(OrderColor, Words.Of("Pedido"));
+            Entry(NeighborColor, Words.Of("Vecino"));
+            Entry(ShopColor, Words.Of("Tienda"));
+            Entry(MoneyColor, Words.Of("Cajero"));
             Entry(BusColor, "Bus");
-            if (phone.Owner.Story.Stage == StoryStage.Posters) Entry(GangColor, "Cartel");
+            if (phone.Owner.Story.Stage == StoryStage.Posters) Entry(GangColor, Words.Of("Cartel"));
             content.Add(legend);
         }
 
         void ShowBusiness(Interactor owner)
         {
             var bank = owner.Enterprise.Bank;
-            Row(content, "Banco", $"${bank.Balance}").Add(Text("A salvo de la policía", "phone__detail"));
-            Row(content, "Ventas totales", $"${owner.Wallet.Wallet.TotalEarned}");
-            foreach (var front in owner.Enterprise.Fronts) Row(content, front.BusinessName, $"+${front.DailyIncome} al día");
+            Row(content, Words.Of("Banco"), $"${bank.Balance}").Add(Text(Words.Of("A salvo de la policía"), "phone__detail"));
+            Row(content, Words.Of("Ventas totales"), $"${owner.Wallet.Wallet.TotalEarned}");
+            foreach (var front in owner.Enterprise.Fronts) Row(content, Words.Of(front.BusinessName), Words.Say($"+${front.DailyIncome} al día"));
             foreach (var employee in owner.Enterprise.Employees.Where(e => e.IsHired))
             {
-                Row(content, employee.name, $"-${employee.dailyWage} al día").Add(Text(employee.IsWorking ? employee.description : "No trabaja hasta que le pagues", "phone__detail"));
+                Row(content, employee.name, Words.Say($"-${employee.dailyWage} al día")).Add(Text(employee.IsWorking ? Words.Of(employee.description) : Words.Of("No trabaja hasta que le pagues"), "phone__detail"));
             }
             if (owner.Enterprise.Sales.Count > 0)
             {
-                content.Add(Text("Últimas ventas de tu gente", "phone__detail"));
+                content.Add(Text(Words.Of("Últimas ventas de tu gente"), "phone__detail"));
                 foreach (var sale in owner.Enterprise.Sales.Take(4)) Row(content, sale.Detail, $"+${sale.Price}").Add(Text($"{sale.Seller}, {sale.Time}", "phone__detail"));
             }
-            if (owner.Story.Stage >= StoryStage.Debt) Row(content, "Los Cangrejos", $"Influencia {owner.Story.Influence}%");
+            if (owner.Story.Stage >= StoryStage.Debt) Row(content, "Los Cangrejos", Words.Say($"Influencia {owner.Story.Influence}%"));
         }
 
         static VisualElement Row(VisualElement parent, string left, string right)

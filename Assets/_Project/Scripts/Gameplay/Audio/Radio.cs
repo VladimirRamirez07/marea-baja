@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 
 namespace MareaBaja.Gameplay
@@ -14,7 +15,7 @@ namespace MareaBaja.Gameplay
         AudioSource source;
 
         public bool IsOn => isOn;
-        public string Prompt => isOn ? "Apagar la radio" : "Encender la radio";
+        public string Prompt => isOn ? Words.Of("Apagar la radio") : Words.Of("Encender la radio");
 
         public void Configure(Sound tune, bool startsOn)
         {

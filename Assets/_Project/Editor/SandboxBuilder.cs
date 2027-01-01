@@ -1232,6 +1232,7 @@ namespace MareaBaja.EditorTools
             Assign(hud.AddComponent<PhoneView>(), ("input", input), ("map", DrawMap(TownMap.PuertoCalma, "TownMap")), ("secondMap", DrawMap(TownMap.Ladrillal, "TownMap-Ladrillal")));
             Assign(hud.AddComponent<StorageView>(), ("input", input));
             Assign(hud.AddComponent<BankView>(), ("input", input));
+            hud.AddComponent<StaticWords>();
             Assign(hud.AddComponent<AlertView>(), ("law", town.GetComponent<LawSystem>()));
         }
 

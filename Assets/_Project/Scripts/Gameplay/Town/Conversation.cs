@@ -48,7 +48,7 @@ namespace MareaBaja.Gameplay
             neighbor = customer;
             client = interactor;
             neighbor.IsTalking = true;
-            Line = OpeningLine();
+            Line = Words.Of(OpeningLine());
             BuildOptions();
             neighbor.Speak(Line);
         }
@@ -57,7 +57,7 @@ namespace MareaBaja.Gameplay
 
         public bool UsesCursor => true;
         public bool HasVoice => true;
-        public string Speaker => neighbor.Relationship.IsKnown ? neighbor.Profile.displayName : "Desconocido";
+        public string Speaker => neighbor.Relationship.IsKnown ? neighbor.Profile.displayName : Words.Of("Desconocido");
         public int Trust => neighbor.Relationship.IsKnown ? neighbor.Relationship.Trust : -1;
         public string Line { get; private set; }
         public IReadOnlyList<DialogueOption> Options => options;
@@ -81,8 +81,8 @@ namespace MareaBaja.Gameplay
         string OpeningLine()
         {
             if (!neighbor.Relationship.IsKnown) return neighbor.Profile.strangerLine;
-            if (neighbor.Town.IsCurfew) return "¿A esta hora? Shhh. De noche pago más, pero rápido.";
-            if (neighbor.Order != null) return $"¿Trajiste lo mío? Quedamos en {neighbor.Order.Summary}.";
+            if (neighbor.Town.IsCurfew) return Words.Of("¿A esta hora? Shhh. De noche pago más, pero rápido.");
+            if (neighbor.Order != null) return Words.Say($"¿Trajiste lo mío? Quedamos en {neighbor.Order.Summary}.");
             return neighbor.Relationship.Trust >= Relationship.TrustToIntroduce ? neighbor.Profile.friendGreeting : neighbor.Profile.greeting;
         }
 
@@ -92,16 +92,16 @@ namespace MareaBaja.Gameplay
             if (!neighbor.Relationship.IsKnown)
             {
                 bool hasSample = Bag.CountWhere(Customer.IsForSale) > 0;
-                options.Add(new DialogueOption(hasSample ? "Ofrecer una bolsita de muestra" : "Ofrecer una muestra (no llevas bolsitas)", hasSample, GiveSample));
+                options.Add(new DialogueOption(hasSample ? Words.Of("Ofrecer una bolsita de muestra") : Words.Of("Ofrecer una muestra (no llevas bolsitas)"), hasSample, GiveSample));
             }
             else
             {
                 AddOrderOption();
                 AddSaleOption();
-                options.Add(new DialogueOption("Conversar", true, Chat));
+                options.Add(new DialogueOption(Words.Of("Conversar"), true, Chat));
                 options.AddRange(client.Story.OptionsFor(this));
             }
-            options.Add(new DialogueOption("Adiós", true, () => client.Input.CloseModal()));
+            options.Add(new DialogueOption(Words.Of("Adiós"), true, () => client.Input.CloseModal()));
         }
 
         void AddOrderOption()
@@ -109,16 +109,16 @@ namespace MareaBaja.Gameplay
             var order = neighbor.Order;
             if (order == null) return;
             int ready = Bag.CountWhere(order.Accepts);
-            string progress = ready >= order.Count ? string.Empty : $" - llevas {ready}";
-            options.Add(new DialogueOption($"Entregar pedido: {order.Summary} (${order.Reward}){progress}", ready >= order.Count, DeliverOrder));
+            string progress = ready >= order.Count ? string.Empty : Words.Say($" - llevas {ready}");
+            options.Add(new DialogueOption(Words.Say($"Entregar pedido: {order.Summary} (${order.Reward}){progress}"), ready >= order.Count, DeliverOrder));
         }
 
         void AddSaleOption()
         {
             var offered = Bag.PeekWhere(Customer.IsForSale);
-            if (!neighbor.WantsToBuy) options.Add(new DialogueOption("Vender (compró hace poco)", false, null));
-            else if (offered.IsEmpty) options.Add(new DialogueOption("Vender (no llevas bolsitas)", false, null));
-            else options.Add(new DialogueOption($"Vender {offered.DisplayName} por ${neighbor.OfferFor(offered)}", true, Sell));
+            if (!neighbor.WantsToBuy) options.Add(new DialogueOption(Words.Of("Vender (compró hace poco)"), false, null));
+            else if (offered.IsEmpty) options.Add(new DialogueOption(Words.Of("Vender (no llevas bolsitas)"), false, null));
+            else options.Add(new DialogueOption(Words.Say($"Vender {offered.DisplayName} por ${neighbor.OfferFor(offered)}"), true, Sell));
         }
 
         void GiveSample()
@@ -127,12 +127,12 @@ namespace MareaBaja.Gameplay
             bool liked = neighbor.TrySample(Bag.TakeOneWhere(Customer.IsForSale));
             if (liked)
             {
-                client.Messages.Post($"Nuevo contacto: {neighbor.Profile.displayName}");
-                Say($"Uy, esto sí vale la pena. Me llamo {neighbor.Profile.displayName}. Búscame cuando tengas más.");
+                client.Messages.Post(Words.Say($"Nuevo contacto: {neighbor.Profile.displayName}"));
+                Say(Words.Say($"Uy, esto sí vale la pena. Me llamo {neighbor.Profile.displayName}. Búscame cuando tengas más."));
             }
             else
             {
-                Say("Mmm, esto está flojo. Vuelve cuando tengas algo mejor.");
+                Say(Words.Of("Mmm, esto está flojo. Vuelve cuando tengas algo mejor."));
             }
         }
 
@@ -154,40 +154,40 @@ namespace MareaBaja.Gameplay
             for (int i = 0; i < order.Count; i++) Bag.TakeOneWhere(order.Accepts);
             int reward = neighbor.CompleteOrder();
             client.Wallet.Wallet.Earn(reward);
-            client.Messages.Post($"+${reward}  Pedido entregado");
+            client.Messages.Post(Words.Say($"+${reward}  Pedido entregado"));
             client.Story.RegisterSale(neighbor.transform.position);
-            Say("A tiempo y completo. Así da gusto." + Introduction());
+            Say(Words.Of("A tiempo y completo. Así da gusto.") + Introduction());
         }
 
         void Chat()
         {
             neighbor.RegisterChat();
             var lines = neighbor.Profile.smallTalk;
-            string line = lines.Length > 0 ? lines[Random.Range(0, lines.Length)] : "Todo tranquilo por acá.";
-            if (lines.Length > 1 && line == Line) line = lines[(Array.IndexOf(lines, line) + 1) % lines.Length];
+            string line = lines.Length > 0 ? lines[Random.Range(0, lines.Length)] : Words.Of("Todo tranquilo por acá.");
+            if (lines.Length > 1 && Words.Of(line) == Line) line = lines[(Array.IndexOf(lines, line) + 1) % lines.Length];
             Say(line);
         }
 
         string ReactionTo(ItemKey sold)
         {
             string favorite = neighbor.Profile.likedAdditive.DisplayName;
-            if (sold.Quality == Quality.Low) return "Esto quedó flojo... te pago menos.";
-            if (sold.Additive == neighbor.Profile.likedAdditive) return "¡Justo como me gusta!";
-            return sold.Additive != null ? $"Está bien, pero yo lo prefiero con {favorite}." : $"Bueno, pero con {favorite} estaría mejor.";
+            if (sold.Quality == Quality.Low) return Words.Of("Esto quedó flojo... te pago menos.");
+            if (sold.Additive == neighbor.Profile.likedAdditive) return Words.Of("¡Justo como me gusta!");
+            return sold.Additive != null ? Words.Say($"Está bien, pero yo lo prefiero con {favorite}.") : Words.Say($"Bueno, pero con {favorite} estaría mejor.");
         }
 
         string Introduction()
         {
             var friend = neighbor.IntroduceFriend();
             if (friend == null) return string.Empty;
-            client.Messages.Post($"Nuevo contacto: {friend.Profile.displayName}");
-            return $" Por cierto, le hablé de ti a {friend.Profile.displayName}.";
+            client.Messages.Post(Words.Say($"Nuevo contacto: {friend.Profile.displayName}"));
+            return Words.Say($" Por cierto, le hablé de ti a {friend.Profile.displayName}.");
         }
 
         /// <summary>Changes the line and goes back to the usual answers.</summary>
         public void Say(string line)
         {
-            Line = line;
+            Line = Words.Of(line);
             neighbor.Speak(line);
             BuildOptions();
             Changed?.Invoke();
@@ -196,7 +196,7 @@ namespace MareaBaja.Gameplay
         /// <summary>Changes the line with a special list of answers.</summary>
         public void Say(string line, IEnumerable<DialogueOption> answers)
         {
-            Line = line;
+            Line = Words.Of(line);
             neighbor.Speak(line);
             options.Clear();
             options.AddRange(answers);

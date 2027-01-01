@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 
 namespace MareaBaja.Gameplay
@@ -13,7 +14,7 @@ namespace MareaBaja.Gameplay
         float targetAngle;
 
         public bool IsOpen => targetAngle != 0f;
-        public string Prompt => IsOpen ? "Cerrar puerta" : "Abrir puerta";
+        public string Prompt => IsOpen ? Words.Of("Cerrar puerta") : Words.Of("Abrir puerta");
 
         void Awake() => closedRotation = transform.localRotation;
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using MareaBaja.Core;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -20,7 +21,7 @@ namespace MareaBaja.Gameplay
         readonly Dictionary<Object, Vector3> taken = new Dictionary<Object, Vector3>();
 
         public string Id => id;
-        public string Label => label;
+        public string Label => Words.Of(label);
         public bool IsIndoors => indoors;
         public IReadOnlyList<Vector3> Spots => spots ??= FindSpots();
 

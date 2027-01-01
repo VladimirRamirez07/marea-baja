@@ -44,8 +44,8 @@ namespace MareaBaja.Gameplay
             }
             int money = paidByBank ? interactor.Enterprise.Bank.Balance : interactor.Wallet.Wallet.Cash;
             bool affordable = money >= price;
-            string source = paidByBank ? " del banco" : string.Empty;
-            prompt = affordable ? $"{verb} {placeName} por ${price}{source}" : $"{placeName}: ${price}{source} (tienes ${money})";
+            string source = paidByBank ? Words.Of(" del banco") : string.Empty;
+            prompt = affordable ? Words.Say($"{Words.Of(verb)} {Words.Of(placeName)} por ${price}{source}") : Words.Say($"{Words.Of(placeName)}: ${price}{source} (tienes ${money})");
             return affordable;
         }
 
@@ -57,7 +57,7 @@ namespace MareaBaja.Gameplay
                 if (!paid) return;
                 GiveTo(interactor);
                 TownAudio.Play(Sound.Owned, 0.7f);
-                interactor.Messages.Post($"{placeName}: ya tienes la llave");
+                interactor.Messages.Post(Words.Say($"{Words.Of(placeName)}: ya tienes la llave"));
             }
             Door.Interact(interactor);
         }

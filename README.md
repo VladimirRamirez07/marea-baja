@@ -2,7 +2,7 @@
 
 Open-world 3D tycoon and stealth game set in a fictional tropical coastal neighborhood. Start with one rented room and no money, build an underground business, learn the routines of your neighbors, and stay ahead of the police.
 
-**Status:** Phase 7, final look of the town (two towns with people, police, a 24 hour store, a warehouse lab, a grow room and a motel room), sound, main menu and automatic save
+**Status:** Phase 7, final look of the town (two towns with people, police, a 24 hour store, a warehouse lab, a grow room and a motel room), sound, main menu, automatic save, and the whole game in Spanish and English
 
 **Engine:** Unity 6.3 LTS (6000.3.31f1), URP, C#
 
@@ -19,6 +19,8 @@ Open-world 3D tycoon and stealth game set in a fictional tropical coastal neighb
 | 6 | Full neighborhood, day and night cycle, rain |
 | 7 | Final art, audio, menus, save system, English and Spanish |
 | 8 | Polish and release build |
+
+The game can be played in Spanish or English. Change it from the main menu or the options. All texts live in `Assets/_Project/Resources/English.txt`, and a test fails if one is missing.
 
 Third-party textures and models are CC0 and listed in [docs/CREDITS.md](docs/CREDITS.md). The design document (in Spanish) is in [docs/GDD.md](docs/GDD.md).
 

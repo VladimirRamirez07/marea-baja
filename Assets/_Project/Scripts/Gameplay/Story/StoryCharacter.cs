@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 
 namespace MareaBaja.Gameplay
@@ -8,7 +9,7 @@ namespace MareaBaja.Gameplay
         [SerializeField] string displayName;
         [SerializeField] StoryDirector story;
 
-        public string Prompt => $"Hablar con {displayName}";
+        public string Prompt => Words.Say($"Hablar con {displayName}");
 
         public void Configure(string characterName, StoryDirector director)
         {

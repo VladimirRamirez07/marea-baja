@@ -93,7 +93,7 @@ namespace MareaBaja.Gameplay
                 MoveUnits(stack.Count);
                 return;
             }
-            question.text = $"{(saving ? "¿Cuántas guardas?" : "¿Cuántas te llevas?")}  {chosen.DisplayName}";
+            question.text = $"{(saving ? Words.Of("¿Cuántas guardas?") : Words.Of("¿Cuántas te llevas?"))}  {chosen.DisplayName}";
             picker.EnableInClassList("hidden", false);
             units.SetMax(stack.Count);
             units.Set(stack.Count);
@@ -139,7 +139,7 @@ namespace MareaBaja.Gameplay
                 // The people who work for the player also take things from the chest.
                 if (Available == 0) Dismiss();
                 units.SetMax(Available);
-                move.text = $"{(saving ? "Guardar" : "Llevar")} {units.Value} de {Available}";
+                move.text = Words.Say($"{(saving ? Words.Of("Guardar") : Words.Of("Llevar"))} {units.Value} de {Available}");
                 move.SetEnabled(units.Value > 0);
             }
             // The number keys write, they do not choose pockets.

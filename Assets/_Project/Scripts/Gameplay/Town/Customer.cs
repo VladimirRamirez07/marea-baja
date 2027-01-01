@@ -53,8 +53,8 @@ namespace MareaBaja.Gameplay
         public static bool IsForSale(ItemKey key) => key.Item != null && key.Item.Kind == ItemKind.Packed;
         public bool WantsToBuy => town.Clock.TotalMinutes >= wantsAt;
         public Vector3 FacePosition => animator.Body.position + Vector3.up * 1.6f;
-        public string Whereabouts => IsIndoors ? "En casa" : destination == null ? string.Empty : IsWalking ? $"Va hacia {destination.Label}" : $"En {destination.Label}";
-        public string Prompt => Relationship.IsKnown ? $"Hablar con {profile.displayName}" : "Hablar con el desconocido";
+        public string Whereabouts => IsIndoors ? Words.Of("En casa") : destination == null ? string.Empty : IsWalking ? Words.Say($"Va hacia {destination.Label}") : Words.Say($"En {destination.Label}");
+        public string Prompt => Relationship.IsKnown ? Words.Say($"Hablar con {profile.displayName}") : Words.Of("Hablar con el desconocido");
 
         bool IsWalking => agent.isOnNavMesh && (agent.pathPending || agent.remainingDistance > agent.stoppingDistance + 0.3f);
 

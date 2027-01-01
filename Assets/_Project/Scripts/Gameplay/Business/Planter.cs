@@ -95,40 +95,40 @@ namespace MareaBaja.Gameplay
         {
             double now = town.Clock.TotalMinutes;
             var hotbar = interactor.Inventory.Hotbar;
-            string plant = Current.plantName;
+            string plant = Words.Of(Current.plantName);
             switch (ToolFor(hotbar))
             {
                 case ToolUse.Sprinkler:
-                    prompt = "Instalar regador automático";
+                    prompt = Words.Of("Instalar regador automático");
                     return true;
                 case ToolUse.Fertilizer:
-                    prompt = $"Abonar {plant.ToLowerInvariant()} (mejor calidad)";
+                    prompt = Words.Say($"Abonar {plant.ToLowerInvariant()} (mejor calidad)");
                     return true;
                 case ToolUse.Booster:
-                    prompt = $"Acelerar {plant.ToLowerInvariant()} (crece la mitad, baja la calidad)";
+                    prompt = Words.Say($"Acelerar {plant.ToLowerInvariant()} (crece la mitad, baja la calidad)");
                     return true;
             }
 
             if (!Plant.IsPlanted)
             {
                 int seed = SeedToSow(hotbar);
-                prompt = seed >= 0 ? $"Sembrar {strains[seed].plantName.ToLowerInvariant()}" : "Necesitas una semilla (las vende Vilma, en la ferretería)";
+                prompt = seed >= 0 ? Words.Say($"Sembrar {Words.Of(strains[seed].plantName).ToLowerInvariant()}") : Words.Of("Necesitas una semilla (las vende Vilma, en la ferretería)");
                 return seed >= 0;
             }
             if (Plant.IsRipe)
             {
-                prompt = $"Cosechar {plant.ToLowerInvariant()}";
+                prompt = Words.Say($"Cosechar {plant.ToLowerInvariant()}");
                 return true;
             }
             string progress = $"{plant}: {Mathf.FloorToInt((float)Plant.Progress * 100f)}%";
-            if (Plant.IsFertilized) progress += ", abonada";
-            if (Plant.IsBoosted) progress += ", acelerada";
+            if (Plant.IsFertilized) progress += Words.Of(", abonada");
+            if (Plant.IsBoosted) progress += Words.Of(", acelerada");
             if (Plant.IsDry(now))
             {
-                prompt = $"Regar ({progress})";
+                prompt = Words.Say($"Regar ({progress})");
                 return true;
             }
-            prompt = Plant.HasSprinkler ? $"{progress}, se riega sola" : $"{progress}, tiene agua";
+            prompt = Plant.HasSprinkler ? Words.Say($"{progress}, se riega sola") : Words.Say($"{progress}, tiene agua");
             return false;
         }
 
@@ -155,7 +155,7 @@ namespace MareaBaja.Gameplay
             {
                 Plant.InstallSprinkler(now);
                 TownAudio.PlayAt(Sound.Press, transform.position, 0.7f);
-                interactor.Messages.Post("Regador instalado. Esta maceta ya no se seca");
+                interactor.Messages.Post(Words.Of("Regador instalado. Esta maceta ya no se seca"));
                 return;
             }
             TownAudio.PlayAt(Sound.Plant, transform.position);
@@ -171,7 +171,7 @@ namespace MareaBaja.Gameplay
             interactor.Inventory.Hotbar.TakeOne(Current.seed);
             Plant.Plant(now, Current.growMinutes);
             TownAudio.PlayAt(Sound.Plant, transform.position);
-            interactor.Messages.Post(Plant.HasSprinkler ? "Sembrada. El regador se encarga del agua" : "Sembrada. Ahora necesita agua");
+            interactor.Messages.Post(Plant.HasSprinkler ? Words.Of("Sembrada. El regador se encarga del agua") : Words.Of("Sembrada. Ahora necesita agua"));
         }
 
         void Harvest(Interactor interactor)
@@ -183,7 +183,7 @@ namespace MareaBaja.Gameplay
             // From the first harvest on, the neighbors ask for it.
             bool isNew = !interactor.Enterprise.IsUnlocked(Current.opens);
             interactor.Enterprise.Open(Current.opens);
-            interactor.Messages.Post(isNew ? $"+{amount} {leaves.DisplayName}. Nueva receta en tu olla" : $"+{amount} {leaves.DisplayName}");
+            interactor.Messages.Post(isNew ? Words.Say($"+{amount} {leaves.DisplayName}. Nueva receta en tu olla") : $"+{amount} {leaves.DisplayName}");
         }
     }
 }

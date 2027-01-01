@@ -27,7 +27,7 @@ namespace MareaBaja.Gameplay
             {
                 if (neighbor.Order == null || neighbor.IsTalking || !neighbor.Order.IsExpired(now)) continue;
                 neighbor.MissOrder();
-                town.Messages.Post($"{neighbor.Profile.displayName} se cansó de esperar su pedido");
+                town.Messages.Post(Words.Say($"{neighbor.Profile.displayName} se cansó de esperar su pedido"));
             }
 
             if (now < nextOrderAt) return;
@@ -49,7 +49,7 @@ namespace MareaBaja.Gameplay
             var product = onSale[Random.Range(0, onSale.Length)];
             int price = neighbor.OfferFor(new ItemKey(product, Quality.Good, additive));
             neighbor.PlaceOrder(new Order(product, additive, count, Mathf.RoundToInt(price * count * Order.Bonus), town.Clock.TotalMinutes + DeliveryMinutes));
-            town.Messages.Post($"Mensaje de {neighbor.Profile.displayName}: quiero {neighbor.Order.Summary}");
+            town.Messages.Post(Words.Say($"Mensaje de {neighbor.Profile.displayName}: quiero {neighbor.Order.Summary}"));
             return neighbor;
         }
     }

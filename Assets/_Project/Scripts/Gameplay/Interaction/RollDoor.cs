@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 
 namespace MareaBaja.Gameplay
@@ -12,7 +13,7 @@ namespace MareaBaja.Gameplay
         bool isOpen;
 
         public bool IsOpen => isOpen;
-        public string Prompt => isOpen ? "Bajar la cortina" : "Subir la cortina";
+        public string Prompt => isOpen ? Words.Of("Bajar la cortina") : Words.Of("Subir la cortina");
 
         public bool CanInteract(Interactor interactor) => true;
 

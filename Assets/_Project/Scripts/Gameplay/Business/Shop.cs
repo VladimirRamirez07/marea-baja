@@ -16,7 +16,7 @@ namespace MareaBaja.Gameplay
         public bool isBigPot;
         public Unlock requires;
 
-        public string Label => isBigPot ? "Olla grande: 3 dosis por mezcla" : count > 1 ? $"{item.DisplayName} x{count}" : item.DisplayName;
+        public string Label => isBigPot ? Words.Of("Olla grande: 3 dosis por mezcla") : count > 1 ? $"{item.DisplayName} x{count}" : item.DisplayName;
         public Color Color => isBigPot ? new Color(0.62f, 0.66f, 0.70f) : item.Color;
     }
 
@@ -37,7 +37,7 @@ namespace MareaBaja.Gameplay
         public string Keeper => keeper;
         public IReadOnlyList<ShopOffer> Offers => offers;
         public bool UsesCursor => true;
-        public string Prompt => $"Comprar a {keeper}";
+        public string Prompt => Words.Say($"Comprar a {keeper}");
 
         public void Configure(string keeperName, ShopOffer[] stock, ItemDefinition ingredient, ItemDefinition bagItem)
         {
@@ -94,7 +94,7 @@ namespace MareaBaja.Gameplay
 
             client.Inventory.Give(starterIngredient, 1);
             if (hotbar.CountOf(bag) < 2) client.Inventory.Give(bag, 2);
-            client.Messages.Post($"{keeper} te fía un poco para que arranques");
+            client.Messages.Post(Words.Say($"{keeper} te fía un poco para que arranques"));
         }
 
         /// <summary>No money for the cheapest ingredient and nothing to mix or sell.</summary>

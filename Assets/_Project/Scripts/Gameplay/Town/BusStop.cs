@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using System.Linq;
 using UnityEngine;
 
@@ -25,18 +26,18 @@ namespace MareaBaja.Gameplay
         {
             bool closed = interactor.Law.Town.IsCurfew;
             bool wanted = interactor.Law.Officers.Any(officer => officer.IsPursuing);
-            Prompt = closed ? "No hay bus hasta las 5:00" : wanted ? "El chofer no quiere problemas con la policía" : "Tomar el bus";
+            Prompt = closed ? Words.Of("No hay bus hasta las 5:00") : wanted ? Words.Of("El chofer no quiere problemas con la policía") : Words.Of("Tomar el bus");
             return !closed && !wanted;
         }
 
         public void Interact(Interactor interactor)
         {
-            var trip = new SimpleDialogue($"Parada {stopName}", interactor.Input);
+            var trip = new SimpleDialogue(Words.Say($"Parada {Words.Of(stopName)}"), interactor.Input);
             bool affordable = interactor.Wallet.Wallet.Cash >= Fare;
             var answers = line.Where(stop => stop != this)
-                .Select(stop => new DialogueOption($"{stop.stopName} (${Fare})", affordable, () => Travel(stop, interactor)))
-                .Append(trip.Close("Mejor camino"));
-            trip.Say("¿A dónde vamos?", answers.ToArray());
+                .Select(stop => new DialogueOption($"{Words.Of(stop.stopName)} (${Fare})", affordable, () => Travel(stop, interactor)))
+                .Append(trip.Close(Words.Of("Mejor camino")));
+            trip.Say(Words.Of("¿A dónde vamos?"), answers.ToArray());
             interactor.Input.OpenModal(trip);
         }
 
