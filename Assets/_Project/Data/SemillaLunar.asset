@@ -17,6 +17,7 @@ MonoBehaviour:
   color: {r: 0.72, g: 0.7, b: 0.92, a: 1}
   worldPrefab: {fileID: 9156510278076900977, guid: 5e205380c3e641d458b46f5e71fba895, type: 3}
   kind: 5
+  tool: 0
   productName: 
   value: 1
   effect: 0

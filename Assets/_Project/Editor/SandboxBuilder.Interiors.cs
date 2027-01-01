@@ -95,7 +95,7 @@ namespace MareaBaja.EditorTools
             var lid = Child("Lid", chest, new Vector3(-0.32f, 0.5f, 0f));
             Part(lid, new Vector3(0.32f, 0.07f, 0f), new Vector3(0.69f, 0.14f, 1.14f), wood);
             Part(lid, new Vector3(0.67f, 0.02f, 0f), new Vector3(0.05f, 0.14f, 0.16f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f));
-            Assign(chest.gameObject.AddComponent<StorageBox>(), ("lid", lid));
+            Assign(chest.gameObject.AddComponent<StorageBox>(), ("lid", lid), ("extension", ChestExtension(chest)));
         }
 
         static void Bedroom(Site site, float x, float floor, float z, Material cloth)
@@ -357,10 +357,11 @@ namespace MareaBaja.EditorTools
             var lamp = ArtLibrary.Tube("GrowLamp", new Color(0.62f, 0.16f, 1f), always: 0.42f);
             var lights = new List<GameObject>();
             var stages = HerbMeshes();
+            var others = new[] { BubbleFlower(), EmberCactus(), BalloonPumpkin() };
             foreach (float x in new[] { -2.2f, 2.2f })
             {
                 WorkTable(site, x, -2.9f, 3.5f, 0.95f, 0.72f, wood);
-                for (int i = 0; i < 3; i++) Pot(site, x - 1.12f + i * 1.12f, 0.72f, -2.9f, stages, goods);
+                for (int i = 0; i < 3; i++) Pot(site, x - 1.12f + i * 1.12f, 0.72f, -2.9f, stages, others, goods);
                 site.Detail(dark, x, 2.28f, -2.9f, 2.9f, 0.13f, 0.62f);
                 for (int i = 0; i < 2; i++) site.Detail(lamp, x - 0.7f + i * 1.4f, 2.2f, -2.9f, 1.25f, 0.03f, 0.48f);
                 foreach (float end in new[] { -1.2f, 1.2f }) for (int s = -1; s <= 1; s += 2) site.Beam(steel, new Vector3(x + end, 2.34f, -2.9f + s * 0.2f), new Vector3(x + end, height - 0.1f, -2.9f), 0.015f);
@@ -371,6 +372,8 @@ namespace MareaBaja.EditorTools
             lights.Add(Spot(site, 0f, 2.6f, -4.7f, new Color(1f, 0.78f, 0.55f), 3.5f, 6f, 150f));
             foreach (float x in new[] { -2.9f, 2.9f }) lights.Add(Spot(site, x, 1.9f, -4.7f, new Color(0.62f, 0.34f, 1f), 3.5f, 6f, 150f));
             site.Detail(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.62f, 0.28f), always: 0.38f), 0f, 2.88f, -4.7f, 0.16f, 0.07f, 0.16f);
+            lights.Add(Spot(site, 1.9f, 2.45f, -1.35f, new Color(1f, 0.78f, 0.55f), 3f, 4.5f, 150f));
+            site.Detail(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.62f, 0.28f), always: 0.38f), 1.9f, 2.88f, -1.35f, 0.16f, 0.07f, 0.16f);
 
             // Seedlings that are always there, on wire shelves at the back
             foreach (float x in new[] { -2.9f, 2.9f })
@@ -401,7 +404,8 @@ namespace MareaBaja.EditorTools
             for (int i = 0; i < 3; i++) site.Detail(Mat("SoilBag", 0.72f, 0.64f, 0.48f), -3.7f, 0.12f + i * 0.19f, -0.85f + i * 0.04f, 0.75f, 0.18f, 0.5f);
             for (int i = 0; i < 3; i++) site.Detail(Mat("TreeLeaf", 0.24f, 0.50f, 0.28f), -3.7f, 0.125f + i * 0.19f, -0.85f + i * 0.04f, 0.4f, 0.185f, 0.505f);
             WateringCan(site, 0.2f, 0.03f, -4.4f);
-            StorageChest(site, 0f, 0.03f, -5.9f, 90f);
+            StorageChest(site, 0f, 0.03f, -5.9f, -90f);
+            BuildDryingRack(site, goods, 1.95f, 0.03f, -0.62f, 180f);
             Hum(site.Root, site.At(0f, 2.3f, -depth + 0.4f), Sound.Fan, 0.5f, 9f);
             LightRoom(site, new Vector3(0f, 1f, -depth * 0.5f), lights.ToArray());
 
@@ -433,7 +437,7 @@ namespace MareaBaja.EditorTools
             herb.transform.SetPositionAndRotation(foot + Vector3.up * 0.18f, Quaternion.Euler(0f, index * 77f, 0f));
         }
 
-        static void Pot(Site site, float x, float y, float z, Mesh[][] stages, Goods goods)
+        static void Pot(Site site, float x, float y, float z, Mesh[][] stages, PlantLook[] others, Goods goods)
         {
             var pot = new GameObject("Planter").transform;
             pot.SetParent(site.Root);
@@ -460,7 +464,19 @@ namespace MareaBaja.EditorTools
                 plants[i].transform.localPosition = new Vector3(0f, 0.32f, 0f);
                 plants[i].SetActive(false);
             }
-            pot.gameObject.AddComponent<Planter>().Configure(goods.Seed, goods.Bruma.ingredient, plants, soil.GetComponent<Renderer>());
+            var strains = goods.Strains.ToArray();
+            strains[0].stages = plants;
+            for (int kind = 0; kind < others.Length; kind++)
+            {
+                strains[kind + 1].stages = others[kind].Stages.Select((meshes, i) =>
+                {
+                    var plant = PlantObject($"{goods.Strains[kind + 1].plantName} {i}", pot, meshes, others[kind].Materials);
+                    plant.transform.localPosition = new Vector3(0f, 0.32f, 0f);
+                    plant.SetActive(false);
+                    return plant;
+                }).ToArray();
+            }
+            pot.gameObject.AddComponent<Planter>().Configure(strains, soil.GetComponent<Renderer>(), PotSprinkler(pot));
         }
 
         static GameObject HerbObject(string name, Transform parent, Mesh[] parts)

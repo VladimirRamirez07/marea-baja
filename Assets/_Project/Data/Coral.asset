@@ -17,6 +17,7 @@ MonoBehaviour:
   color: {r: 1, g: 0.55, b: 0.62, a: 1}
   worldPrefab: {fileID: 2083689748578211881, guid: 8380cac80152cac4ab44713b4d436e3c, type: 3}
   kind: 3
+  tool: 0
   productName: Coral
   value: 1.6
   effect: 1

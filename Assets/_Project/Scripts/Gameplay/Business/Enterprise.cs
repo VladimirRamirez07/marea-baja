@@ -107,8 +107,6 @@ namespace MareaBaja.Gameplay
         public void Capture(SaveData data)
         {
             data.bank = Bank.Balance;
-            data.bankExtraLimit = Bank.ExtraLimit;
-            data.bankDepositedToday = Bank.DepositedToday;
             data.unlocked = (int)Unlocked;
             data.fronts = Fronts.Select(front => front.BusinessName).ToList();
             data.employees = employees.Where(e => e.IsHired).Select(e => new SavedEmployee { name = e.name, working = e.IsWorking }).ToList();
@@ -116,7 +114,7 @@ namespace MareaBaja.Gameplay
 
         public void Restore(SaveData data, IEnumerable<Front> places)
         {
-            Bank.Restore(data.bank, data.bankExtraLimit, data.bankDepositedToday);
+            Bank.Restore(data.bank);
             Unlocked = (Unlock)data.unlocked;
             foreach (var front in places.Where(place => data.fronts.Contains(place.BusinessName)))
             {
@@ -153,7 +151,6 @@ namespace MareaBaja.Gameplay
             if (front.IsOwned || !Bank.TryPay(front.Price)) return false;
             front.MarkOwned();
             Fronts.Add(front);
-            Bank.RaiseLimit(front.ExtraLimit);
             return true;
         }
 
@@ -257,7 +254,6 @@ namespace MareaBaja.Gameplay
         /// <summary>Income, wages and the daily summary.</summary>
         void CloseDay()
         {
-            Bank.StartDay();
             int income = Fronts.Sum(front => front.DailyIncome);
             Bank.ReceiveIncome(income);
 

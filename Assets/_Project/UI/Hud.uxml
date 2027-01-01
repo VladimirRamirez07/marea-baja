@@ -74,7 +74,29 @@
             <ui:VisualElement name="storage-chest" class="storage__grid" />
             <ui:Label class="storage__label" text="Lo que llevas" />
             <ui:VisualElement name="storage-pockets" class="storage__grid" />
-            <ui:Label class="shop__hint" text="Clic para mover. Las teclas 1 a 8 guardan." />
+            <ui:VisualElement name="storage-money" class="storage__money" />
+            <ui:Label class="shop__hint" text="Clic para elegir cuántas mover. Shift + clic las mueve todas." />
+            <ui:VisualElement name="storage-picker" class="picker hidden">
+                <ui:Label name="picker-question" class="picker__question" />
+                <ui:VisualElement class="picker__line">
+                    <ui:VisualElement name="picker-amount" />
+                    <ui:Button name="picker-one" class="money__action" text="1" focusable="false" />
+                    <ui:Button name="picker-half" class="money__action" text="Mitad" focusable="false" />
+                    <ui:Button name="picker-all" class="money__action" text="Todas" focusable="false" />
+                </ui:VisualElement>
+                <ui:VisualElement class="picker__line">
+                    <ui:Button name="picker-move" class="money__action money__action--main money__action--first" focusable="false" />
+                    <ui:Button name="picker-cancel" class="money__action" text="Cancelar" focusable="false" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="bank" class="storage bank hidden">
+            <ui:VisualElement class="shop__header">
+                <ui:Label class="shop__title" text="Cajero Banco Litoral" />
+                <ui:Button name="bank-close" class="shop__close" text="Cerrar (Esc)" focusable="false" />
+            </ui:VisualElement>
+            <ui:VisualElement name="bank-money" />
+            <ui:Label class="shop__hint" text="Escribe la cifra o usa los botones. Lo que está en el banco no te lo quitan." />
         </ui:VisualElement>
         <ui:VisualElement name="feed" class="feed" picking-mode="Ignore" />
     </ui:VisualElement>

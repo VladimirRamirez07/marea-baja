@@ -21,6 +21,7 @@ namespace MareaBaja.Gameplay
         [SerializeField] Animator animator;
         [SerializeField, Tooltip("Moves while the person talks.")] Transform mouth;
         [SerializeField, Tooltip("Red eyes, shown after smoking.")] GameObject redEyes;
+        [SerializeField] Color skinColor;
 
         float effectEndsAt;
         float stonedUntil;
@@ -28,10 +29,14 @@ namespace MareaBaja.Gameplay
         float speaksUntil;
         Vector3 mouthSize;
         Renderer[] renderers;
+        System.Collections.Generic.List<(Renderer part, int slot)> skinParts;
         MaterialPropertyBlock tint;
         bool tinted;
         float walked;
         Light halo;
+        float effectStepAt;
+        Vector3 headSize;
+        float inflated;
 
         const float GazeDistance = 4.5f;
         const float WidestGaze = 62f;
@@ -57,18 +62,20 @@ namespace MareaBaja.Gameplay
         public ProductEffect Effect { get; private set; }
         public Transform Body => body;
 
-        public void Configure(Transform bodyRoot, Animator modelAnimator, Transform modelMouth = null, GameObject eyes = null)
+        public void Configure(Transform bodyRoot, Animator modelAnimator, Transform modelMouth = null, GameObject eyes = null, Color skin = default)
         {
             body = bodyRoot;
             animator = modelAnimator;
             mouth = modelMouth;
             redEyes = eyes;
+            skinColor = skin;
         }
 
         void Awake()
         {
             if (mouth != null) mouthSize = mouth.localScale;
             head = System.Array.Find(body.GetComponentsInChildren<Transform>(true), bone => bone.name == "Head");
+            if (head != null) headSize = head.localScale;
         }
 
         void Start() => ApplyOffset();
@@ -90,10 +97,49 @@ namespace MareaBaja.Gameplay
         {
             if (Time.time >= chattersUntil || Time.time < syllableAt) return;
             syllableAt = Time.time + Random.Range(0.08f, 0.13f);
-            TownAudio.PlayAt(Sound.Voice, transform.position + Vector3.up * 1.6f, 0.5f, 12f, Voices.PitchOf(name) * Random.Range(0.92f, 1.1f));
+            TownAudio.PlayAt(Sound.Voice, transform.position + Vector3.up * 1.6f, 0.5f, 12f, VoicePitch * Random.Range(0.92f, 1.1f));
         }
 
-        void LateUpdate() => TurnHead();
+        void LateUpdate()
+        {
+            TurnHead();
+            InflateHead();
+        }
+
+        /// <summary>The head fills up like a balloon and loses the air little by little.</summary>
+        void InflateHead()
+        {
+            if (head == null) return;
+            float wanted = Effect == ProductEffect.Inflate && IsUnderEffect ? 1f : 0f;
+            if (wanted <= 0f && inflated <= 0f) return;
+            inflated = Mathf.MoveTowards(inflated, wanted, Time.deltaTime * (wanted > 0f ? 0.8f : 1.3f));
+            float wobble = 1f + 0.05f * Mathf.Sin(Time.time * 9f) * inflated;
+            head.localScale = headSize * Mathf.Lerp(1f, 1.95f, Mathf.SmoothStep(0f, 1f, inflated)) * wobble;
+            if (inflated <= 0f) head.localScale = headSize;
+        }
+
+        float VoicePitch => Voices.PitchOf(name) * (Effect == ProductEffect.Bubbles && IsUnderEffect ? 1.75f : 1f);
+
+        Vector3 MouthPosition => mouth != null ? mouth.position : transform.position + Vector3.up * 1.55f;
+
+        /// <summary>Somebody full of foam talks like a mouse and lets bubbles out.</summary>
+        void Foam()
+        {
+            if (Time.time < effectStepAt) return;
+            effectStepAt = Time.time + Random.Range(0.12f, 0.3f);
+            BubblePuffs.Blow(MouthPosition, transform.forward, 2);
+            if (Random.value < 0.22f) chattersUntil = Time.time + 0.45f;
+        }
+
+        /// <summary>Smoke out of both ears and a red face.</summary>
+        void Burn(float strength)
+        {
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 7f);
+            Blush(Color.Lerp(skinColor, new Color(1f, 0.16f, 0.08f), strength * Mathf.Lerp(0.55f, 0.85f, pulse)));
+            if (Time.time < effectStepAt || head == null) return;
+            effectStepAt = Time.time + 0.22f;
+            for (int s = -1; s <= 1; s += 2) SmokePuffs.Blow(head.position + Vector3.up * 0.12f + transform.right * s * 0.13f, (transform.right * s + Vector3.up * 0.5f).normalized, 3);
+        }
 
         /// <summary>The head follows what matters, after the animation has moved the body.</summary>
         void TurnHead()
@@ -163,6 +209,35 @@ namespace MareaBaja.Gameplay
             Tint(_ => Color.Lerp(new Color(0.35f, 0.75f, 0.55f), new Color(0.62f, 1f, 0.82f), pulse));
         }
 
+        /// <summary>Only the skin changes its color, not the clothes.</summary>
+        void Blush(Color color)
+        {
+            tint ??= new MaterialPropertyBlock();
+            renderers ??= body.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            tint.SetColor(BaseColor, color);
+            if (skinParts == null)
+            {
+                skinParts = new System.Collections.Generic.List<(Renderer, int)>();
+                foreach (var part in renderers)
+                {
+                    var paints = part.sharedMaterials;
+                    for (int i = 0; i < paints.Length; i++)
+                    {
+                        if (paints[i] != null && IsSkin(paints[i].GetColor(BaseColor))) skinParts.Add((part, i));
+                    }
+                }
+            }
+            foreach (var (part, slot) in skinParts) part.SetPropertyBlock(tint, slot);
+            tinted = true;
+        }
+
+        /// <summary>Some parts of the models use the same skin a little darker.</summary>
+        bool IsSkin(Color color)
+        {
+            bool Near(float shade) => Mathf.Abs(color.r - skinColor.r * shade) + Mathf.Abs(color.g - skinColor.g * shade) + Mathf.Abs(color.b - skinColor.b * shade) < 0.04f;
+            return Near(1f) || Near(0.88f);
+        }
+
         void Tint(System.Func<int, Color> colorOf)
         {
             tint ??= new MaterialPropertyBlock();
@@ -181,7 +256,7 @@ namespace MareaBaja.Gameplay
             if (Time.time < smokeAt) return;
             smokeAt = float.PositiveInfinity;
             if (!body.gameObject.activeInHierarchy) return;
-            SmokePuffs.Blow(mouth != null ? mouth.position : transform.position + Vector3.up * 1.55f, transform.forward);
+            SmokePuffs.Blow(MouthPosition, transform.forward);
             TownAudio.PlayAt(Sound.Exhale, transform.position, 0.7f, 10f);
         }
 
@@ -202,6 +277,7 @@ namespace MareaBaja.Gameplay
         {
             if (!tinted) return;
             foreach (var part in renderers) part.SetPropertyBlock(null);
+            if (skinParts != null) foreach (var (part, slot) in skinParts) part.SetPropertyBlock(null, slot);
             tinted = false;
         }
 
@@ -212,7 +288,9 @@ namespace MareaBaja.Gameplay
             float shake = Effect == ProductEffect.Fast ? strength : 0f;
             if (Effect == ProductEffect.Colors && left > 0f) CycleColors();
             else if (Effect == ProductEffect.Glow && left > 0f) Shine(strength);
+            else if (Effect == ProductEffect.Ember && left > 0f) Burn(strength);
             else ClearColors();
+            if (Effect == ProductEffect.Bubbles && left > 0f && body.gameObject.activeInHierarchy) Foam();
             if (halo != null && (Effect != ProductEffect.Glow || left <= 0f)) halo.enabled = false;
 
             if (animator.isActiveAndEnabled)

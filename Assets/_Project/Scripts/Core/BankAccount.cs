@@ -2,25 +2,18 @@ using System;
 
 namespace MareaBaja.Core
 {
-    /// <summary>Clean money. Deposits have a daily limit, because nobody explains where the cash comes from.</summary>
+    /// <summary>Clean money. The police cannot touch it and it pays for the big things.</summary>
     public sealed class BankAccount
     {
-        public const int BaseDailyLimit = 100;
-
         public int Balance { get; private set; }
-        public int ExtraLimit { get; private set; }
-        public int DepositedToday { get; private set; }
-        public int DailyLimit => BaseDailyLimit + ExtraLimit;
-        public int LimitLeft => Math.Max(0, DailyLimit - DepositedToday);
 
-        /// <summary>Deposits as much as the cash and the limit allow. Returns the amount.</summary>
+        /// <summary>Deposits as much as the cash allows. Returns the amount.</summary>
         public int Deposit(Wallet wallet, int amount)
         {
-            int accepted = Math.Min(Math.Min(amount, wallet.Cash), LimitLeft);
+            int accepted = Math.Min(amount, wallet.Cash);
             if (accepted <= 0) return 0;
             wallet.TrySpend(accepted);
             Balance += accepted;
-            DepositedToday += accepted;
             return accepted;
         }
 
@@ -42,15 +35,6 @@ namespace MareaBaja.Core
 
         public void ReceiveIncome(int amount) => Balance += Math.Max(0, amount);
 
-        public void RaiseLimit(int amount) => ExtraLimit += Math.Max(0, amount);
-
-        public void StartDay() => DepositedToday = 0;
-
-        public void Restore(int balance, int extraLimit, int depositedToday)
-        {
-            Balance = Math.Max(0, balance);
-            ExtraLimit = Math.Max(0, extraLimit);
-            DepositedToday = Math.Max(0, depositedToday);
-        }
+        public void Restore(int balance) => Balance = Math.Max(0, balance);
     }
 }

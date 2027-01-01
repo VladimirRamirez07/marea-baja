@@ -132,20 +132,18 @@ namespace MareaBaja.Tests
         }
 
         [Test]
-        public void BankRespectsTheDailyLimit()
+        public void BankTakesAnyAmount()
         {
             var bank = new BankAccount();
             var wallet = new Wallet(500);
-            Assert.AreEqual(BankAccount.BaseDailyLimit, bank.Deposit(wallet, 300));
-            Assert.AreEqual(0, bank.Deposit(wallet, 50));
-            bank.RaiseLimit(150);
-            Assert.AreEqual(150, bank.Deposit(wallet, 999));
-            Assert.AreEqual(250, wallet.Cash);
-            Assert.AreEqual(250, bank.Balance);
-            bank.StartDay();
-            Assert.AreEqual(250, bank.LimitLeft);
-            Assert.IsFalse(bank.TryPay(251));
-            Assert.IsTrue(bank.TryPay(250));
+            Assert.AreEqual(137, bank.Deposit(wallet, 137));
+            Assert.AreEqual(363, bank.Deposit(wallet, 9999), "Everything that is left");
+            Assert.AreEqual(0, wallet.Cash);
+            Assert.AreEqual(0, bank.Deposit(wallet, 1));
+            Assert.AreEqual(42, bank.Withdraw(wallet, 42));
+            Assert.AreEqual(458, bank.Balance);
+            Assert.IsFalse(bank.TryPay(459));
+            Assert.IsTrue(bank.TryPay(458));
         }
 
         [Test]

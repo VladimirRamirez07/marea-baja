@@ -25,6 +25,59 @@ namespace MareaBaja.Tests
             Assert.AreEqual(PlantGrowth.Harvest, Grow(pause: 200d));
         }
 
+        [Test]
+        public void ToolsChangeTheQuality()
+        {
+            var plant = new PlantGrowth();
+            plant.Fertilize();
+            Assert.IsFalse(plant.IsFertilized, "There is nothing in the pot");
+            plant.Plant(0d, 600d);
+            Assert.AreEqual(Quality.Good, plant.Quality);
+            plant.Fertilize();
+            Assert.AreEqual(Quality.Excellent, plant.Quality);
+            plant.Boost(0d);
+            Assert.AreEqual(Quality.Good, plant.Quality);
+            Assert.AreEqual(PlantGrowth.BoostProgress, plant.Progress);
+            Assert.IsFalse(plant.CanBoost, "Only once");
+            plant.Water(0d);
+            plant.Advance(300d);
+            Assert.IsTrue(plant.IsRipe);
+            plant.Collect();
+            plant.Plant(400d);
+            Assert.AreEqual(Quality.Good, plant.Quality, "The next plant starts clean");
+        }
+
+        [Test]
+        public void ASprinklerNeverLetsItDry()
+        {
+            var plant = new PlantGrowth();
+            plant.InstallSprinkler(0d);
+            plant.Plant(0d);
+            plant.Advance(PlantGrowth.GrowMinutes);
+            Assert.IsTrue(plant.IsRipe);
+            Assert.AreEqual(PlantGrowth.Harvest + PlantGrowth.CareBonus, plant.Collect());
+            Assert.IsTrue(plant.HasSprinkler);
+
+            var copy = new PlantGrowth();
+            copy.Restore(plant.Capture("x"));
+            Assert.IsTrue(copy.HasSprinkler);
+            copy.Restore(new SavedPlant { planted = true });
+            copy.Water(0d);
+            copy.Advance(PlantGrowth.GrowMinutes / 2d);
+            Assert.AreEqual(0.5d, copy.Progress, 0.001d, "Old games do not know the time of the plant");
+        }
+
+        [Test]
+        public void GoodLeavesMakeABetterProduct()
+        {
+            var work = new MixingSession(1);
+            work.Abandon();
+            Assert.AreEqual(Quality.Low, work.Quality);
+            Assert.AreEqual(Quality.Good, work.QualityWith((float)Quality.Excellent));
+            Assert.AreEqual(Quality.Low, work.QualityWith((float)Quality.Good));
+            Assert.AreEqual(Quality.Low, work.QualityWith((float)Quality.Low));
+        }
+
         static int Grow(double pause)
         {
             var plant = new PlantGrowth();

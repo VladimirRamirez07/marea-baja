@@ -9,7 +9,19 @@ namespace MareaBaja.Core
         Additive,
         Loose,
         Packed,
-        Seed
+        Seed,
+        Tool
+    }
+
+    /// <summary>What a tool is good for.</summary>
+    public enum ToolUse
+    {
+        None,
+        Fertilizer,
+        Booster,
+        Sprinkler,
+        Rack,
+        ChestExtension
     }
 
     /// <summary>What a product does to whoever takes it. Pure comedy.</summary>
@@ -18,7 +30,10 @@ namespace MareaBaja.Core
         Relax,
         Colors,
         Fast,
-        Glow
+        Glow,
+        Bubbles,
+        Ember,
+        Inflate
     }
 
     /// <summary>Static data of an item: what it is called, how it stacks and how it looks.</summary>
@@ -30,6 +45,7 @@ namespace MareaBaja.Core
         [SerializeField] Color color = Color.white;
         [SerializeField] GameObject worldPrefab;
         [SerializeField] ItemKind kind;
+        [SerializeField] ToolUse tool;
 
         [Header("Products only")]
         [SerializeField] string productName;
@@ -42,6 +58,7 @@ namespace MareaBaja.Core
         public Color Color => color;
         public GameObject WorldPrefab => worldPrefab;
         public ItemKind Kind => kind;
+        public ToolUse Tool => tool;
         public string ProductName => string.IsNullOrEmpty(productName) ? displayName : productName;
         public float Value => value;
         public ProductEffect Effect => effect;
@@ -58,6 +75,8 @@ namespace MareaBaja.Core
             worldPrefab = prefab;
             kind = itemKind;
         }
+
+        public void ConfigureTool(ToolUse use) => tool = use;
 
         public void ConfigureProduct(string shortName, float priceFactor, ProductEffect productEffect, ItemDefinition bagged)
         {

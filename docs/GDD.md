@@ -63,7 +63,26 @@ Segundo pueblo, al otro lado del Río Viejo. Se llega por un puente de metal al 
 
 Dentro de un lugar propio la policía no puede ver al jugador. El mapa del celular los muestra, en gris mientras estén en venta.
 
-**Cultivo:** la hierba lunar es una planta inventada. Yuli vende la semilla a $6. Necesita 8 horas de crecimiento y cada riego dura 5. Da 3 hojas, o 4 si nunca se quedó seca. Con la hoja se mezcla Bruma.
+**Cultivo:** las plantas son inventadas. Cada riego dura 5 horas. Una planta da 3 hojas, o 4 si nunca se quedó seca. La primera cosecha de cada una abre su receta y la semilla siguiente.
+
+| Planta | Semilla | Crece en | Producto | Valor |
+| --- | --- | --- | --- | --- |
+| Hierba lunar | $6 | 8 h | Bruma | x2 |
+| Flor burbuja | $9 | 9 h | Espuma | x2.4 |
+| Cactus brasa | $13 | 11 h | Brasa | x2.8 |
+| Calabaza globo | $18 | 13 h | Globo | x3.3 |
+
+**Herramientas:** Vilma las vende en su puesto, frente a la ferretería de Ladrillal. Se usan con la herramienta en la mano.
+
+| Herramienta | Precio | Qué hace |
+| --- | --- | --- |
+| Abono | $8 | Sube un nivel la calidad de la planta |
+| Acelerador | $10 | Crece la mitad de golpe y baja un nivel la calidad |
+| Regador automático | $60 | La maceta no se vuelve a secar. Se queda instalado |
+| Kit de secador | $150 | Hasta 12 hojas suben un nivel de calidad en 6 horas |
+| Ampliación de baúl | $90 | Cualquier baúl pasa de 16 a 32 espacios |
+
+La calidad de las hojas sube o baja un nivel lo que salga de la olla.
 
 El teléfono muestra el mapa del pueblo donde está el jugador y permite ver el otro.
 
@@ -85,9 +104,11 @@ Ninguno corresponde a una sustancia real. Las recetas son fantasía.
 |---|---|---|
 | Brisa | Alga luminosa | Camina despacio y relajado |
 | Coral | Cristal de arrecife | Cambia de color según el humor |
-| Espuma | Burbuja de marea | Habla con voz aguda y suelta burbujas |
 | Trueno | Sal de tormenta | Camina en cámara rápida |
 | Bruma | Hoja lunar | Brilla en la oscuridad |
+| Espuma | Pétalo burbuja | Habla con voz aguda y suelta burbujas |
+| Brasa | Espina de brasa | La piel se pone roja y echa humo por las orejas |
+| Globo | Pulpa de globo | Se le infla la cabeza |
 
 Los **aditivos** (sirope, menta, coco) suman un rasgo al producto. Cada cliente prefiere ciertos rasgos y paga más por ellos.
 
@@ -174,13 +195,14 @@ Si el jugador se queda sin dinero ni mercancía, Doña Mirna le fía un alga.
 
 ### Dinero
 - **Efectivo:** compra insumos, paga sueldos y se pierde en registros.
-- **Banco:** paga los negocios. Depósito máximo de $100 al día, más lo que justifique cada fachada.
+- **Banco:** paga los negocios y los locales grandes. El cajero acepta cualquier cifra y la policía no toca ese dinero.
+- **Baúl:** también guarda efectivo. Al mover producto, el jugador elige cuántas unidades guarda o se lleva.
 
-| Fachada | Precio | Límite extra por día | Ingreso por día |
-|---|---|---|---|
-| Lavandería Espuma | $300 | $150 | $20 |
-| Soda El Ancla | $650 | $250 | $45 |
-| Pescadería del Muelle | $1200 | $400 | $90 |
+| Fachada | Precio | Ingreso por día |
+|---|---|---|
+| Lavandería Espuma | $300 | $35 |
+| Soda El Ancla | $650 | $80 |
+| Pescadería del Muelle | $1200 | $150 |
 
 La pescadería solo se abre si Los Cangrejos pierden el muelle.
 

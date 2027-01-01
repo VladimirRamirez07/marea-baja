@@ -20,7 +20,7 @@ namespace MareaBaja.Core
     /// <summary>Fixed number of slots with stacks. Holds no scene references, so it can be tested alone.</summary>
     public class ItemContainer
     {
-        readonly ItemStack[] slots;
+        ItemStack[] slots;
 
         public event Action Changed;
 
@@ -28,6 +28,14 @@ namespace MareaBaja.Core
 
         public int Length => slots.Length;
         public ItemStack this[int index] => slots[index];
+
+        /// <summary>Makes room for more stacks. Nothing moves.</summary>
+        public void Grow(int size)
+        {
+            if (size <= slots.Length) return;
+            Array.Resize(ref slots, size);
+            NotifyChanged();
+        }
 
         /// <summary>Adds items, filling existing stacks first. Returns how many did not fit.</summary>
         public int Add(ItemKey key, int count)
@@ -81,17 +89,18 @@ namespace MareaBaja.Core
             return index >= 0 ? slots[index].Key : default;
         }
 
-        /// <summary>Moves as much of a stack as fits into another container. Returns how many moved.</summary>
-        public int MoveTo(ItemContainer other, int index)
+        /// <summary>Moves a whole stack, or some units of it, as far as they fit into another container. Returns how many moved.</summary>
+        public int MoveTo(ItemContainer other, int index, int count = int.MaxValue)
         {
-            if (index < 0 || index >= slots.Length || slots[index].IsEmpty) return 0;
+            if (index < 0 || index >= slots.Length || slots[index].IsEmpty || count <= 0) return 0;
 
             var stack = slots[index];
-            int left = other.Add(stack.Key, stack.Count);
-            if (left == stack.Count) return 0;
-            slots[index] = new ItemStack(stack.Key, left);
+            int wanted = Math.Min(count, stack.Count);
+            int moved = wanted - other.Add(stack.Key, wanted);
+            if (moved == 0) return 0;
+            slots[index] = new ItemStack(stack.Key, stack.Count - moved);
             NotifyChanged();
-            return stack.Count - left;
+            return moved;
         }
 
         /// <summary>Empties every matching slot. Returns how many units were removed.</summary>

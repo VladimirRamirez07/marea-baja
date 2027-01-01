@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5496bb331dd8f341988a9c2c05ea082, type: 3}
+  m_Name: Espuma
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.ItemDefinition
+  displayName: Espuma
+  maxStack: 20
+  color: {r: 0.98, g: 0.74, b: 0.92, a: 1}
+  worldPrefab: {fileID: 6900589616302332934, guid: 07f006b133d9a594c82f493586490ee0, type: 3}
+  kind: 3
+  tool: 0
+  productName: Espuma
+  value: 2.4
+  effect: 4
+  packedForm: {fileID: 11400000, guid: 5b31d399a7216ad46bffa78eb2e9f2c8, type: 2}

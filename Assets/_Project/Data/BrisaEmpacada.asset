@@ -17,6 +17,7 @@ MonoBehaviour:
   color: {r: 0.2, g: 0.55, b: 0.9, a: 1}
   worldPrefab: {fileID: 8947104408903882498, guid: 6afbc812cd1e6bc4a8c7d9f27ccb596e, type: 3}
   kind: 4
+  tool: 0
   productName: Brisa
   value: 1
   effect: 0

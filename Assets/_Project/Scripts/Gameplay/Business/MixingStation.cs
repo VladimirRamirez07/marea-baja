@@ -20,6 +20,7 @@ namespace MareaBaja.Gameplay
         ItemDefinition product;
         ItemDefinition additive;
         int doses = 1;
+        float ingredients;
         AudioSource boiling;
         string prompt = string.Empty;
 
@@ -80,9 +81,10 @@ namespace MareaBaja.Gameplay
             additive = SelectedAdditive(hotbar);
             doses = Mathf.Min(batches, hotbar.CountOf(recipe.ingredient));
             if (additive != null) doses = Mathf.Min(doses, hotbar.CountOf(additive));
+            ingredients = 0f;
             for (int i = 0; i < doses; i++)
             {
-                hotbar.TakeOne(recipe.ingredient);
+                ingredients += (float)hotbar.TakeOne(recipe.ingredient).Quality / doses;
                 if (additive != null) hotbar.TakeOne(additive);
             }
 
@@ -105,9 +107,10 @@ namespace MareaBaja.Gameplay
         {
             Session.Abandon();
             if (boiling != null) boiling.Stop();
-            TownAudio.Play(Session.Quality == Quality.Low ? Sound.MixBad : Sound.MixGood, 0.7f);
+            var quality = Session.QualityWith(ingredients);
+            TownAudio.Play(quality == Quality.Low ? Sound.MixBad : Sound.MixGood, 0.7f);
             int amount = doses * (worker.Wallet.HasBigPot ? BigPotYield : SmallPotYield);
-            var result = new ItemKey(product, Session.Quality, additive);
+            var result = new ItemKey(product, quality, additive);
             worker.Inventory.Give(result, amount);
             worker.Messages.Post($"+{amount} {result.DisplayName}");
             Session = null;

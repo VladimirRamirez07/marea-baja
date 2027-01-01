@@ -22,9 +22,13 @@ namespace MareaBaja.EditorTools
         struct Goods
         {
             public ItemDefinition Syrup, Mint, Coconut, Bags, Seed;
-            public ProductLine Brisa, Coral, Trueno, Bruma;
+            public ItemDefinition Fertilizer, Booster, Sprinkler, Rack, ChestBoards;
+            public ProductLine Brisa, Coral, Trueno, Bruma, Espuma, Brasa, Globo;
 
-            public ProductLine[] Lines => new[] { Brisa, Coral, Trueno, Bruma };
+            /// <summary>What can be sown, without the plants yet.</summary>
+            public Strain[] Strains;
+
+            public ProductLine[] Lines => new[] { Brisa, Coral, Trueno, Bruma, Espuma, Brasa, Globo };
         }
 
         static Transform level;
@@ -54,7 +58,25 @@ namespace MareaBaja.EditorTools
                     BuildItem("SalTormenta", "Sal de tormenta", new Color(0.62f, 0.60f, 0.80f), 20, CrystalVisual, ItemKind.Ingredient)),
                 Seed = BuildItem("SemillaLunar", "Semilla lunar", new Color(0.72f, 0.70f, 0.92f), 20, SeedVisual, ItemKind.Seed),
                 Bruma = BuildProduct("Bruma", 2f, ProductEffect.Glow, Unlock.Bruma, new Color(0.42f, 0.95f, 0.72f), new Color(0.22f, 0.72f, 0.52f),
-                    BuildItem("HojaLunar", "Hoja lunar", new Color(0.24f, 0.72f, 0.50f), 20, LeafVisual, ItemKind.Ingredient))
+                    BuildItem("HojaLunar", "Hoja lunar", new Color(0.24f, 0.72f, 0.50f), 20, LeafVisual, ItemKind.Ingredient)),
+                Espuma = BuildProduct("Espuma", 2.4f, ProductEffect.Bubbles, Unlock.Espuma, new Color(0.98f, 0.74f, 0.92f), new Color(0.90f, 0.52f, 0.78f),
+                    BuildItem("PetaloBurbuja", "Pétalo burbuja", new Color(0.95f, 0.62f, 0.86f), 20, LeafVisual, ItemKind.Ingredient)),
+                Brasa = BuildProduct("Brasa", 2.8f, ProductEffect.Ember, Unlock.Brasa, new Color(1f, 0.52f, 0.20f), new Color(0.88f, 0.30f, 0.12f),
+                    BuildItem("EspinaBrasa", "Espina de brasa", new Color(0.86f, 0.30f, 0.16f), 20, LeafVisual, ItemKind.Ingredient)),
+                Globo = BuildProduct("Globo", 3.3f, ProductEffect.Inflate, Unlock.Globo, new Color(0.72f, 0.42f, 0.92f), new Color(0.52f, 0.24f, 0.74f),
+                    BuildItem("PulpaGlobo", "Pulpa de globo", new Color(0.62f, 0.32f, 0.82f), 20, LeafVisual, ItemKind.Ingredient)),
+                Fertilizer = BuildTool("Abono", "Abono", new Color(0.46f, 0.62f, 0.26f), 10, SackVisual, ToolUse.Fertilizer),
+                Booster = BuildTool("Acelerador", "Acelerador", new Color(0.95f, 0.45f, 0.60f), 10, SprayVisual, ToolUse.Booster),
+                Sprinkler = BuildTool("Regador", "Regador automático", new Color(0.16f, 0.46f, 0.82f), 6, SprinklerVisual, ToolUse.Sprinkler),
+                Rack = BuildTool("KitSecador", "Kit de secador", new Color(0.90f, 0.62f, 0.22f), 1, KitVisual, ToolUse.Rack),
+                ChestBoards = BuildTool("TablasBaul", "Ampliación de baúl", new Color(0.62f, 0.44f, 0.28f), 3, PlanksVisual, ToolUse.ChestExtension)
+            };
+            goods.Strains = new[]
+            {
+                new Strain { plantName = "Hierba lunar", seed = goods.Seed, leaf = goods.Bruma.ingredient, growMinutes = 480f, opens = Unlock.Bruma },
+                new Strain { plantName = "Flor burbuja", seed = BuildItem("SemillaBurbuja", "Semilla burbuja", new Color(0.98f, 0.66f, 0.88f), 20, SeedVisual, ItemKind.Seed), leaf = goods.Espuma.ingredient, growMinutes = 540f, opens = Unlock.Espuma },
+                new Strain { plantName = "Cactus brasa", seed = BuildItem("SemillaBrasa", "Semilla de brasa", new Color(0.95f, 0.40f, 0.16f), 20, SeedVisual, ItemKind.Seed), leaf = goods.Brasa.ingredient, growMinutes = 660f, opens = Unlock.Brasa },
+                new Strain { plantName = "Calabaza globo", seed = BuildItem("SemillaGlobo", "Semilla de globo", new Color(0.66f, 0.36f, 0.88f), 20, SeedVisual, ItemKind.Seed), leaf = goods.Globo.ingredient, growMinutes = 780f, opens = Unlock.Globo }
             };
 
             ArtLibrary.Import();
@@ -82,6 +104,7 @@ namespace MareaBaja.EditorTools
             BuildStory(town, player);
             BuildRain(town, player);
             BuildSmoke(town);
+            BuildBubbles(town);
             DressTown();
             BuildCamera(player);
             BuildHud(player, town);
@@ -275,7 +298,7 @@ namespace MareaBaja.EditorTools
             var lid = Child("Lid", chest, new Vector3(-0.32f, 0.5f, 0f));
             Part(lid, new Vector3(0.32f, 0.07f, 0f), new Vector3(0.69f, 0.14f, 1.14f), wood);
             Part(lid, new Vector3(0.67f, 0.02f, 0f), new Vector3(0.05f, 0.14f, 0.16f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f));
-            Assign(chest.gameObject.AddComponent<StorageBox>(), ("lid", lid));
+            Assign(chest.gameObject.AddComponent<StorageBox>(), ("lid", lid), ("extension", ChestExtension(chest)));
         }
 
         static void BuildMixingStation(Transform room, Goods goods, Vector3 place, int batches = 1)
@@ -419,6 +442,7 @@ namespace MareaBaja.EditorTools
             Assign(player.GetComponent<Phone>(), ("town", town), ("owner", interactor));
             foreach (var bed in Object.FindObjectsByType<Bed>(FindObjectsSortMode.None)) Assign(bed, ("town", town));
             foreach (var planter in Object.FindObjectsByType<Planter>(FindObjectsSortMode.None)) Assign(planter, ("town", town));
+            foreach (var rack in Object.FindObjectsByType<DryingRack>(FindObjectsSortMode.None)) Assign(rack, ("town", town));
             townObject.GetComponent<DayLight>().Apply(8f, 0f);
             return town;
         }
@@ -894,13 +918,13 @@ namespace MareaBaja.EditorTools
                 Box("Bubble", bubbles, new Vector3(-6.28f, 2.75f + (i % 2) * 0.12f, -13.9f + i * 0.45f), Vector3.one * (0.16f + (i % 3) * 0.06f), Mat("Screen", 0.55f, 0.90f, 0.95f, 0.6f), solid: false, isStatic: false);
             }
             bubbles.gameObject.SetActive(false);
-            laundry.gameObject.AddComponent<Front>().Configure("Lavandería Espuma", 300, 150, 20, Unlock.None, bubbles.gameObject);
+            laundry.gameObject.AddComponent<Front>().Configure("Lavandería Espuma", 300, 35, Unlock.None, bubbles.gameObject);
 
-            Kiosk(group, "Soda El Ancla", new Vector3(8.5f, 0f, 39.5f), -1f, Mat("WallBlue", 0.45f, 0.62f, 0.74f), 650, 250, 45, Unlock.None);
-            Kiosk(group, "Pescadería del Muelle", new Vector3(-6.3f, 0f, 46.3f), 1f, Mat("WallMint", 0.55f, 0.78f, 0.68f), 1200, 400, 90, Unlock.FishShop);
+            Kiosk(group, "Soda El Ancla", new Vector3(8.5f, 0f, 39.5f), -1f, Mat("WallBlue", 0.45f, 0.62f, 0.74f), 650, 80, Unlock.None);
+            Kiosk(group, "Pescadería del Muelle", new Vector3(-6.3f, 0f, 46.3f), 1f, Mat("WallMint", 0.55f, 0.78f, 0.68f), 1200, 150, Unlock.FishShop);
         }
 
-        static void Kiosk(Transform parent, string name, Vector3 position, float facing, Material wall, int price, int limit, int income, Unlock unlock)
+        static void Kiosk(Transform parent, string name, Vector3 position, float facing, Material wall, int price, int income, Unlock unlock)
         {
             var kiosk = new GameObject(name).transform;
             kiosk.SetParent(parent);
@@ -920,7 +944,7 @@ namespace MareaBaja.EditorTools
                 strip.transform.rotation = Quaternion.Euler(0f, 0f, facing * -16f);
             }
             open.gameObject.SetActive(false);
-            kiosk.gameObject.AddComponent<Front>().Configure(name, price, limit, income, unlock, open.gameObject);
+            kiosk.gameObject.AddComponent<Front>().Configure(name, price, income, unlock, open.gameObject);
         }
 
         static Employee[] BuildEmployees()
@@ -1207,6 +1231,7 @@ namespace MareaBaja.EditorTools
             Assign(hud.AddComponent<DialogueView>(), ("input", input));
             Assign(hud.AddComponent<PhoneView>(), ("input", input), ("map", DrawMap(TownMap.PuertoCalma, "TownMap")), ("secondMap", DrawMap(TownMap.Ladrillal, "TownMap-Ladrillal")));
             Assign(hud.AddComponent<StorageView>(), ("input", input));
+            Assign(hud.AddComponent<BankView>(), ("input", input));
             Assign(hud.AddComponent<AlertView>(), ("law", town.GetComponent<LawSystem>()));
         }
 
