@@ -42,6 +42,7 @@ namespace MareaBaja.Gameplay
 
         public void Interact(Interactor interactor)
         {
+            TownAudio.Play(Sound.Pickup, 0.6f);
             int left = interactor.Inventory.Hotbar.Add(Contents, count);
             if (left > 0) count = left;
             else Destroy(gameObject);

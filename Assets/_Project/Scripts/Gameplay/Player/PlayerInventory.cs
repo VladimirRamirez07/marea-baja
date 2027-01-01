@@ -22,6 +22,7 @@ namespace MareaBaja.Gameplay
 
         public void DropSelected()
         {
+            if (!Hotbar.Selected.IsEmpty) TownAudio.Play(Sound.Drop, 0.6f);
             SpawnInFront(Hotbar.TakeOneSelected(), 1);
         }
 

@@ -364,6 +364,7 @@ namespace MareaBaja.EditorTools
             light.intensity = 7f;
             light.gameObject.SetActive(false);
             lamps.Add(light);
+            Hum(group, position, Sound.NeonBuzz, 0.22f, 9f, withLamps: true);
         }
 
         static void BuildDowntown(Goods goods)
@@ -572,6 +573,9 @@ namespace MareaBaja.EditorTools
                 pane.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 site.Detail(steel, x + 0.44f, 1.15f, -7.82f, 0.03f, 0.5f, 0.05f);
             }
+
+            foreach (float x in new[] { -4.4f, -1f }) Hum(site.Root, site.At(x, 1f, -8.2f), Sound.Fridge, 0.4f, 7f);
+            RadioSet(site.Root, site.At(5.6f, 1.06f, -2.95f), site.Turn.eulerAngles.y, Sound.RadioNeon, startsOn: true);
 
             // Counter with a wall of small things behind it
             site.Solid("Counter", 4.1f, 0.5f, -2.9f, 3.6f, 1f, 0.7f, Mat("DoorTeal", 0.16f, 0.48f, 0.48f));

@@ -20,6 +20,7 @@ namespace MareaBaja.Gameplay
         ItemDefinition product;
         ItemDefinition additive;
         int doses = 1;
+        AudioSource boiling;
         string prompt = string.Empty;
 
         public MixingSession Session { get; private set; }
@@ -87,6 +88,8 @@ namespace MareaBaja.Gameplay
 
             Session = new MixingSession(Random.Range(0, int.MaxValue));
             SetLiquidColor(additive != null ? Color.Lerp(product.Color, additive.Color, 0.55f) : product.Color);
+            if (boiling == null) boiling = TownAudio.Loop(Sound.Bubbles, liquid.transform, 0.6f, 12f);
+            else boiling.Play();
             interactor.Input.OpenModal(this);
         }
 
@@ -101,6 +104,8 @@ namespace MareaBaja.Gameplay
         public void OnClosed()
         {
             Session.Abandon();
+            if (boiling != null) boiling.Stop();
+            TownAudio.Play(Session.Quality == Quality.Low ? Sound.MixBad : Sound.MixGood, 0.7f);
             int amount = doses * (worker.Wallet.HasBigPot ? BigPotYield : SmallPotYield);
             var result = new ItemKey(product, Session.Quality, additive);
             worker.Inventory.Give(result, amount);

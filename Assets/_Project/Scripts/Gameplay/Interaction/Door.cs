@@ -21,6 +21,7 @@ namespace MareaBaja.Gameplay
 
         public void Interact(Interactor interactor)
         {
+            TownAudio.PlayAt(IsOpen ? Sound.DoorClose : Sound.DoorOpen, transform.position, 0.8f);
             if (IsOpen)
             {
                 targetAngle = 0f;

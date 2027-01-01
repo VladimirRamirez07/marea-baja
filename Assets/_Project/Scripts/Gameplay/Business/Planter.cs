@@ -83,11 +83,13 @@ namespace MareaBaja.Gameplay
             {
                 interactor.Inventory.Hotbar.TakeOne(seed);
                 Plant.Plant(now);
+                TownAudio.PlayAt(Sound.Plant, transform.position);
                 interactor.Messages.Post("Sembrada. Ahora necesita agua");
             }
             else if (Plant.IsRipe)
             {
                 int amount = Plant.Collect();
+                TownAudio.PlayAt(Sound.Harvest, transform.position);
                 interactor.Inventory.Give(leaf, amount);
                 // From the first harvest on, the neighbors ask for it.
                 interactor.Enterprise.Open(Unlock.Bruma);
@@ -96,6 +98,7 @@ namespace MareaBaja.Gameplay
             else
             {
                 Plant.Water(now);
+                TownAudio.PlayAt(Sound.Water, transform.position);
             }
             Refresh();
         }

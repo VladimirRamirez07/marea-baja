@@ -71,6 +71,7 @@ namespace MareaBaja.EditorTools
             BuildDistricts(goods);
             BuildStreetDetails();
             BuildLadrillal(goods);
+            PlaceRadios();
             BuildBounds();
             BakeNavigation();
 
@@ -83,6 +84,7 @@ namespace MareaBaja.EditorTools
             DressTown();
             BuildCamera(player);
             BuildHud(player, town);
+            BuildAudio(player, town);
 
             string path = Root + "/Scenes/" + SceneNames.Sandbox + ".unity";
             EditorSceneManager.SaveScene(scene, path);

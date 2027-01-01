@@ -225,6 +225,16 @@ Espuma queda fuera de la primera versión.
 - Shaders propios: superficies con suciedad y humedad, charcos que reflejan la escena, ventanas con interior simulado, luz con volumen, neón, follaje con viento, mar y nubes.
 - Texturas y modelos CC0. Los créditos están en [CREDITS.md](CREDITS.md).
 
+### Sonido (Fase 7)
+
+Todo el sonido y la música se generan con `Tools/make_sounds.py`. No hay grabaciones ni archivos de otros.
+
+- **Ambiente:** mar, río, viento, aves de día, grillos de noche, lluvia y truenos. Bajo techo todo se oye apagado y la lluvia golpea el techo.
+- **Pasos:** cambian según el suelo: calle, madera, arena, césped y calle mojada.
+- **Voces:** cada persona habla con sílabas sin palabras y un tono propio, siempre el mismo.
+- **Música:** una canción de día, otra de noche y una rápida en las persecuciones. Entre canciones hay pausas para oír el pueblo.
+- **Radios:** se encienden y apagan. Cerca de una radio, la música del juego baja.
+
 ## 11. Alcance
 
 **Prototipo (Fases 1 y 2):** una calle, un cuarto, un producto, cinco clientes y una mejora comprable.
