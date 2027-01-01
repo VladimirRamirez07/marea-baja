@@ -83,16 +83,16 @@ namespace MareaBaja.EditorTools
 
         public static Texture2D Noise => Texture($"{Art}/Noise/Noise.png");
 
-        /// <summary>Places one part of a model, or all of it when no part is named. The feet stay on the given point.</summary>
-        public static GameObject Spawn(string model, string part, Transform parent, Vector3 position, float yaw, float scale = 1f, string skin = null)
+        /// <summary>Places a model, or only the parts that pass the filter. The feet stay on the given point.</summary>
+        public static GameObject Spawn(string model, Transform parent, Vector3 position, float yaw, float scale = 1f, System.Predicate<string> part = null, string skin = null)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}/{model}.fbx");
-            var root = new GameObject(part ?? model);
+            var root = new GameObject(model);
             var copy = Object.Instantiate(asset);
             copy.name = model;
             foreach (var renderer in copy.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (part != null && renderer.name != part) { Object.DestroyImmediate(renderer.gameObject.GetComponent<MeshFilter>()); Object.DestroyImmediate(renderer); continue; }
+                if (part != null && !part(renderer.name)) { Object.DestroyImmediate(renderer.gameObject.GetComponent<MeshFilter>()); Object.DestroyImmediate(renderer); continue; }
                 renderer.sharedMaterials = renderer.sharedMaterials.Select(m => Skin(model, skin ?? (m != null ? m.name : model))).ToArray();
             }
             copy.transform.SetParent(root.transform, false);

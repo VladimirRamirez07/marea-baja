@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using MareaBaja.Core;
@@ -65,31 +64,7 @@ namespace MareaBaja.EditorTools
             Car(group, new Vector3(-20f, 0f, -24.6f), 90f, Mat("WallMint", 0.55f, 0.78f, 0.68f));
             Car(group, new Vector3(-38.4f, 0f, 2f), 0f, Mat("WallYellow", 0.93f, 0.76f, 0.42f));
             Car(group, new Vector3(33.7f, 0f, 9f), 180f, Mat("WallBlue", 0.45f, 0.62f, 0.74f));
-            Car(group, new Vector3(-2.9f, 0f, 27f), 0f, Mat("WallSand", 0.84f, 0.72f, 0.58f));
-        }
-
-        static void Car(Transform parent, Vector3 position, float yaw, Material paint, bool taxi = false)
-        {
-            Assembly(parent, "Car", position, yaw, root =>
-            {
-                var glass = Mat("Glass", 0.20f, 0.32f, 0.38f, 0.8f);
-                var tire = Mat("HairBlack", 0.12f, 0.10f, 0.10f);
-                var light = Mat("LampGlass", 1f, 0.90f, 0.68f);
-                Box("Chassis", root, new Vector3(0f, 0.62f, 0f), new Vector3(1.7f, 0.6f, 4f), paint);
-                Box("Cabin", root, new Vector3(0f, 1.18f, -0.25f), new Vector3(1.5f, 0.56f, 2.1f), paint);
-                Box("SideGlass", root, new Vector3(0f, 1.2f, -0.25f), new Vector3(1.54f, 0.38f, 1.8f), glass, solid: false);
-                Box("FrontGlass", root, new Vector3(0f, 1.2f, -0.25f), new Vector3(1.34f, 0.4f, 2.14f), glass, solid: false);
-                for (int i = 0; i < 4; i++)
-                {
-                    Box("Wheel", root, new Vector3(i % 2 == 0 ? 0.78f : -0.78f, 0.32f, i < 2 ? 1.25f : -1.25f), new Vector3(0.24f, 0.64f, 0.64f), tire, solid: false);
-                }
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    Box("HeadLight", root, new Vector3(s * 0.6f, 0.68f, 2.01f), new Vector3(0.3f, 0.18f, 0.04f), light, solid: false);
-                    Box("TailLight", root, new Vector3(s * 0.6f, 0.68f, -2.01f), new Vector3(0.3f, 0.14f, 0.04f), Mat("CrabRed", 0.78f, 0.18f, 0.16f), solid: false);
-                }
-                if (taxi) Box("TaxiSign", root, new Vector3(0f, 1.56f, -0.25f), new Vector3(0.6f, 0.2f, 0.26f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), solid: false);
-            });
+            Car(group, new Vector3(-2.75f, 0f, 14.5f), 0f, Mat("CarGray", 0.42f, 0.43f, 0.42f));
         }
 
         /// <summary>A house with its front at the given point. Windows on the front and the back, and a sloped or flat roof.</summary>
@@ -641,10 +616,8 @@ namespace MareaBaja.EditorTools
             drawing.sharedMaterial = material;
             drawing.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            var wetNames = new HashSet<string> { "Road", "Sidewalk", "Plaza", "Pier", "Boardwalk", "TerracePath", "Yard" };
-            var ground = level.GetComponentsInChildren<Renderer>().Where(r => wetNames.Contains(r.name)).ToArray();
             var umbrellas = town.Neighbors.Select(n => n.transform.Find("Body/Umbrella").gameObject).ToArray();
-            town.gameObject.AddComponent<RainView>().Configure(town, player.GetComponentInChildren<Camera>().transform, rain, ground, umbrellas);
+            town.gameObject.AddComponent<RainView>().Configure(town, player.GetComponentInChildren<Camera>().transform, rain, umbrellas);
         }
 
         // Map

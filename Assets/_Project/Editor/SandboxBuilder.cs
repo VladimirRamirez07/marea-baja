@@ -29,6 +29,7 @@ namespace MareaBaja.EditorTools
 
         static Transform level;
         static readonly List<Light> lamps = new List<Light>();
+        static readonly List<Vector3> poles = new List<Vector3>();
 
         [MenuItem("Marea Baja/Rebuild Sandbox")]
         public static void Build()
@@ -53,7 +54,9 @@ namespace MareaBaja.EditorTools
                     BuildItem("SalTormenta", "Sal de tormenta", new Color(0.62f, 0.60f, 0.80f), 20, CrystalVisual, ItemKind.Ingredient))
             };
 
+            ArtLibrary.Import();
             lamps.Clear();
+            poles.Clear();
             BuildSky(out var sun, out var moon);
             level = new GameObject("Level").transform;
             BuildGround();
@@ -63,6 +66,7 @@ namespace MareaBaja.EditorTools
             BuildProps();
             BuildBusinesses();
             BuildDistricts(goods);
+            BuildStreetDetails();
             BuildBounds();
             BakeNavigation();
 
@@ -72,6 +76,8 @@ namespace MareaBaja.EditorTools
             BuildPolice(town, player);
             BuildStory(town, player);
             BuildRain(town, player);
+            DressTown();
+            BuildCamera(player);
             BuildHud(player, town);
 
             string path = Root + "/Scenes/" + SceneNames.Sandbox + ".unity";
@@ -91,7 +97,7 @@ namespace MareaBaja.EditorTools
             moon = new GameObject("Moon").AddComponent<Light>();
             moon.type = LightType.Directional;
             moon.color = new Color(0.55f, 0.68f, 1f);
-            moon.intensity = 0.5f;
+            moon.intensity = 0.28f;
             moon.shadows = LightShadows.Soft;
             moon.transform.rotation = Quaternion.Euler(55f, 40f, 0f);
 
@@ -770,7 +776,7 @@ namespace MareaBaja.EditorTools
             Box("Crate", group, new Vector3(7.6f, 0.35f, 7.8f), new Vector3(0.8f, 0.8f, 0.8f), wood);
             Box("Crate", group, new Vector3(8.5f, 0.45f, 8.6f), new Vector3(1f, 1f, 1f), wood);
 
-            foreach (float z in new[] { -14f, -5f, 7f, 23f, 38f }) LampPost(group, new Vector3(-4.4f, Curb, z), metal, 1f);
+            foreach (float z in new[] { -18f, -4f, 9f, 22f, 35f }) LampPost(group, new Vector3(-4.4f, Curb, z), metal, 1f, wooden: true);
             foreach (float z in new[] { -10f, 4.6f, 14.5f, 30f }) LampPost(group, new Vector3(4.4f, Curb, z), metal, -1f);
             // Cover on the pier
             for (int i = 0; i < 4; i++)
@@ -788,7 +794,7 @@ namespace MareaBaja.EditorTools
                 glow.color = new Color(1f, 0.78f, 0.48f);
                 glow.range = 8f;
                 glow.intensity = 5f;
-                glow.enabled = false;
+                glow.gameObject.SetActive(false);
                 lamps.Add(glow);
             }
 
@@ -836,7 +842,7 @@ namespace MareaBaja.EditorTools
             var laundry = new GameObject("Laundry").transform;
             laundry.SetParent(group);
             Box("Door", laundry, new Vector3(-6.38f, Curb + 1.05f, -13f), new Vector3(0.04f, 2.05f, 0.92f), teal, isStatic: false);
-            Box("Sign", laundry, new Vector3(-6.35f, 2.75f, -13f), new Vector3(0.1f, 0.5f, 2.6f), Mat("Trim", 0.95f, 0.91f, 0.82f), isStatic: false);
+            
             var bubbles = new GameObject("Open").transform;
             bubbles.SetParent(laundry);
             for (int i = 0; i < 5; i++)
@@ -972,22 +978,48 @@ namespace MareaBaja.EditorTools
             Guard("Guard B", new Look { Skin = Mat("SkinDark", 0.42f, 0.27f, 0.20f), Shirt = crabRed, Legs = black, Hair = black, Style = HairStyle.Spikes, Width = 1.1f }, new Vector3(0f, 0f, 80f), new Vector3(0f, 0f, 68.5f));
         }
 
-        static void LampPost(Transform parent, Vector3 position, Material metal, float towardsRoad)
+        static void LampPost(Transform parent, Vector3 position, Material metal, float towardsRoad, bool wooden = false)
         {
-            Box("LampPost", parent, position + Vector3.up * 2f, new Vector3(0.14f, 4f, 0.14f), metal);
-            Box("LampArm", parent, position + new Vector3(towardsRoad * 0.5f, 3.95f, 0f), new Vector3(1.1f, 0.1f, 0.1f), metal, solid: false);
-            Box("LampHead", parent, position + new Vector3(towardsRoad, 3.85f, 0f), new Vector3(0.45f, 0.14f, 0.25f), Mat("LampGlass", 1f, 0.90f, 0.68f), solid: false);
+            const float height = 4.7f;
+            if (wooden)
+            {
+                // An old power pole that also carries the lamp.
+                ArtLibrary.Spawn("modular_electricity_poles", parent, position - Vector3.up * 0.15f, 0f, 1.05f, name => name.StartsWith("preset_01"));
+                var trunk = new GameObject("LampPost").AddComponent<BoxCollider>();
+                trunk.transform.SetParent(parent);
+                trunk.transform.position = position + Vector3.up * 2f;
+                trunk.size = new Vector3(0.2f, 4f, 0.2f);
+                poles.Add(position);
+            }
+            else
+            {
+                Cylinder("LampPost", parent, position + Vector3.up * height * 0.5f, new Vector3(0.14f, height * 0.5f, 0.14f), metal);
+                Cylinder("LampBase", parent, position + Vector3.up * 0.25f, new Vector3(0.26f, 0.25f, 0.26f), metal);
+            }
+            var elbow = position + new Vector3(towardsRoad * 0.55f, height + 0.3f, 0f);
+            Strut(parent, position + Vector3.up * (height - 0.25f), elbow, 0.055f, metal);
+            Strut(parent, elbow, position + new Vector3(towardsRoad * 1.15f, height + 0.32f, 0f), 0.05f, metal);
+            var head = position + new Vector3(towardsRoad * 1.35f, height + 0.27f, 0f);
+            Box("LampHead", parent, head, new Vector3(0.62f, 0.12f, 0.26f), metal, solid: false);
+            Box("LampBulb", parent, head - Vector3.up * 0.075f, new Vector3(0.42f, 0.05f, 0.2f), Mat("LampGlass", 1f, 0.90f, 0.68f), solid: false);
 
-            var lamp = Child("LampLight", parent, position + new Vector3(towardsRoad, 3.7f, 0f)).gameObject.AddComponent<Light>();
+            var lamp = Child("LampLight", parent, head - Vector3.up * 0.14f).gameObject.AddComponent<Light>();
             lamp.type = LightType.Spot;
             lamp.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            lamp.spotAngle = 125f;
-            lamp.innerSpotAngle = 60f;
-            lamp.range = 14f;
-            lamp.intensity = 42f;
-            lamp.color = new Color(1f, 0.80f, 0.52f);
-            lamp.enabled = false;
+            lamp.spotAngle = 128f;
+            lamp.innerSpotAngle = 52f;
+            lamp.range = 16f;
+            lamp.intensity = 70f;
+            lamp.color = new Color(1f, 0.70f, 0.38f);
+            LightCone(lamp.transform, 1.2f);
+            lamp.gameObject.SetActive(false);
             lamps.Add(lamp);
+        }
+
+        static void Strut(Transform parent, Vector3 from, Vector3 to, float width, Material material)
+        {
+            var strut = Box("Strut", parent, (from + to) * 0.5f, new Vector3(width, width, Vector3.Distance(from, to) + width), material, solid: false);
+            strut.transform.rotation = Quaternion.LookRotation(to - from);
         }
 
         static void Palm(Transform parent, Vector3 position)
