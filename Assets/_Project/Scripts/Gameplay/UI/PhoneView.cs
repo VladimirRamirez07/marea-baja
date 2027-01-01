@@ -22,12 +22,14 @@ namespace MareaBaja.Gameplay
 
         [SerializeField] PlayerInputReader input;
         [SerializeField] Texture2D map;
+        [SerializeField] Texture2D secondMap;
 
         readonly Button[] tabs = new Button[4];
         VisualElement panel, content;
         Label time;
         float refreshAt;
         int page;
+        bool otherTown;
 
         void OnEnable()
         {
@@ -62,6 +64,7 @@ namespace MareaBaja.Gameplay
         void Open(int index)
         {
             page = index;
+            otherTown = false;
             refreshAt = 0f;
         }
 
@@ -108,7 +111,13 @@ namespace MareaBaja.Gameplay
 
         void ShowMap(Phone phone)
         {
-            var picture = new MapElement(map);
+            var here = TownMap.At(phone.Owner.transform.position);
+            var away = here == TownMap.Ladrillal ? TownMap.PuertoCalma : TownMap.Ladrillal;
+            var town = otherTown ? away : here;
+            var change = new Button(() => { otherTown = !otherTown; refreshAt = 0f; }) { text = $"{town.Name}   (ver {(otherTown ? here : away).Name})", focusable = false };
+            change.AddToClassList("map__switch");
+            content.Add(change);
+            var picture = new MapElement(town == TownMap.Ladrillal ? secondMap : map, town);
             content.Add(picture);
             foreach (var stop in FindObjectsByType<BusStop>(FindObjectsSortMode.None)) picture.AddPoint(stop.transform.position, BusColor, string.Empty);
             foreach (var shop in FindObjectsByType<Shop>(FindObjectsSortMode.None)) picture.AddPoint(shop.transform.position, ShopColor, string.Empty);

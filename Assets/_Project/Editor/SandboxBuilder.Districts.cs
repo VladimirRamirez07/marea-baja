@@ -50,7 +50,9 @@ namespace MareaBaja.EditorTools
                 Box("Sidewalk", group, new Vector3(s * 19.5f, Curb - 0.25f, -22.25f), new Vector3(26f, 0.5f, 2.5f), walk);
                 Box("Road", group, new Vector3(s * 36f, -0.25f, 6.4f), new Vector3(7f, 0.5f, 59.8f), asphalt);
                 Box("Sidewalk", group, new Vector3(s * 31.25f, Curb - 0.25f, 7.65f), new Vector3(2.5f, 0.5f, 57.3f), walk);
-                Box("Sidewalk", group, new Vector3(s * 40.75f, Curb - 0.25f, 2.9f), new Vector3(2.5f, 0.5f, 66.8f), walk);
+                // On the east side the avenue goes on towards the bridge.
+                if (s < 0) Box("Sidewalk", group, new Vector3(-40.75f, Curb - 0.25f, 2.9f), new Vector3(2.5f, 0.5f, 66.8f), walk);
+                else Box("Sidewalk", group, new Vector3(40.75f, Curb - 0.25f, 6.4f), new Vector3(2.5f, 0.5f, 59.8f), walk);
                 for (float z = -19f; z < 35f; z += 5f) Box("Line", group, new Vector3(s * 36f, 0.005f, z), new Vector3(0.15f, 0.01f, 2f), paint, solid: false);
 
                 foreach (float z in new[] { -12f, 4f, 20f, 34f }) LampPost(group, new Vector3(s * 32.9f, Curb, z), metal, s);
@@ -68,7 +70,7 @@ namespace MareaBaja.EditorTools
         }
 
         /// <summary>A house with its front at the given point. Windows on the front and the back, and a sloped or flat roof.</summary>
-        static void House(Transform parent, string name, Vector3 front, float yaw, float width, float height, float depth, Material wall, bool sloped)
+        static void House(Transform parent, string name, Vector3 front, float yaw, float width, float height, float depth, Material wall, bool sloped, Material roof = null)
         {
             Assembly(parent, name, front, yaw, root =>
             {
@@ -79,7 +81,7 @@ namespace MareaBaja.EditorTools
 
                 if (sloped)
                 {
-                    var zinc = Mat("RoofZinc", 0.56f, 0.60f, 0.62f);
+                    var zinc = roof != null ? roof : Mat("RoofZinc", 0.56f, 0.60f, 0.62f);
                     for (int s = -1; s <= 1; s += 2)
                     {
                         float slope = depth / 2f + 0.5f;
@@ -492,9 +494,10 @@ namespace MareaBaja.EditorTools
                 Stop(group, new Vector3(-6.05f, Curb, -6f), 90f),
                 Stop(group, new Vector3(-16f, Curb, -32.3f), 0f),
                 Stop(group, new Vector3(-41.3f, Curb, 13f), 90f),
-                Stop(group, new Vector3(41.3f, Curb, 2f), -90f)
+                Stop(group, new Vector3(41.3f, Curb, 2f), -90f),
+                Stop(group, new Vector3(143f, Curb, -32.3f), 0f)
             };
-            string[] names = { "Calle Central", "Plaza Central", "El Mirador", "El Astillero" };
+            string[] names = { "Calle Central", "Plaza Central", "El Mirador", "El Astillero", "Ladrillal" };
             for (int i = 0; i < stops.Length; i++) stops[i].Configure(names[i], stops);
         }
 
@@ -526,53 +529,80 @@ namespace MareaBaja.EditorTools
             var hills = new GameObject("Hills");
             hills.transform.SetParent(group);
             hills.AddComponent<MeshFilter>().sharedMesh = HillMesh();
-            hills.AddComponent<MeshRenderer>().sharedMaterial = Mat("HillNear", 0.34f, 0.52f, 0.30f);
+            hills.AddComponent<MeshRenderer>().sharedMaterials = new[] { Mat("HillNear", 0.34f, 0.52f, 0.30f), Mat("RiverBank", 0.38f, 0.30f, 0.22f) };
             hills.isStatic = true;
             var fence = Mat("Wood", 0.52f, 0.37f, 0.25f);
             Box("Fence", group, new Vector3(0f, 0.7f, -60f), new Vector3(117f, 1.5f, 0.12f), fence);
             Box("Fence", group, new Vector3(-58.3f, 0.7f, -36f), new Vector3(0.12f, 1.5f, 48f), fence);
             Box("Fence", group, new Vector3(-58.3f, 0.7f, 42f), new Vector3(0.12f, 1.5f, 15f), fence);
-            Box("Fence", group, new Vector3(58.3f, 0.7f, -5f), new Vector3(0.12f, 1.5f, 110f), fence);
+            Box("Fence", group, new Vector3(58.3f, 0.7f, -46.6f), new Vector3(0.12f, 1.5f, 26.8f), fence);
+            Box("Fence", group, new Vector3(58.3f, 0.7f, 14.6f), new Vector3(0.12f, 1.5f, 70f), fence);
         }
 
-        /// <summary>Height of the jungle hills around the town. Flat inside it and down to the sea.</summary>
+        const float FlatLand = -0.6f;
+        const float RiverBed = -3.2f;
+
+        static float RiverDistance(float x, float z) => Mathf.Abs(x - RiverAt(z));
+
+        /// <summary>Height of the land around both towns: flat below them, a river between them and jungle hills behind.</summary>
         static float HillHeight(float x, float z)
         {
-            float away = Mathf.Max(Mathf.Abs(x) - 62f, -64f - z);
-            if (away <= 0f) return -0.6f;
-            float rise = Mathf.SmoothStep(0f, 1f, away / 38f);
-            float shape = Mathf.PerlinNoise(x * 0.021f + 40f, z * 0.021f + 17f) * 0.75f + Mathf.PerlinNoise(x * 0.06f + 9f, z * 0.06f + 71f) * 0.25f;
-            float shore = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(64f, 24f, z));
-            return Mathf.Lerp(-0.6f, 5f + 24f * shape + away * 0.05f, rise * shore) - (1f - shore) * 1.6f * rise;
+            float away = Mathf.Max(-62f - x, x - TownEast - 4f, -64f - z), river = RiverDistance(x, z);
+            bool inValley = x > 60.5f && x < 103.5f;
+            if (away <= 0f && !inValley) return FlatLand;
+            float land = -0.02f;
+            if (away > 0f)
+            {
+                float rise = Mathf.SmoothStep(0f, 1f, away / 38f);
+                float shape = Mathf.PerlinNoise(x * 0.021f + 40f, z * 0.021f + 17f) * 0.75f + Mathf.PerlinNoise(x * 0.06f + 9f, z * 0.06f + 71f) * 0.25f;
+                float shore = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(64f, 24f, z));
+                float flat = inValley ? land : FlatLand;
+                land = Mathf.Lerp(flat, 5f + 24f * shape + away * 0.05f, rise * shore) - (1f - shore) * 1.6f * rise;
+                land = Mathf.Lerp(flat, land, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(15f, 52f, river)));
+            }
+            if (!inValley) return land;
+            land += Mathf.PerlinNoise(x * 0.16f, z * 0.16f) * 0.35f * Mathf.InverseLerp(0f, 3f, Mathf.Min(x - 60.5f, 103.5f - x));
+            land = Mathf.Lerp(land, RiverBed, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(44f, 64f, z)));
+            return Mathf.Lerp(RiverBed, land, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(6f, 14f, river)));
         }
 
         static Mesh HillMesh()
         {
             const string path = Root + "/Scenes/TownMesh-Hills.asset";
-            const float cell = 4.5f;
-            const int columns = 88, rows = 56;
-            var points = new Vector3[(columns + 1) * (rows + 1)];
-            var triangles = new System.Collections.Generic.List<int>();
+            const float north = 68f, south = -190f, rowSize = 4f;
+            // Wide columns on the hills and narrow ones along the river.
+            var columns = new System.Collections.Generic.List<float>();
+            for (float x = -200f; x < 57f; x += 4.6f) columns.Add(x);
+            for (float x = 58f; x <= 105f; x += 1.5f) columns.Add(x);
+            for (float x = 109f; x <= 370f; x += 4.6f) columns.Add(x);
+            int rows = Mathf.RoundToInt((north - south) / rowSize), width = columns.Count;
+            var points = new Vector3[width * (rows + 1)];
             for (int r = 0; r <= rows; r++)
             {
-                for (int c = 0; c <= columns; c++)
+                float z = north - r * rowSize, bend = RiverAt(z) - 81.5f;
+                for (int c = 0; c < width; c++)
                 {
-                    float x = (c - columns / 2) * cell, z = 68f - r * cell;
-                    points[r * (columns + 1) + c] = new Vector3(x, HillHeight(x, z), z);
+                    // Columns follow the bends, so the banks are smooth.
+                    float x = columns[c] + bend * Mathf.Clamp01(1.25f - Mathf.Abs(columns[c] - 81.5f) / 17f);
+                    points[r * width + c] = new Vector3(x, HillHeight(x, z), z);
                 }
             }
+            var green = new System.Collections.Generic.List<int>();
+            var soil = new System.Collections.Generic.List<int>();
             for (int r = 0; r < rows; r++)
             {
-                for (int c = 0; c < columns; c++)
+                for (int c = 0; c + 1 < width; c++)
                 {
-                    int a = r * (columns + 1) + c, b = a + 1, d = a + columns + 1, e = d + 1;
-                    if (Mathf.Max(points[a].y, points[b].y, points[d].y, points[e].y) <= -0.5f) continue;
-                    triangles.AddRange(new[] { a, b, d, b, e, d });
+                    int a = r * width + c, b = a + 1, d = a + width, e = d + 1;
+                    if (new[] { a, b, d, e }.All(i => points[i].y == FlatLand)) continue;
+                    var middle = (points[a] + points[e]) * 0.5f;
+                    (RiverDistance(middle.x, middle.z) < 12.6f ? soil : green).AddRange(new[] { a, b, d, b, e, d });
                 }
             }
-            var mesh = new Mesh { name = "Hills" };
+            var mesh = new Mesh { name = "Hills", subMeshCount = 2 };
             mesh.SetVertices(points);
-            mesh.SetTriangles(triangles, 0);
+            mesh.SetTriangles(green, 0);
+            mesh.SetTriangles(soil, 1);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             AssetDatabase.DeleteAsset(path);
@@ -649,22 +679,29 @@ namespace MareaBaja.EditorTools
         // Map
 
         /// <summary>Draws the phone map from the real position of roads and buildings.</summary>
-        static Texture2D DrawMap()
+        static Texture2D DrawMap(TownArea town, string file)
         {
-            const string path = Root + "/UI/TownMap.png";
+            string path = Root + "/UI/" + file + ".png";
             const int scale = 5;
-            var area = TownMap.Area;
+            var area = town.Area;
             int width = Mathf.RoundToInt(area.width * scale);
             int height = Mathf.RoundToInt(area.height * scale);
-            var pixels = Enumerable.Repeat(new Color(0.93f, 0.86f, 0.70f), width * height).ToArray();
+            var pixels = new Color[width * height];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                float x = area.x + i % width / (float)scale, z = area.y + i / width / (float)scale;
+                bool beach = z > 37f || x < RiverWest - 3.7f;
+                bool river = x > 59f && RiverDistance(x, z) < 11f;
+                pixels[i] = river ? new Color(0.45f, 0.76f, 0.82f) : beach ? new Color(0.93f, 0.86f, 0.70f) : new Color(0.64f, 0.74f, 0.50f);
+            }
 
             var layers = new (string name, Color color)[]
             {
-                ("Sea", new Color(0.45f, 0.76f, 0.82f)), ("Grass", new Color(0.72f, 0.80f, 0.56f)), ("Yard", new Color(0.80f, 0.78f, 0.74f)),
+                ("Sea", new Color(0.45f, 0.76f, 0.82f)), ("Grass", new Color(0.72f, 0.80f, 0.56f)), ("Lawn", new Color(0.72f, 0.80f, 0.56f)), ("Yard", new Color(0.80f, 0.78f, 0.74f)),
                 ("Plaza", new Color(0.90f, 0.74f, 0.60f)), ("Terrace", new Color(0.62f, 0.72f, 0.48f)), ("TerracePath", new Color(0.97f, 0.94f, 0.87f)),
                 ("Step", new Color(0.97f, 0.94f, 0.87f)), ("Boardwalk", new Color(0.78f, 0.62f, 0.46f)), ("Pier", new Color(0.70f, 0.53f, 0.38f)),
                 ("Sidewalk", new Color(0.97f, 0.94f, 0.87f)), ("Road", new Color(0.62f, 0.64f, 0.66f)), ("Body", new Color(0.80f, 0.55f, 0.42f)),
-                ("Roof", new Color(0.80f, 0.55f, 0.42f)), ("Base", new Color(0.97f, 0.94f, 0.87f))
+                ("Roof", new Color(0.80f, 0.55f, 0.42f)), ("Brick", new Color(0.72f, 0.38f, 0.30f)), ("Pool", new Color(0.35f, 0.76f, 0.84f)), ("Base", new Color(0.97f, 0.94f, 0.87f))
             };
             var boxes = level.GetComponentsInChildren<Renderer>().ToLookup(r => r.name);
             foreach (var (name, color) in layers)

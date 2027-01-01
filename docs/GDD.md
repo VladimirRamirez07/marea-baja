@@ -35,6 +35,20 @@ Pueblo costero ficticio, pequeño y denso. Mide unos 117 por 110 metros más el 
 
 **Segunda tienda:** Don Chepe vende más barato que Doña Mirna y es el único con coco rallado.
 
+### Ladrillal
+
+Segundo pueblo, al otro lado del Río Viejo. Se llega por un puente de metal al final de la avenida de la plaza, o en bus. Es de ladrillo, más urbano y más vigilado.
+
+| Zona | Carácter | Lugares clave |
+|---|---|---|
+| Centro | Edificios de hasta cuatro pisos y neón | Tienda 24 horas, billar, ferretería, empeño |
+| Las Bodegas | Bodega de ladrillo y patio cercado | Laboratorio, contenedores, casa rodante |
+| El Motel | Cuartos en dos pisos y piscina | Segundo lugar para dormir |
+| Comisaría | Patrullas y parque | Base de la policía |
+| Las Casitas | Casas de madera con patio | Cuarto de cultivo |
+
+El teléfono muestra el mapa del pueblo donde está el jugador y permite ver el otro.
+
 ## 3. Personajes
 
 - **Protagonista: Teo Salas.** Vuelve al barrio a cobrar una herencia que resulta ser una deuda.

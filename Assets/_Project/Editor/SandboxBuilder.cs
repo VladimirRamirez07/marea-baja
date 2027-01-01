@@ -67,6 +67,7 @@ namespace MareaBaja.EditorTools
             BuildBusinesses();
             BuildDistricts(goods);
             BuildStreetDetails();
+            BuildLadrillal();
             BuildBounds();
             BakeNavigation();
 
@@ -141,7 +142,7 @@ namespace MareaBaja.EditorTools
             var walk = Mat("Sidewalk", 0.66f, 0.63f, 0.58f);
             var paint = Mat("RoadPaint", 0.90f, 0.84f, 0.62f);
 
-            Box("Sand", group, new Vector3(0f, -0.55f, -20f), new Vector3(170f, 1f, 142f), sand);
+            Box("Sand", group, new Vector3((RiverWest - 85f) * 0.5f, -0.55f, -20f), new Vector3(RiverWest + 85f, 1f, 142f), sand);
             Box("Road", group, new Vector3(0f, -0.25f, 13.25f), new Vector3(8f, 0.5f, 73.5f), asphalt);
             for (int s = -1; s <= 1; s += 2)
             {
@@ -153,7 +154,7 @@ namespace MareaBaja.EditorTools
             }
 
             var sea = Mat("Sea", 0.13f, 0.50f, 0.56f, 0.85f);
-            Box("Sea", group, new Vector3(0f, -0.9f, 105f), new Vector3(300f, 1f, 110f), sea);
+            Box("Sea", group, new Vector3(75f, -0.9f, 105f), new Vector3(450f, 1f, 110f), sea);
             var wood = Mat("Wood", 0.52f, 0.37f, 0.25f);
             Box("Pier", group, new Vector3(0f, -0.1f, 66f), new Vector3(5f, 0.2f, 32f), wood);
             for (int i = 0; i < 5; i++)
@@ -935,7 +936,16 @@ namespace MareaBaja.EditorTools
                 go.AddComponent<BoxCollider>().size = size;
             }
             Wall(new Vector3(-58.8f, 8f, -5f), new Vector3(1f, 20f, 114f));
-            Wall(new Vector3(58.8f, 8f, -5f), new Vector3(1f, 20f, 114f));
+            // The only way out of town is the bridge.
+            foreach (float x in new[] { 58.8f, RiverEast + 0.4f })
+            {
+                Wall(new Vector3(x, 8f, -47.4f), new Vector3(1f, 20f, 28f));
+                Wall(new Vector3(x, 8f, 15.2f), new Vector3(1f, 20f, 72f));
+            }
+            foreach (float z in new[] { -33.5f, -20.5f }) Wall(new Vector3(80.8f, 8f, z), new Vector3(44f, 20f, 0.5f));
+            Wall(new Vector3(167f, 8f, 37.7f), new Vector3(TownEast - RiverEast + 2f, 20f, 0.5f));
+            Wall(new Vector3(167f, 8f, -61.5f), new Vector3(TownEast - RiverEast + 2f, 20f, 0.5f));
+            Wall(new Vector3(TownEast + 0.3f, 8f, -12f), new Vector3(0.5f, 20f, 100f));
             Wall(new Vector3(0f, 8f, -60.5f), new Vector3(120f, 20f, 1f));
             Wall(new Vector3(-30.7f, 8f, 50.3f), new Vector3(56f, 20f, 0.5f));
             Wall(new Vector3(30.7f, 8f, 50.3f), new Vector3(56f, 20f, 0.5f));
@@ -1039,7 +1049,7 @@ namespace MareaBaja.EditorTools
             Assign(hud.AddComponent<MixingView>(), ("input", input));
             Assign(hud.AddComponent<ShopView>(), ("input", input));
             Assign(hud.AddComponent<DialogueView>(), ("input", input));
-            Assign(hud.AddComponent<PhoneView>(), ("input", input), ("map", DrawMap()));
+            Assign(hud.AddComponent<PhoneView>(), ("input", input), ("map", DrawMap(TownMap.PuertoCalma, "TownMap")), ("secondMap", DrawMap(TownMap.Ladrillal, "TownMap-Ladrillal")));
             Assign(hud.AddComponent<StorageView>(), ("input", input));
             Assign(hud.AddComponent<AlertView>(), ("law", town.GetComponent<LawSystem>()));
         }

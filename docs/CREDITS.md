@@ -4,7 +4,7 @@ All third-party files are CC0 (public domain). Credit is not required, but deser
 
 ## Textures: [ambientCG](https://ambientcg.com) by Lennart Demes
 
-Asphalt025C, PaintedPlaster014, PaintedPlaster015, PaintedPlaster017, Concrete031, Concrete036, PavingStones136, CorrugatedSteel005, Ground080, Grass004, Planks023A, Bricks075A, Bricks097, Tiles040
+Asphalt025C, PaintedPlaster014, PaintedPlaster015, PaintedPlaster017, Concrete031, Concrete036, PavingStones136, CorrugatedSteel005, Ground080, Grass004, Planks023A, RoofingTiles013A, WoodSiding009, Ground048, Bricks059, Bricks075A, Bricks085, Bricks097, Tiles040
 
 ## Characters and animations: [Quaternius](https://quaternius.com)
 

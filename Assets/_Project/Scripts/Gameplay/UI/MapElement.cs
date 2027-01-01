@@ -6,16 +6,20 @@ namespace MareaBaja.Gameplay
     /// <summary>Map of the town with an arrow for the player and labelled points.</summary>
     public sealed class MapElement : VisualElement
     {
-        public MapElement(Texture2D picture)
+        readonly TownArea town;
+
+        public MapElement(Texture2D picture, TownArea area)
         {
+            town = area;
             AddToClassList("map");
             style.backgroundImage = picture;
-            foreach (var (name, center) in TownMap.Districts) AddText(name, "map__district", TownMap.ToMap(center.x, center.y));
+            foreach (var (name, center) in town.Districts) AddText(name, "map__district", town.ToMap(center.x, center.y));
         }
 
         public void AddPoint(Vector3 position, Color color, string text)
         {
-            var place = TownMap.ToMap(position.x, position.z);
+            if (!town.Contains(position)) return;
+            var place = town.ToMap(position.x, position.z);
             var dot = new VisualElement();
             dot.AddToClassList("map__dot");
             dot.style.backgroundColor = color;
@@ -27,7 +31,8 @@ namespace MareaBaja.Gameplay
 
         public void AddPlayer(Vector3 position, float yaw)
         {
-            var place = TownMap.ToMap(position.x, position.z);
+            if (!town.Contains(position)) return;
+            var place = town.ToMap(position.x, position.z);
             var arrow = new VisualElement();
             arrow.AddToClassList("map__player");
             arrow.style.left = Length.Percent(place.x * 100f);
