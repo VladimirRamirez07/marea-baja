@@ -79,7 +79,7 @@ Shader "Marea Baja/Puddle"
             {
                 float2 p = input.positionWS.xz;
                 float ground = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p * 0.052).r * 0.7 + SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p * 0.21).g * 0.3;
-                float level = lerp(_Amount + 0.12 * _TownNight, 0.64, _TownWet);
+                float level = lerp(_Amount + 0.24 * _TownNight, 0.64, _TownWet);
                 half mask = smoothstep(1 - level, 1 - level + 0.05, ground);
                 half damp = smoothstep(1 - level - 0.13, 1 - level + 0.02, ground);
                 clip(damp - 0.01);

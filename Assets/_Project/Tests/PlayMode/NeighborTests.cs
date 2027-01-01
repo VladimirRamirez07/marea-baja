@@ -82,6 +82,33 @@ namespace MareaBaja.Tests
         }
 
         [UnityTest]
+        public IEnumerator RestingDuringTheDaySkipsToTheEvening()
+        {
+            var bed = Object.FindAnyObjectByType<Bed>();
+            Assert.IsTrue(bed.CanInteract(interactor));
+            bed.Interact(interactor);
+            yield return null;
+            Assert.AreEqual(1, town.Clock.Day);
+            Assert.AreEqual(18.5f, town.Clock.Hour, 0.1f);
+        }
+
+        [UnityTest]
+        public IEnumerator EveryoneHasAWorkingModel()
+        {
+            yield return null;
+            foreach (var person in Object.FindObjectsByType<CharacterAnimator>(FindObjectsSortMode.None))
+            {
+                var animator = person.GetComponentInChildren<Animator>(true);
+                Assert.IsNotNull(animator.runtimeAnimatorController, person.name);
+                foreach (var skin in person.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    Assert.IsNotNull(skin.sharedMesh, person.name);
+                    Assert.IsTrue(skin.bones.All(bone => bone != null), person.name + " " + skin.name);
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator AGoodSampleTurnsAStrangerIntoAContact()
         {
             var flor = Find("Flor");

@@ -12,6 +12,7 @@ Shader "Marea Baja/Surface"
         _BumpScale ("Normal strength", Range(0, 2)) = 1
         _Gloss ("Smoothness", Range(0, 2)) = 1
         _Grime ("Dirt", Range(0, 1)) = 0.5
+        _Wear ("How much paint has fallen off", Range(0, 1)) = 1
         _Joints ("Meters between slabs", Float) = 0
         _Porous ("How much it drinks water", Range(0, 1)) = 1
         [Toggle(_MODEL_UV)] _ModelUV ("Use the UVs of the model", Float) = 0
@@ -29,6 +30,7 @@ Shader "Marea Baja/Surface"
         half _Gloss;
         half _Grime;
         half _Porous;
+        half _Wear;
         float _Joints;
         float _ModelUV;
         float _Cutout;
@@ -138,9 +140,21 @@ Shader "Marea Baja/Surface"
                 // Paint only covers pale areas: bare brick and earth keep their own color.
                 half high = max(color.r, max(color.g, color.b));
                 half saturation = (high - min(color.r, min(color.g, color.b))) / max(high, 0.01);
-                color *= lerp(_BaseColor.rgb, lerp(_BaseColor.rgb, half3(1, 1, 1), 0.7), saturate(saturation * 3 - 0.75));
-
+                half chip = saturate(saturation * 3 - 0.75);
                 float3 p = input.positionWS;
+                if (_Wear < 1)
+                {
+                    // The paint is still on most of the wall and falls off in a few areas.
+                    float area = Fbm(float2(p.x + p.z + 31, p.y * 1.3) * 0.55);
+                    half sound = (1 - smoothstep(1 - _Wear - 0.06, 1 - _Wear + 0.06, area)) * smoothstep(0.05, 0.3, saturation);
+                    half3 paint = SAMPLE_TEXTURE2D_LOD(_Albedo, sampler_Albedo, uv, 11).rgb;
+                    half tone = dot(paint, half3(0.3, 0.6, 0.1)) * 1.12;
+                    color = lerp(color, tone.xxx, sound);
+                    bump.xy *= 1 - 0.8 * sound;
+                    chip *= 1 - sound;
+                }
+                color *= lerp(_BaseColor.rgb, lerp(_BaseColor.rgb, half3(1, 1, 1), 0.7), chip);
+
                 half up = saturate(normal.y * 2 - 1);
                 #if !defined(_MODEL_UV)
                 if (_Joints > 0)

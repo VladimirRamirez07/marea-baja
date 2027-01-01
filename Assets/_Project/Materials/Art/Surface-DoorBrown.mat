@@ -54,6 +54,7 @@ Material:
     - _ModelUV: 0
     - _Porous: 1
     - _Scale: 1.1
+    - _Wear: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 0.68, b: 0.5, a: 1}
   m_BuildTextureStacks: []
