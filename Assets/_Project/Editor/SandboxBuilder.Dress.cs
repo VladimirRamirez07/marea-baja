@@ -499,8 +499,14 @@ namespace MareaBaja.EditorTools
             }
             foreach (var (center, size) in curbs) bag.Box(curb, center, size, none);
             bag.Box(curb, new Vector3(0f, 0.07f, -30.56f), new Vector3(79f, 0.2f, 0.2f), none);
-            for (int i = 0; i < 8; i++) bag.Box(paint, new Vector3(-3.15f + i * 0.9f, 0.005f, -20.6f), new Vector3(0.5f, 0.007f, 2.4f), none);
-            for (int i = 0; i < 8; i++) bag.Box(paint, new Vector3(-3.15f + i * 0.9f, 0.005f, 35f), new Vector3(0.5f, 0.007f, 2.4f), none);
+            foreach (var (center, alongX) in Crosswalks)
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    float at = -3.15f + i * 0.9f;
+                    bag.Box(paint, center + (alongX ? new Vector3(at, 0.005f, 0f) : new Vector3(0f, 0.005f, at)), alongX ? new Vector3(0.5f, 0.007f, 2.4f) : new Vector3(2.4f, 0.007f, 0.5f), none);
+                }
+            }
         }
 
         static readonly List<(Vector3 position, float size, bool isPalm)> plants = new List<(Vector3, float, bool)>();

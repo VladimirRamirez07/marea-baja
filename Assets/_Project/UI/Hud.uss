@@ -555,6 +555,14 @@
     background-color: rgb(255, 204, 64);
 }
 
+.alert__time {
+    margin-top: 4px;
+    font-size: 30px;
+    color: rgb(255, 244, 214);
+    -unity-font-style: bold;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
 .alert--danger .alert__text {
     font-size: 24px;
     color: rgb(255, 120, 96);
@@ -891,4 +899,27 @@
 .curtain__text {
     font-size: 24px;
     color: rgba(247, 239, 222, 0.8);
+}
+
+.speech-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.speech {
+    position: absolute;
+    translate: -50% -100%;
+    max-width: 340px;
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 12px;
+    background-color: rgba(247, 239, 222, 0.94);
+    color: rgb(10, 24, 28);
+    font-size: 19px;
+    -unity-font-style: bold;
+    white-space: normal;
+    -unity-text-align: middle-center;
 }

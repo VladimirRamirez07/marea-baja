@@ -5,7 +5,7 @@ using UnityEngine.AI;
 namespace MareaBaja.Gameplay
 {
     /// <summary>A neighbor in the street: follows a daily routine, remembers the player and buys product.</summary>
-    [RequireComponent(typeof(NavMeshAgent), typeof(CharacterAnimator))]
+    [RequireComponent(typeof(NavMeshAgent), typeof(CharacterAnimator), typeof(StreetLife))]
     public sealed class Customer : MonoBehaviour, IInteractable
     {
         const double RestockMinutes = 90d;
@@ -13,6 +13,9 @@ namespace MareaBaja.Gameplay
         const float SpotSpacing = 0.9f;
         const int SpotsPerRow = 5;
         const float WalkSpeed = 1.5f;
+        const float RainSpeed = 2f;
+        const float FleeSpeed = 4.8f;
+        const float StuckSeconds = 2.5f;
         const float FastSpeed = 5f;
         const float RelaxedSpeed = 1f;
 
@@ -25,6 +28,9 @@ namespace MareaBaja.Gameplay
         CharacterAnimator animator;
         Collider bodyCollider;
         Place destination;
+        bool isVisiting;
+        float turn;
+        float stuckFor;
         double wantsAt;
         int lastTalkDay;
 
@@ -35,6 +41,13 @@ namespace MareaBaja.Gameplay
         public Order Order { get; private set; }
         public bool KnowsTaste { get; private set; }
         public bool IsTalking { get; set; }
+        public StreetLife Life { get; private set; }
+
+        /// <summary>Standing in the place of the routine, or close to it.</summary>
+        public bool IsAtPlace => destination != null && !destination.IsIndoors && !IsWalking && !IsFarVisit;
+
+        /// <summary>Where this person stands in the current place.</summary>
+        public Vector3 Spot => SpotIn(destination);
         public bool IsIndoors { get; private set; }
         public bool IsUnderEffect => animator.IsStoned;
 
@@ -59,6 +72,8 @@ namespace MareaBaja.Gameplay
             agent = GetComponent<NavMeshAgent>();
             animator = GetComponent<CharacterAnimator>();
             bodyCollider = GetComponent<Collider>();
+            Life = GetComponent<StreetLife>();
+            agent.avoidancePriority = 35 + spotIndex * 3;
             if (profile.knownFromStart) Relationship.Meet();
         }
 
@@ -170,22 +185,62 @@ namespace MareaBaja.Gameplay
             destination = town.FindPlace(profile.PlaceAt(town.Clock.Hour));
             if (destination == null) return;
             SetIndoors(false);
+            Life.StartOver();
+            isVisiting = false;
+            turn = 0f;
             agent.Warp(SpotIn(destination));
-            agent.SetDestination(SpotIn(destination));
+            Streets.Go(agent, SpotIn(destination), calm: !Life.IsRunning);
             transform.rotation = destination.transform.rotation;
             if (destination.IsIndoors) SetIndoors(true);
         }
 
         void Update()
         {
+            Life.Think();
             FollowRoutine();
-            bool playerIsClose = !IsIndoors && Flat(town.Player.position - transform.position).magnitude < PersonalSpace;
-            agent.isStopped = IsTalking || playerIsClose;
-            agent.speed = animator.IsUnderEffect && animator.Effect == ProductEffect.Fast ? FastSpeed : animator.IsStoned ? RelaxedSpeed : WalkSpeed;
+            bool runs = Life.IsRunning;
+            bool playerIsClose = !IsIndoors && !runs && Flat(town.Player.position - transform.position).magnitude < PersonalSpace;
+            bool stays = IsTalking || playerIsClose || Life.IsStanding;
+            agent.isStopped = stays;
+            agent.speed = runs ? FleeSpeed : animator.IsUnderEffect && animator.Effect == ProductEffect.Fast ? FastSpeed : animator.IsStoned ? RelaxedSpeed : town.IsRaining ? RainSpeed : WalkSpeed;
             animator.Speed = agent.velocity.magnitude;
 
-            if (IsTalking || playerIsClose) TurnTo(Flat(town.Player.position - transform.position));
-            else if (!IsWalking && destination != null) TurnTo(destination.transform.forward);
+            GetUnstuck(stays);
+
+            var facing = Life.Facing;
+            animator.Gaze = facing.HasValue ? facing.Value + Vector3.up * 1.6f : (Vector3?)null;
+            if (facing.HasValue && !IsTalking) TurnTo(Flat(facing.Value - transform.position));
+            else if (IsTalking || playerIsClose) TurnTo(Flat(town.Player.position - transform.position));
+            else if (!IsWalking && destination != null) TurnTo(Quaternion.Euler(0f, turn, 0f) * destination.transform.forward);
+        }
+
+        /// <summary>Goes somewhere for a while, until the next stop of the routine.</summary>
+        public void Visit(Vector3 point)
+        {
+            isVisiting = true;
+            Streets.Go(agent, point, calm: !Life.IsRunning);
+        }
+
+        public void ReturnToRoutine()
+        {
+            isVisiting = false;
+            if (destination != null) Streets.Go(agent, SpotIn(destination), calm: !Life.IsRunning);
+        }
+
+        public void TurnABit(float degrees) => turn = degrees;
+
+        bool IsFarVisit => isVisiting && Flat(transform.position - destination.transform.position).sqrMagnitude > 36f;
+
+        /// <summary>Two people who block each other try another way.</summary>
+        void GetUnstuck(bool stays)
+        {
+            stuckFor = !stays && !IsIndoors && IsWalking && agent.velocity.sqrMagnitude < 0.02f ? stuckFor + Time.deltaTime : 0f;
+            if (stuckFor < StuckSeconds) return;
+            stuckFor = 0f;
+            agent.avoidancePriority = Random.Range(20, 80);
+            var target = agent.destination;
+            agent.ResetPath();
+            Streets.Go(agent, target, calm: !Life.IsRunning);
         }
 
         void FollowRoutine()
@@ -194,10 +249,13 @@ namespace MareaBaja.Gameplay
             if (next != null && next != destination && !IsTalking)
             {
                 destination = next;
+                isVisiting = false;
+                turn = 0f;
+                Life.LeaveShelter();
                 SetIndoors(false);
-                agent.SetDestination(SpotIn(next));
+                Streets.Go(agent, SpotIn(next), calm: !Life.IsRunning);
             }
-            if (destination != null && destination.IsIndoors && !IsIndoors && !IsWalking && !IsTalking) SetIndoors(true);
+            if (destination != null && destination.IsIndoors && !IsIndoors && !IsWalking && !IsTalking && !isVisiting) SetIndoors(true);
         }
 
         Vector3 SpotIn(Place place)

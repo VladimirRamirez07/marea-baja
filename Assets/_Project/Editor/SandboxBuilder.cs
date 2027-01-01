@@ -133,6 +133,7 @@ namespace MareaBaja.EditorTools
         static void BakeNavigation()
         {
             const string path = Root + "/Scenes/NavMesh-Sandbox.asset";
+            MarkStreets();
             var surface = level.gameObject.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Children;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
@@ -140,6 +141,42 @@ namespace MareaBaja.EditorTools
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(surface.navMeshData, path);
         }
+
+        /// <summary>Tells streets, crossings and sand apart, so people on foot can choose.</summary>
+        static void MarkStreets()
+        {
+            foreach (var ground in level.GetComponentsInChildren<BoxCollider>(true))
+            {
+                bool road = ground.name == "Road";
+                if (!road && ground.name != "Sand" && ground.name != "Grass" && ground.name != "Lawn") continue;
+                var modifier = ground.gameObject.AddComponent<NavMeshModifier>();
+                modifier.overrideArea = true;
+                modifier.area = road ? Streets.Road : Streets.Rough;
+            }
+            var group = Group("Crossings");
+            foreach (var (center, alongX) in Crosswalks)
+            {
+                var volume = new GameObject("Crossing").AddComponent<NavMeshModifierVolume>();
+                volume.transform.SetParent(group);
+                volume.transform.position = center;
+                volume.center = Vector3.zero;
+                volume.size = alongX ? new Vector3(8.6f, 1.4f, 1.6f) : new Vector3(1.6f, 1.4f, 8.6f);
+                volume.area = Streets.Crossing;
+            }
+        }
+
+        /// <summary>Every painted crossing of both towns, and if people walk along x on it.</summary>
+        static readonly (Vector3 center, bool alongX)[] Crosswalks =
+        {
+            (new Vector3(0f, 0f, -20.6f), true), (new Vector3(0f, 0f, 6f), true), (new Vector3(0f, 0f, 35f), true),
+            (new Vector3(-5.25f, 0f, -27f), false), (new Vector3(5.25f, 0f, -27f), false), (new Vector3(-31.25f, 0f, -27f), false), (new Vector3(31.25f, 0f, -27f), false),
+            (new Vector3(-36f, 0f, -19.6f), true), (new Vector3(36f, 0f, -19.6f), true), (new Vector3(-36f, 0f, 20f), true), (new Vector3(36f, 0f, 16f), true),
+            (new Vector3(106f, 0f, -27f), false), (new Vector3(127.6f, 0f, -27f), false), (new Vector3(163.6f, 0f, -27f), false), (new Vector3(175f, 0f, -27f), false), (new Vector3(201.6f, 0f, -27f), false),
+            (new Vector3(122f, 0f, -21.6f), true), (new Vector3(158f, 0f, -21.6f), true), (new Vector3(196f, 0f, -21.6f), true),
+            (new Vector3(158f, 0f, -32.4f), true), (new Vector3(196f, 0f, -32.4f), true),
+            (new Vector3(152.4f, 0f, 7f), false), (new Vector3(190.4f, 0f, 7f), false), (new Vector3(127.6f, 0f, 7f), false), (new Vector3(201.6f, 0f, 7f), false),
+            (new Vector3(122f, 0f, 1.6f), true), (new Vector3(158f, 0f, 12.4f), true), (new Vector3(196f, 0f, 12.4f), true), (new Vector3(196f, 0f, 1.6f), true)
+        };
 
         static void BuildGround()
         {
@@ -899,12 +936,25 @@ namespace MareaBaja.EditorTools
                 return person.gameObject;
             }
 
+            GameObject Walker(string name, Vector3 position, float yaw, Look look)
+            {
+                var person = Person(name, position, yaw, look);
+                var agent = person.AddComponent<NavMeshAgent>();
+                agent.radius = 0.3f;
+                agent.height = 1.8f;
+                agent.acceleration = 8f;
+                agent.angularSpeed = 300f;
+                agent.stoppingDistance = 0.1f;
+                person.AddComponent<StreetDealer>();
+                return person;
+            }
+
             var black = Mat("HairBlack", 0.12f, 0.10f, 0.10f);
             var jeans = Mat("Jeans", 0.24f, 0.34f, 0.50f);
             return new[]
             {
                 new Employee { name = "Toño", job = Job.Dealer, hiringCost = 60, dailyWage = 20, description = "vendedor",
-                    body = Person("Tono", new Vector3(-6.05f, Curb, 12.4f), 90f, new Look { Skin = Mat("SkinTan", 0.72f, 0.49f, 0.35f), Shirt = Mat("DoorTeal", 0.16f, 0.48f, 0.48f), Legs = jeans, Hair = black, Style = HairStyle.Cap, Width = 1.05f }) },
+                    body = Walker("Tono", new Vector3(-5.6f, Curb, 12.4f), 90f, new Look { Skin = Mat("SkinTan", 0.72f, 0.49f, 0.35f), Shirt = Mat("DoorTeal", 0.16f, 0.48f, 0.48f), Legs = jeans, Hair = black, Style = HairStyle.Cap, Width = 1.05f }) },
                 new Employee { name = "Pulga", job = Job.Producer, hiringCost = 90, dailyWage = 30, description = "productora",
                     body = Person("Pulga", new Vector3(-8.2f, Curb, -2.95f), -20f, new Look { Skin = Mat("SkinDark", 0.42f, 0.27f, 0.20f), Shirt = Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), Legs = jeans, Hair = black, Style = HairStyle.Bun, Width = 0.85f }) },
                 new Employee { name = "Mosca", job = Job.Lookout, hiringCost = 50, dailyWage = 15, description = "vigilante",

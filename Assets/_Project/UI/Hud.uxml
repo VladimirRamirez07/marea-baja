@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Hud.uss" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement name="speech" class="speech-layer" picking-mode="Ignore" />
         <ui:VisualElement name="hidden-overlay" class="hiding hidden" picking-mode="Ignore">
             <ui:Label class="hiding__text" text="Escondido. Mueve el mouse para mirar y pulsa E para salir." />
         </ui:VisualElement>
@@ -9,6 +10,7 @@
             <ui:VisualElement class="alert__bar">
                 <ui:VisualElement name="alert-fill" class="alert__fill" />
             </ui:VisualElement>
+            <ui:Label name="alert-time" class="alert__time hidden" />
         </ui:VisualElement>
         <ui:Label name="objective" class="objective" />
         <ui:Label name="cash" class="cash" />

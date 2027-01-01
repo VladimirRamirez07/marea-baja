@@ -131,17 +131,6 @@ namespace MareaBaja.EditorTools
             Block(199.5f, -23.5f, TownEast, 3.5f, "Lawn");
             Block(199.5f, 10.5f, TownEast, 37f, "Lawn");
 
-            // Crossings
-            foreach (float x in new[] { 122f, 158f, 196f })
-            {
-                for (int i = 0; i < 8; i++)
-                {
-                    bag.Box(paint, new Vector3(x - 3.15f + i * 0.9f, 0.005f, -21.6f), new Vector3(0.5f, 0.007f, 2.4f), Quaternion.identity);
-                    if (x > 130f) bag.Box(paint, new Vector3(x - 5.6f, 0.005f, 3.85f + i * 0.9f), new Vector3(2.4f, 0.007f, 0.5f), Quaternion.identity);
-                    if (x > 130f) bag.Box(paint, new Vector3(x + 5.6f, 0.005f, -30.15f + i * 0.9f), new Vector3(2.4f, 0.007f, 0.5f), Quaternion.identity);
-                }
-            }
-
             // Lamps
             void Lamp(float x, float z, float yaw) => Assembly(group, "Lamp", new Vector3(x, Curb, z), yaw, root => LampPost(root, Vector3.zero, metal, 1f));
             foreach (float x in new[] { 50f, 110f, 148f, 184f, 222f }) Lamp(x, -22.9f, 90f);
