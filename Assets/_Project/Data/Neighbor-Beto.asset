@@ -26,7 +26,7 @@ MonoBehaviour:
     placeId: callejon
   - hour: 19
     placeId: esquina
-  - hour: 22
+  - hour: 21
     placeId: casa-beto
   strangerLine: "Est\xE1s tapando el sol, joven."
   greeting: "Buenas. \xBFTraes algo o solo vienes a saludar?"

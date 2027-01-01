@@ -26,7 +26,7 @@ MonoBehaviour:
     placeId: muelle
   - hour: 18
     placeId: callejon
-  - hour: 23
+  - hour: 21
     placeId: casa-chispa
   strangerLine: "\xBFTe conozco?"
   greeting: "\xA1Volviste al barrio! Dime que traes algo."

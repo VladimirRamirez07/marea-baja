@@ -243,6 +243,7 @@ MonoBehaviour:
   wallet: {fileID: 1037191273886980003}
   messages: {fileID: 4279024861334963249}
   input: {fileID: 752383736463393582}
+  law: {fileID: 0}
   mask:
     serializedVersion: 2
     m_Bits: 4294967227

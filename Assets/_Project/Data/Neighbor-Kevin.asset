@@ -26,7 +26,7 @@ MonoBehaviour:
     placeId: muelle
   - hour: 19
     placeId: malecon
-  - hour: 22
+  - hour: 21
     placeId: hotel
   strangerLine: "Hello! \xBFD\xF3nde est\xE1 la... c\xF3mo se dice... la diversi\xF3n?"
   greeting: "\xA1Pura vida, amigo! \xBFAs\xED se dice?"
