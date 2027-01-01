@@ -1,0 +1,6 @@
+{
+    "name": "MareaBaja.Core",
+    "rootNamespace": "MareaBaja.Core",
+    "references": [],
+    "autoReferenced": true
+}
