@@ -1242,8 +1242,13 @@ namespace MareaBaja.EditorTools
         {
             for (int i = 0; i < 6; i++)
             {
-                var seed = Part(parent, new Vector3((i % 3 - 1) * 0.05f, -0.03f + i / 3 * 0.03f, (i / 3 - 0.5f) * 0.06f), new Vector3(0.035f, 0.025f, 0.05f), material);
-                seed.localRotation = Quaternion.Euler(i * 13f, i * 61f, 0f);
+                var seed = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Object.DestroyImmediate(seed.GetComponent<Collider>());
+                seed.transform.SetParent(parent, false);
+                seed.transform.localPosition = new Vector3((i % 3 - 1) * 0.035f, -0.03f + i / 3 * 0.018f, (i / 3 - 0.5f) * 0.04f);
+                seed.transform.localRotation = Quaternion.Euler(i * 13f, i * 61f, 0f);
+                seed.transform.localScale = new Vector3(0.026f, 0.02f, 0.038f);
+                seed.GetComponent<Renderer>().sharedMaterial = material;
             }
         }
 

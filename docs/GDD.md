@@ -55,6 +55,16 @@ Segundo pueblo, al otro lado del Río Viejo. Se llega por un puente de metal al 
 
 **Interiores:** solo se entra a los lugares con función (tienda, bodega, cuarto de cultivo, motel). Las demás casas muestran un cuarto simulado detrás de la ventana.
 
+| Lugar | Precio | Para qué sirve |
+| --- | --- | --- |
+| Cuarto 5 del motel | $80 en efectivo | Dormir y guardar producto en Ladrillal |
+| Cuarto de cultivo | $350 del banco | Seis macetas para producir hoja lunar |
+| Bodega de ladrillo | $900 del banco | Mezcla 3 ingredientes y empaca 5 dosis a la vez, con dos baúles |
+
+Dentro de un lugar propio la policía no puede ver al jugador. El mapa del celular los muestra, en gris mientras estén en venta.
+
+**Cultivo:** la hierba lunar es una planta inventada. Yuli vende la semilla a $6. Necesita 8 horas de crecimiento y cada riego dura 5. Da 3 hojas, o 4 si nunca se quedó seca. Con la hoja se mezcla Bruma.
+
 El teléfono muestra el mapa del pueblo donde está el jugador y permite ver el otro.
 
 ## 3. Personajes
@@ -77,6 +87,7 @@ Ninguno corresponde a una sustancia real. Las recetas son fantasía.
 | Coral | Cristal de arrecife | Cambia de color según el humor |
 | Espuma | Burbuja de marea | Habla con voz aguda y suelta burbujas |
 | Trueno | Sal de tormenta | Camina en cámara rápida |
+| Bruma | Hoja lunar | Brilla en la oscuridad |
 
 Los **aditivos** (sirope, menta, coco) suman un rasgo al producto. Cada cliente prefiere ciertos rasgos y paga más por ellos.
 
@@ -188,6 +199,7 @@ Trabajan con lo que hay en el baúl, también mientras el jugador duerme. Cobran
 | Brisa | Alga luminosa, $5 | x1 | Flota | Desde el inicio |
 | Coral | Cristal de arrecife, $11 | x1.6 | Cambia de color | Al recuperar el malecón |
 | Trueno | Sal de tormenta, $18 | x2.3 | Va en cámara rápida | Al terminar la historia |
+| Bruma | Hoja lunar, se cultiva | x2 | Brilla en verde | Con la primera cosecha |
 
 Espuma queda fuera de la primera versión.
 

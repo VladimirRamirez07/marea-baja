@@ -466,7 +466,7 @@ namespace MareaBaja.EditorTools
             leaf.SetFloat("_Cull", 0f);
             // A soft green of its own, so the purple lamps do not wash it out.
             leaf.EnableKeyword("_EMISSION");
-            leaf.SetColor("_EmissionColor", new Color(0.01f, 0.13f, 0.07f));
+            leaf.SetColor("_EmissionColor", new Color(0.02f, 0.30f, 0.12f));
             var vein = ArtLibrary.Tube("HerbVein", new Color(0.10f, 0.85f, 0.55f), always: 0.16f);
             var bud = ArtLibrary.Tube("HerbBud", new Color(0.40f, 0.95f, 1f), always: 0.35f);
             var herb = new GameObject(name);
