@@ -20,6 +20,7 @@ namespace MareaBaja.Tests
         public IEnumerator SetUp()
         {
             Time.captureDeltaTime = 1f / 60f;
+            GameSession.Prepare(SessionMode.Practice);
             yield return SceneManager.LoadSceneAsync(SceneNames.Sandbox);
             motor = Object.FindAnyObjectByType<PlayerMotor>();
             interactor = motor.GetComponent<Interactor>();

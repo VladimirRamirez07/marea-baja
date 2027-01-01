@@ -134,27 +134,6 @@
     -unity-font-style: bold;
 }
 
-.pause {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    align-items: center;
-    justify-content: center;
-    background-color: rgba(10, 24, 28, 0.78);
-}
-
-.pause__title {
-    font-size: 54px;
-    -unity-font-style: bold;
-}
-
-.pause__hint {
-    margin-top: 8px;
-    font-size: 20px;
-}
-
 .objective {
     position: absolute;
     left: 32px;
@@ -713,4 +692,203 @@
 .map__entry {
     margin-right: 4px;
     font-size: 14px;
+}
+
+.feed {
+    position: absolute;
+    right: 32px;
+    top: 120px;
+    width: 320px;
+}
+
+.sale {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    padding: 8px 14px;
+    border-right-width: 4px;
+    border-right-color: rgb(128, 206, 132);
+    background-color: rgba(18, 38, 42, 0.82);
+    transition-property: opacity, translate;
+    transition-duration: 0.5s;
+}
+
+.sale--leaving {
+    opacity: 0;
+    translate: 24px 0;
+}
+
+.sale__title {
+    font-size: 16px;
+    color: rgba(247, 239, 222, 0.75);
+}
+
+.sale__detail {
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+
+.sale__price {
+    font-size: 24px;
+    color: rgb(178, 232, 176);
+    -unity-font-style: bold;
+}
+
+.menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    color: rgb(247, 239, 222);
+}
+
+.menu--pause {
+    background-color: rgba(10, 24, 28, 0.55);
+}
+
+.menu__side {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 700px;
+    padding: 0 60px 0 110px;
+    justify-content: center;
+    background-image: url("MenuShade.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.menu__logo {
+    width: 480px;
+    height: 360px;
+    margin: 0 0 20px -44px;
+    background-image: url("Logo.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.menu__title {
+    margin: 0 0 22px 0;
+    font-size: 52px;
+    -unity-font-style: bold;
+}
+
+.menu__button {
+    margin: 0 0 6px 0;
+    padding: 10px 18px;
+    align-items: flex-start;
+    border-width: 0;
+    border-left-width: 4px;
+    border-left-color: rgba(255, 133, 89, 0);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: rgba(247, 239, 222, 0.82);
+    transition-property: padding-left, background-color;
+    transition-duration: 0.12s;
+}
+
+.menu__button:hover {
+    padding-left: 28px;
+    border-left-color: rgb(255, 133, 89);
+    background-color: rgba(18, 38, 42, 0.8);
+    color: rgb(255, 250, 240);
+}
+
+.menu__text {
+    margin: 0;
+    padding: 0;
+    font-size: 30px;
+}
+
+.menu__detail {
+    margin: 2px 0 0 0;
+    padding: 0;
+    font-size: 17px;
+    color: rgb(150, 214, 206);
+}
+
+.menu__note {
+    margin-top: 20px;
+    padding-left: 18px;
+    font-size: 17px;
+    white-space: normal;
+    color: rgba(247, 239, 222, 0.7);
+}
+
+.option {
+    flex-direction: row;
+    align-items: center;
+    height: 46px;
+    margin-bottom: 4px;
+    padding: 0 10px 0 18px;
+    background-color: rgba(18, 38, 42, 0.72);
+}
+
+.option__name {
+    flex-grow: 1;
+    font-size: 20px;
+}
+
+.option__value {
+    min-width: 96px;
+    font-size: 20px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.option__button {
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: rgb(42, 70, 74);
+    color: rgb(247, 239, 222);
+    font-size: 22px;
+    -unity-font-style: bold;
+}
+
+.option__button:hover {
+    background-color: rgb(255, 133, 89);
+    color: rgb(18, 38, 42);
+}
+
+.saved {
+    position: absolute;
+    left: 32px;
+    bottom: 28px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.saved__dot {
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 5px;
+    background-color: rgb(128, 206, 132);
+}
+
+.saved__text {
+    font-size: 17px;
+    color: rgb(247, 239, 222);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.curtain {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(6, 12, 15);
+}
+
+.curtain__text {
+    font-size: 24px;
+    color: rgba(247, 239, 222, 0.8);
 }

@@ -74,9 +74,22 @@
             <ui:VisualElement name="storage-pockets" class="storage__grid" />
             <ui:Label class="shop__hint" text="Clic para mover. Las teclas 1 a 8 guardan." />
         </ui:VisualElement>
-        <ui:VisualElement name="pause" class="pause hidden">
-            <ui:Label class="pause__title" text="Pausa" />
-            <ui:Label class="pause__hint" text="Clic o Esc para volver al juego" />
+        <ui:VisualElement name="feed" class="feed" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement name="menu" class="menu hidden">
+        <ui:VisualElement class="menu__side">
+            <ui:VisualElement name="menu-logo" class="menu__logo" />
+            <ui:Label name="menu-title" class="menu__title hidden" />
+            <ui:VisualElement name="menu-rows" />
+            <ui:VisualElement name="menu-list" />
+            <ui:Label name="menu-note" class="menu__note" />
         </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="saved" class="saved hidden" picking-mode="Ignore">
+        <ui:VisualElement class="saved__dot" />
+        <ui:Label class="saved__text" text="Partida guardada" />
+    </ui:VisualElement>
+    <ui:VisualElement name="curtain" class="curtain" picking-mode="Ignore">
+        <ui:Label name="loading" class="curtain__text hidden" text="Cargando Puerto Calma" />
     </ui:VisualElement>
 </ui:UXML>

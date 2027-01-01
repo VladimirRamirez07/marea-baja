@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace MareaBaja.EditorTools
 {
-    /// <summary>Sounds of the town: the bank with every file, things that hum, radios and the music.</summary>
+    /// <summary>Sounds of the town: the bank with every file, things that hum, and radios.</summary>
     public static partial class SandboxBuilder
     {
         const string AudioFolder = Root + "/Audio";
@@ -23,9 +23,6 @@ namespace MareaBaja.EditorTools
             var ambience = new GameObject("Ambience").AddComponent<TownAmbience>();
             ambience.transform.SetParent(audio.transform);
             ambience.Configure(town, ears, solid);
-            var music = new GameObject("Music").AddComponent<TownMusic>();
-            music.transform.SetParent(audio.transform);
-            music.Configure(town, law);
             audio.AddComponent<PlayerSounds>().Configure(interactor, law, ambience, solid);
             Assign(Object.FindAnyObjectByType<HudView>().gameObject.AddComponent<InterfaceSounds>(), ("input", player.GetComponent<PlayerInputReader>()));
         }
@@ -78,7 +75,7 @@ namespace MareaBaja.EditorTools
         static void PlaceRadios()
         {
             var group = Group("Radios");
-            RadioSet(group, new Vector3(9.4f, Curb + 1.06f, -2.85f), -90f, Sound.RadioCumbia, startsOn: true);
+            RadioSet(group, new Vector3(9.4f, Curb + 1.06f, -2.85f), -90f, Sound.RadioCumbia, startsOn: false);
             RadioSet(group, new Vector3(105.05f, Curb + 0.92f, -8.45f), 90f, Sound.RadioNeon, startsOn: false);
             RadioSet(group, new Vector3(145.25f, 0.8f, -51.95f), 200f, Sound.RadioCumbia, startsOn: false);
         }

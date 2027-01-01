@@ -1,6 +1,11 @@
 {
     "name": "MareaBaja.Gameplay",
     "rootNamespace": "MareaBaja.Gameplay",
-    "references": ["MareaBaja.Core", "Unity.InputSystem"],
+    "references": [
+        "MareaBaja.Core",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
     "autoReferenced": true
 }

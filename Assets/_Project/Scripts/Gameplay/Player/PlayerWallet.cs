@@ -14,5 +14,11 @@ namespace MareaBaja.Gameplay
         public bool HasBigPot { get; private set; }
 
         public void UnlockBigPot() => HasBigPot = true;
+
+        public void Restore(int cash, int totalEarned, bool bigPot)
+        {
+            Wallet.Restore(cash, totalEarned);
+            HasBigPot = bigPot;
+        }
     }
 }

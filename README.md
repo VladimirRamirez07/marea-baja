@@ -2,7 +2,7 @@
 
 Open-world 3D tycoon and stealth game set in a fictional tropical coastal neighborhood. Start with one rented room and no money, build an underground business, learn the routines of your neighbors, and stay ahead of the police.
 
-**Status:** Phase 7, final look of the town (two towns with people, police, a 24 hour store, a warehouse lab, a grow room and a motel room) and sound
+**Status:** Phase 7, final look of the town (two towns with people, police, a 24 hour store, a warehouse lab, a grow room and a motel room), sound, main menu and automatic save
 
 **Engine:** Unity 6.3 LTS (6000.3.31f1), URP, C#
 

@@ -45,5 +45,12 @@ namespace MareaBaja.Core
         public void RaiseLimit(int amount) => ExtraLimit += Math.Max(0, amount);
 
         public void StartDay() => DepositedToday = 0;
+
+        public void Restore(int balance, int extraLimit, int depositedToday)
+        {
+            Balance = Math.Max(0, balance);
+            ExtraLimit = Math.Max(0, extraLimit);
+            DepositedToday = Math.Max(0, depositedToday);
+        }
     }
 }

@@ -19,6 +19,7 @@ namespace MareaBaja.Tests
         public IEnumerator SetUp()
         {
             Time.captureDeltaTime = 1f / 30f;
+            GameSession.Prepare(SessionMode.Practice);
             yield return SceneManager.LoadSceneAsync(SceneNames.Sandbox);
             town = Object.FindAnyObjectByType<TownDirectory>();
             interactor = Object.FindAnyObjectByType<Interactor>();

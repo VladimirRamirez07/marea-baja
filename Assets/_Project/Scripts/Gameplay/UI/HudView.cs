@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace MareaBaja.Gameplay
 {
-    /// <summary>Draws the crosshair, the interaction prompt, the hotbar and the pause screen.</summary>
+    /// <summary>Draws the crosshair, the interaction prompt, the hotbar and the messages.</summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class HudView : MonoBehaviour
     {
@@ -19,7 +19,7 @@ namespace MareaBaja.Gameplay
         const float MessageSeconds = 4f;
 
         readonly SlotElement[] slots = new SlotElement[Hotbar.Size];
-        VisualElement crosshair, prompt, pause, bottom;
+        VisualElement crosshair, prompt, bottom;
         Label promptText, itemName, cash, message, objectiveText, clockText;
         float messageEndsAt;
 
@@ -30,7 +30,6 @@ namespace MareaBaja.Gameplay
             prompt = root.Q("prompt");
             promptText = root.Q<Label>("prompt-text");
             itemName = root.Q<Label>("item-name");
-            pause = root.Q("pause");
             cash = root.Q<Label>("cash");
             message = root.Q<Label>("message");
             objectiveText = root.Q<Label>("objective");
@@ -62,7 +61,6 @@ namespace MareaBaja.Gameplay
             if (current != null) promptText.text = current.Prompt;
             crosshair.EnableInClassList("hidden", input.Modal != null);
             bottom.EnableInClassList("hidden", input.Modal is IDialogue || input.Modal is StorageBox || input.Modal is HidingSpot);
-            pause.EnableInClassList("hidden", !input.IsPaused);
             message.EnableInClassList("hidden", Time.time >= messageEndsAt);
             objectiveText.EnableInClassList("hidden", busy);
             objectiveText.text = objective.Current;

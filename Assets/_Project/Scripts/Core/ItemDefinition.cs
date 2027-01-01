@@ -15,7 +15,7 @@ namespace MareaBaja.Core
     /// <summary>What a product does to whoever takes it. Pure comedy.</summary>
     public enum ProductEffect
     {
-        Float,
+        Relax,
         Colors,
         Fast,
         Glow

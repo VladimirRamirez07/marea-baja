@@ -11,6 +11,9 @@ namespace MareaBaja.Gameplay
         Interactor occupant;
         Vector3 entryPosition;
 
+        /// <summary>Where the player was before getting in.</summary>
+        public Vector3 EntryPosition => entryPosition;
+
         public bool UsesCursor => false;
         public string Prompt => label;
 

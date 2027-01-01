@@ -49,6 +49,20 @@ namespace MareaBaja.Core
             updatedAt = now;
         }
 
+        public SavedPlant Capture(string key) => new SavedPlant
+        {
+            key = key, planted = IsPlanted, progress = Progress, waterUntil = waterUntil, updatedAt = updatedAt, wentDry = wentDry
+        };
+
+        public void Restore(SavedPlant saved)
+        {
+            IsPlanted = saved.planted;
+            Progress = saved.progress;
+            waterUntil = saved.waterUntil;
+            updatedAt = saved.updatedAt;
+            wentDry = saved.wentDry;
+        }
+
         /// <summary>Empties the pot and returns how many leaves came out. A plant that never went dry gives more.</summary>
         public int Collect()
         {

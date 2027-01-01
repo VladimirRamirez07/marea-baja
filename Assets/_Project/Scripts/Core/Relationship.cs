@@ -22,6 +22,12 @@ namespace MareaBaja.Core
             Trust = FirstImpression;
         }
 
+        public void Restore(bool known, int trust)
+        {
+            IsKnown = known;
+            Trust = Math.Clamp(trust, 0, Max);
+        }
+
         public void Change(int amount) => Trust = Math.Clamp(Trust + amount, 0, Max);
 
         public static int TrustFromSale(ItemKey sold, ItemDefinition liked)

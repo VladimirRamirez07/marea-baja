@@ -181,6 +181,11 @@ namespace MareaBaja.Gameplay
             {
                 Row(content, employee.name, $"-${employee.dailyWage} al día").Add(Text(employee.IsWorking ? employee.description : "No trabaja hasta que le pagues", "phone__detail"));
             }
+            if (owner.Enterprise.Sales.Count > 0)
+            {
+                content.Add(Text("Últimas ventas de tu gente", "phone__detail"));
+                foreach (var sale in owner.Enterprise.Sales.Take(4)) Row(content, sale.Detail, $"+${sale.Price}").Add(Text($"{sale.Seller}, {sale.Time}", "phone__detail"));
+            }
             if (owner.Story.Stage >= StoryStage.Debt) Row(content, "Los Cangrejos", $"Influencia {owner.Story.Influence}%");
         }
 

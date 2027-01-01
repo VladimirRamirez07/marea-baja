@@ -26,6 +26,8 @@ namespace MareaBaja.Gameplay
             }
         }
 
+        public int Count => count;
+
         public void SetCount(int value) => count = Mathf.Max(1, value);
 
         public void SetContents(ItemKey key, int value)

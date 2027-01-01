@@ -29,6 +29,13 @@ namespace MareaBaja.Core
             Changed?.Invoke();
         }
 
+        public void Restore(int cash, int totalEarned)
+        {
+            Cash = Math.Max(0, cash);
+            TotalEarned = Math.Max(0, totalEarned);
+            Changed?.Invoke();
+        }
+
         public bool TrySpend(int amount)
         {
             if (amount < 0 || amount > Cash) return false;

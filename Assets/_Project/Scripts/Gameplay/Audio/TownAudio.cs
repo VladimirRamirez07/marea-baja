@@ -16,6 +16,7 @@ namespace MareaBaja.Gameplay
         static TownAudio current;
 
         readonly AudioSource[] voices = new AudioSource[Voices];
+        AudioSource buttons;
         int next;
 
         /// <summary>Tells every short sound that starts.</summary>
@@ -31,6 +32,10 @@ namespace MareaBaja.Gameplay
         {
             current = this;
             for (int i = 0; i < Voices; i++) voices[i] = NewSource(transform, "Voice " + i);
+            // The buttons of the pause menu are heard while everything else is quiet.
+            buttons = NewSource(transform, "Buttons");
+            buttons.ignoreListenerPause = true;
+            SetRange(buttons, 0f);
         }
 
         void OnDestroy()
@@ -42,6 +47,11 @@ namespace MareaBaja.Gameplay
         public static void Play(Sound sound, float volume = 1f, float pitch = 1f)
         {
             if (current != null) current.Begin(sound, null, volume, pitch, 0f);
+        }
+
+        public static void PlayButton(float volume = 0.6f)
+        {
+            if (current != null) current.buttons.PlayOneShot(current.bank.Pick(Sound.Click), volume);
         }
 
         /// <summary>A sound that comes from somewhere. Nobody hears it farther than the range.</summary>

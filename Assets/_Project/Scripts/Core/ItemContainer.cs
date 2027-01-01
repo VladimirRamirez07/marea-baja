@@ -107,6 +107,13 @@ namespace MareaBaja.Core
             return removed;
         }
 
+        /// <summary>Puts back the slots of a saved game.</summary>
+        public void Restore(ItemStack[] saved)
+        {
+            Array.Copy(saved, slots, Math.Min(saved.Length, slots.Length));
+            NotifyChanged();
+        }
+
         protected ItemKey TakeAt(int index)
         {
             var stack = slots[index];
