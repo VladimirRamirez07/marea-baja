@@ -3,12 +3,11 @@ using UnityEngine;
 
 namespace MareaBaja.Gameplay
 {
-    /// <summary>A legal business that explains where the money comes from. Paid with money from the bank.</summary>
+    /// <summary>A legal business that earns something every day. Paid with money from the bank.</summary>
     public sealed class Front : MonoBehaviour, IInteractable
     {
         [SerializeField] string businessName = "Negocio";
         [SerializeField] int price = 300;
-        [SerializeField] int extraLimit = 150;
         [SerializeField] int dailyIncome = 20;
         [SerializeField] Unlock requires;
         [SerializeField, Tooltip("Shown once it belongs to the player.")] GameObject openDecoration;
@@ -17,16 +16,14 @@ namespace MareaBaja.Gameplay
 
         public string BusinessName => businessName;
         public int Price => price;
-        public int ExtraLimit => extraLimit;
         public int DailyIncome => dailyIncome;
         public bool IsOwned { get; private set; }
         public string Prompt => prompt;
 
-        public void Configure(string label, int cost, int limit, int income, Unlock unlock, GameObject decoration)
+        public void Configure(string label, int cost, int income, Unlock unlock, GameObject decoration)
         {
             businessName = label;
             price = cost;
-            extraLimit = limit;
             dailyIncome = income;
             requires = unlock;
             openDecoration = decoration;
@@ -43,7 +40,7 @@ namespace MareaBaja.Gameplay
             var enterprise = interactor.Enterprise;
             if (IsOwned)
             {
-                prompt = $"{businessName}: +${dailyIncome} al día y ${extraLimit} más de límite en el banco";
+                prompt = $"{businessName}: +${dailyIncome} al día en el banco";
                 return false;
             }
             if (!enterprise.IsUnlocked(requires))

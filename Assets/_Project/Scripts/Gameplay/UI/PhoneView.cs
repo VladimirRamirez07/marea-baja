@@ -174,7 +174,7 @@ namespace MareaBaja.Gameplay
         void ShowBusiness(Interactor owner)
         {
             var bank = owner.Enterprise.Bank;
-            Row(content, "Banco", $"${bank.Balance}").Add(Text($"Hoy puedes depositar ${bank.LimitLeft} de ${bank.DailyLimit}", "phone__detail"));
+            Row(content, "Banco", $"${bank.Balance}").Add(Text("A salvo de la policía", "phone__detail"));
             Row(content, "Ventas totales", $"${owner.Wallet.Wallet.TotalEarned}");
             foreach (var front in owner.Enterprise.Fronts) Row(content, front.BusinessName, $"+${front.DailyIncome} al día");
             foreach (var employee in owner.Enterprise.Employees.Where(e => e.IsHired))

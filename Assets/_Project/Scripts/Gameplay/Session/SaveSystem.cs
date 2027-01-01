@@ -97,7 +97,7 @@ namespace MareaBaja.Gameplay
                 selectedSlot = hotbar.SelectedIndex,
                 pockets = Stacks(hotbar),
                 properties = All<Property>().Where(p => p.IsOwned).Select(p => p.PlaceName).ToList(),
-                boxes = All<StorageBox>().Select(box => new SavedBox { key = KeyOf(box), extended = box.IsExtended, stacks = Stacks(box.Contents) }).Where(box => box.extended || box.stacks.Count > 0).ToList(),
+                boxes = All<StorageBox>().Select(box => new SavedBox { key = KeyOf(box), extended = box.IsExtended, cash = box.Saved, stacks = Stacks(box.Contents) }).Where(box => box.extended || box.cash > 0 || box.stacks.Count > 0).ToList(),
                 plants = All<Planter>().Where(pot => pot.Plant.IsPlanted || pot.Plant.HasSprinkler).Select(pot => pot.Capture(KeyOf(pot))).ToList(),
                 racks = All<DryingRack>().Where(rack => rack.IsInstalled).Select(rack => rack.Capture(KeyOf(rack))).ToList(),
                 pickups = All<ItemPickup>().Select(pickup => new SavedPickup { stack = Stack(0, new ItemStack(pickup.Contents, pickup.Count)), at = Place(pickup.transform.position) }).ToList(),
@@ -153,6 +153,7 @@ namespace MareaBaja.Gameplay
             {
                 int index = data.boxes.FindIndex(saved => saved.key == KeyOf(box));
                 if (index >= 0 && data.boxes[index].extended) box.Extend();
+                box.RestoreMoney(index >= 0 ? data.boxes[index].cash : 0);
                 Fill(box.Contents, index >= 0 ? data.boxes[index].stacks : new List<SavedStack>());
             }
             foreach (var pot in All<Planter>())

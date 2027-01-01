@@ -918,13 +918,13 @@ namespace MareaBaja.EditorTools
                 Box("Bubble", bubbles, new Vector3(-6.28f, 2.75f + (i % 2) * 0.12f, -13.9f + i * 0.45f), Vector3.one * (0.16f + (i % 3) * 0.06f), Mat("Screen", 0.55f, 0.90f, 0.95f, 0.6f), solid: false, isStatic: false);
             }
             bubbles.gameObject.SetActive(false);
-            laundry.gameObject.AddComponent<Front>().Configure("Lavandería Espuma", 300, 150, 20, Unlock.None, bubbles.gameObject);
+            laundry.gameObject.AddComponent<Front>().Configure("Lavandería Espuma", 300, 35, Unlock.None, bubbles.gameObject);
 
-            Kiosk(group, "Soda El Ancla", new Vector3(8.5f, 0f, 39.5f), -1f, Mat("WallBlue", 0.45f, 0.62f, 0.74f), 650, 250, 45, Unlock.None);
-            Kiosk(group, "Pescadería del Muelle", new Vector3(-6.3f, 0f, 46.3f), 1f, Mat("WallMint", 0.55f, 0.78f, 0.68f), 1200, 400, 90, Unlock.FishShop);
+            Kiosk(group, "Soda El Ancla", new Vector3(8.5f, 0f, 39.5f), -1f, Mat("WallBlue", 0.45f, 0.62f, 0.74f), 650, 80, Unlock.None);
+            Kiosk(group, "Pescadería del Muelle", new Vector3(-6.3f, 0f, 46.3f), 1f, Mat("WallMint", 0.55f, 0.78f, 0.68f), 1200, 150, Unlock.FishShop);
         }
 
-        static void Kiosk(Transform parent, string name, Vector3 position, float facing, Material wall, int price, int limit, int income, Unlock unlock)
+        static void Kiosk(Transform parent, string name, Vector3 position, float facing, Material wall, int price, int income, Unlock unlock)
         {
             var kiosk = new GameObject(name).transform;
             kiosk.SetParent(parent);
@@ -944,7 +944,7 @@ namespace MareaBaja.EditorTools
                 strip.transform.rotation = Quaternion.Euler(0f, 0f, facing * -16f);
             }
             open.gameObject.SetActive(false);
-            kiosk.gameObject.AddComponent<Front>().Configure(name, price, limit, income, unlock, open.gameObject);
+            kiosk.gameObject.AddComponent<Front>().Configure(name, price, income, unlock, open.gameObject);
         }
 
         static Employee[] BuildEmployees()
@@ -1231,6 +1231,7 @@ namespace MareaBaja.EditorTools
             Assign(hud.AddComponent<DialogueView>(), ("input", input));
             Assign(hud.AddComponent<PhoneView>(), ("input", input), ("map", DrawMap(TownMap.PuertoCalma, "TownMap")), ("secondMap", DrawMap(TownMap.Ladrillal, "TownMap-Ladrillal")));
             Assign(hud.AddComponent<StorageView>(), ("input", input));
+            Assign(hud.AddComponent<BankView>(), ("input", input));
             Assign(hud.AddComponent<AlertView>(), ("law", town.GetComponent<LawSystem>()));
         }
 

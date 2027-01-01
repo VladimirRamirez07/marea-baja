@@ -195,13 +195,14 @@ Si el jugador se queda sin dinero ni mercancía, Doña Mirna le fía un alga.
 
 ### Dinero
 - **Efectivo:** compra insumos, paga sueldos y se pierde en registros.
-- **Banco:** paga los negocios. Depósito máximo de $100 al día, más lo que justifique cada fachada.
+- **Banco:** paga los negocios y los locales grandes. El cajero acepta cualquier cifra y la policía no toca ese dinero.
+- **Baúl:** también guarda efectivo. Al mover producto, el jugador elige cuántas unidades guarda o se lleva.
 
-| Fachada | Precio | Límite extra por día | Ingreso por día |
-|---|---|---|---|
-| Lavandería Espuma | $300 | $150 | $20 |
-| Soda El Ancla | $650 | $250 | $45 |
-| Pescadería del Muelle | $1200 | $400 | $90 |
+| Fachada | Precio | Ingreso por día |
+|---|---|---|
+| Lavandería Espuma | $300 | $35 |
+| Soda El Ancla | $650 | $80 |
+| Pescadería del Muelle | $1200 | $150 |
 
 La pescadería solo se abre si Los Cangrejos pierden el muelle.
 

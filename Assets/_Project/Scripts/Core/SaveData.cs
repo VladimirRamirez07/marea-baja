@@ -31,6 +31,7 @@ namespace MareaBaja.Core
     {
         public string key;
         public bool extended;
+        public int cash;
         public List<SavedStack> stacks;
     }
 
@@ -119,8 +120,6 @@ namespace MareaBaja.Core
         public List<SavedStack> pockets = new List<SavedStack>();
 
         public int bank;
-        public int bankExtraLimit;
-        public int bankDepositedToday;
         public int unlocked;
         public List<string> fronts = new List<string>();
         public List<SavedEmployee> employees = new List<SavedEmployee>();
