@@ -17,6 +17,7 @@ MonoBehaviour:
   color: {r: 0.42, g: 0.95, b: 0.72, a: 1}
   worldPrefab: {fileID: 6265001228993770857, guid: 4107c17632907fd409848072398043ca, type: 3}
   kind: 3
+  tool: 0
   productName: Bruma
   value: 2
   effect: 3

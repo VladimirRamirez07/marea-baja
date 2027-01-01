@@ -17,6 +17,7 @@ MonoBehaviour:
   color: {r: 1, g: 0.86, b: 0.35, a: 1}
   worldPrefab: {fileID: 7467832836685423857, guid: 7d2e61c7400178345b67f3fbfb689d5f, type: 3}
   kind: 3
+  tool: 0
   productName: Trueno
   value: 2.3
   effect: 2
