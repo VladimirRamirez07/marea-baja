@@ -271,8 +271,29 @@ namespace MareaBaja.EditorTools
             DressPlants();
             DressSea();
             SwapMaterials();
-            var noShadow = new HashSet<string> { "Window", "Puddle", "GrassBlade", "Water", hillLeaf.name };
+            var noShadow = new HashSet<string> { "Window", "Puddle", "GrassBlade", "Water", "River", "PineNeedles", "RoadPaint", hillLeaf.name };
             bag.Build(group, Root + "/Scenes/TownMesh-Sandbox.asset", material => !noShadow.Contains(material.name) && !material.name.StartsWith("Neon"));
+            SortByDistance(group);
+        }
+
+        /// <summary>Small things go to layers that the camera stops drawing far away.</summary>
+        static void SortByDistance(Transform details)
+        {
+            var far = new HashSet<string> { "HillLeaves", "PineNeedles", "Water", "River", "BridgeIron", "RoadPaint", "TreeLeaves", "PalmLeaves", "PalmTrunk", "LampGlass" };
+            var near = new HashSet<string> { "GrassBlade", "Iron", "Chrome", "HeadLens", "TailLens", "TurnLens", "Rubber", "CamperSeam" };
+            foreach (Transform piece in details)
+            {
+                string material = piece.GetComponent<Renderer>().sharedMaterial.name;
+                if (far.Contains(material) || material.StartsWith("Neon") || material.Contains("Brick") || material.Contains("Roof") || material.StartsWith("Surface-Sand")) continue;
+                piece.gameObject.layer = near.Contains(material) ? DetailDistance.SmallLayer : DetailDistance.MediumLayer;
+            }
+            foreach (var renderer in level.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (renderer.transform.parent == details || renderer.gameObject.layer != 0) continue;
+                float size = renderer.bounds.size.magnitude;
+                if (size < 2.6f) renderer.gameObject.layer = DetailDistance.SmallLayer;
+                else if (size < 7f) renderer.gameObject.layer = DetailDistance.MediumLayer;
+            }
         }
 
         static void SwapMaterials()
@@ -283,6 +304,7 @@ namespace MareaBaja.EditorTools
                 var original = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/" + name + ".mat");
                 if (original == null) return null;
                 var skin = ArtLibrary.Surface(name, texture, (tint ?? original.GetColor("_BaseColor")) * light, scale, gloss, grime, 1f, porous, joints);
+                skin.SetFloat("_Dye", name.StartsWith("Brick") ? 1f : 0.3f);
                 skin.SetFloat("_Wear", texture == "PaintedPlaster015" ? 0.36f : 1f);
                 return skins[name] = skin;
             }
@@ -302,6 +324,13 @@ namespace MareaBaja.EditorTools
             Make("Sand", "Ground080", 0.30f, gloss: 0.3f, tint: new Color(1.12f, 1.05f, 0.92f), grime: 0.15f);
             Make("Grass", "Grass004", 0.45f, tint: new Color(1.05f, 1.05f, 0.8f), gloss: 0.15f, grime: 0.5f);
             Make("HillNear", "Grass004", 0.11f, tint: new Color(0.72f, 0.80f, 0.52f), gloss: 0.1f, grime: 0.9f);
+            Make("RiverBank", "Ground048", 0.35f, tint: new Color(1.5f, 1.35f, 1.1f), gloss: 0.6f, grime: 0.4f);
+            Make("BrickRed", "Bricks059", 0.55f, tint: new Color(1.0f, 0.78f, 0.72f), grime: 0.55f);
+            Make("BrickDark", "Bricks097", 0.5f, tint: new Color(1.12f, 0.80f, 0.74f), grime: 0.5f);
+            Make("BrickPale", "Bricks085", 0.5f, tint: new Color(1.15f, 1.02f, 0.92f), grime: 0.5f);
+            Make("StorePlaster", "PaintedPlaster017", 0.45f, 1.2f, grime: 0.8f);
+            Make("RoofShingle", "RoofingTiles013A", 0.5f, tint: new Color(2.1f, 1.95f, 1.85f), grime: 0.6f, porous: 0.5f);
+            foreach (var siding in new[] { "Cream", "Sage", "Blue", "Gray", "Rose" }) Make("WallSiding" + siding, "WoodSiding009", 0.72f, 1.15f, grime: 0.55f);
             Make("Wood", "Planks023A", 0.75f, tint: new Color(1.5f, 1.28f, 1.05f), grime: 0.4f);
             Make("DoorBrown", "Planks023A", 1.1f, tint: new Color(1.0f, 0.68f, 0.50f), grime: 0.4f);
 
@@ -315,7 +344,7 @@ namespace MareaBaja.EditorTools
                 var material = renderer.sharedMaterial;
                 if (material == null || !skins.TryGetValue(material.name, out var skin) || skin == null) continue;
                 if (!renderer.gameObject.isStatic && material.name != "LampGlass") continue;
-                renderer.sharedMaterial = skin;
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(m => m != null && skins.TryGetValue(m.name, out var other) && other != null ? other : m).ToArray();
             }
             bag.Replace(skins);
         }
@@ -326,14 +355,17 @@ namespace MareaBaja.EditorTools
             var glass = ArtLibrary.Simple("Window", "Marea Baja/Window");
             glass.SetFloat("_RoomLight", 0.85f);
             EditorUtility.SetDirty(glass);
-            var frame = Mat("Trim", 0.95f, 0.91f, 0.82f);
+            var trim = Mat("Trim", 0.95f, 0.91f, 0.82f);
             var iron = Mat("Iron", 0.07f, 0.07f, 0.075f, 0.4f);
-            var names = new HashSet<string> { "Window", "BackWindow", "HighWindow" };
+            var dark = Mat("FrameDark", 0.10f, 0.13f, 0.13f, 0.35f);
+            var names = new HashSet<string> { "Window", "BackWindow", "HighWindow", "ShopWindow", "SteelWindow", "StoreWindow" };
             var panes = level.GetComponentsInChildren<MeshRenderer>(true).Where(r => names.Contains(r.name) && r.gameObject.isStatic).ToArray();
             int count = 0;
             foreach (var pane in panes)
             {
                 var target = pane.transform;
+                bool modern = pane.name == "ShopWindow" || pane.name == "SteelWindow" || pane.name == "StoreWindow";
+                var frame = modern ? dark : trim;
                 var size = target.lossyScale;
                 var thin = size.x < size.z ? target.right : target.forward;
                 float width = Mathf.Max(size.x, size.z), height = size.y;
@@ -344,7 +376,7 @@ namespace MareaBaja.EditorTools
                 float seed = Mathf.Repeat(center.x * 0.137f + center.y * 0.291f + center.z * 0.417f, 1f);
                 Vector3 At(float x, float y, float z) => center + turn * new Vector3(x, y, z);
 
-                bag.Pane(glass, At(0f, 0f, 0.03f), outside, width, height, new Vector4(width, height, seed + 0.001f, 0f));
+                bag.Pane(glass, At(0f, 0f, 0.03f), outside, width, height, new Vector4(width, height, seed + 0.001f, pane.name == "StoreWindow" ? 1f : 0f));
                 const float bar = 0.1f;
                 for (int s = -1; s <= 1; s += 2)
                 {
@@ -353,9 +385,13 @@ namespace MareaBaja.EditorTools
                 bag.Box(frame, At(0f, height * 0.5f + bar * 0.4f, 0.05f), new Vector3(width, bar, 0.16f), turn);
                 bag.Box(frame, At(0f, -height * 0.5f - bar * 0.3f, 0.09f), new Vector3(width + 0.36f, 0.08f, 0.26f), turn);
                 bag.Box(frame, At(0f, 0f, 0.045f), new Vector3(0.045f, height, 0.05f), turn);
-                bag.Box(frame, At(0f, height * 0.18f, 0.045f), new Vector3(width, 0.04f, 0.05f), turn);
+                if (pane.name == "SteelWindow")
+                {
+                    for (int s = -1; s <= 1; s += 2) bag.Box(frame, At(s * width * 0.25f, 0f, 0.045f), new Vector3(0.04f, height, 0.05f), turn);
+                }
+                if (pane.name != "ShopWindow" && pane.name != "StoreWindow") bag.Box(frame, At(0f, height * 0.18f, 0.045f), new Vector3(width, 0.04f, 0.05f), turn);
 
-                if (center.y - (center.x < -47f ? TerraceHeight : 0f) < 2.7f && seed < 0.6f)
+                if (!modern && center.y - (center.x < -47f ? TerraceHeight : 0f) < 2.7f && seed < 0.6f)
                 {
                     int rods = Mathf.RoundToInt(width / 0.16f);
                     for (int i = 0; i <= rods; i++)
@@ -455,9 +491,10 @@ namespace MareaBaja.EditorTools
                 bag.Box(curb, new Vector3(s * 4.06f, 0.07f, 13.25f), new Vector3(0.2f, 0.2f, 73.5f), none);
                 bag.Box(paint, new Vector3(s * 3.45f, 0.004f, 13f), new Vector3(0.1f, 0.006f, 71f), none);
                 bag.Box(curb, new Vector3(s * 32.44f, 0.07f, 7.6f), new Vector3(0.2f, 0.2f, 57.3f), none);
-                bag.Box(curb, new Vector3(s * 39.56f, 0.07f, 2.9f), new Vector3(0.2f, 0.2f, 66.8f), none);
+                bag.Box(curb, new Vector3(s * 39.56f, 0.07f, s < 0 ? 2.9f : 6.4f), new Vector3(0.2f, 0.2f, s < 0 ? 66.8f : 59.8f), none);
                 bag.Box(curb, new Vector3(s * 18.3f, 0.07f, -23.44f), new Vector3(28.4f, 0.2f, 0.2f), none);
             }
+            foreach (var (center, size) in curbs) bag.Box(curb, center, size, none);
             bag.Box(curb, new Vector3(0f, 0.07f, -30.56f), new Vector3(79f, 0.2f, 0.2f), none);
             for (int i = 0; i < 8; i++) bag.Box(paint, new Vector3(-3.15f + i * 0.9f, 0.005f, -20.6f), new Vector3(0.5f, 0.007f, 2.4f), none);
             for (int i = 0; i < 8; i++) bag.Box(paint, new Vector3(-3.15f + i * 0.9f, 0.005f, 35f), new Vector3(0.5f, 0.007f, 2.4f), none);
@@ -571,9 +608,9 @@ namespace MareaBaja.EditorTools
             plants.Clear();
 
             // Jungle on the hills: few big leaves, because nobody gets close.
-            for (int i = 0; i < 420; i++)
+            for (int i = 0; i < 430; i++)
             {
-                float x = Range(-170f, 170f), z = Range(-165f, 46f), ground = HillHeight(x, z);
+                float x = Range(-170f, 140f), z = Range(-165f, 46f), ground = HillHeight(x, z);
                 if (ground < 1.2f) continue;
                 float spread = Range(1.8f, 3.6f);
                 var center = new Vector3(x, ground + spread * 0.3f, z);
@@ -588,6 +625,40 @@ namespace MareaBaja.EditorTools
                 }
             }
 
+            // Pines on the hills of Ladrillal
+            var needles = Mat("PineNeedles", 0.13f, 0.23f, 0.12f, 0.05f);
+            for (int i = 0; i < 1500; i++)
+            {
+                float x = Range(66f, 345f), z = Range(-170f, 46f), ground = HillHeight(x, z);
+                if (ground < 0.9f || RiverDistance(x, z) < 17f || Range(0f, 1f) > Mathf.PerlinNoise(x * 0.045f, z * 0.045f) * 1.7f - 0.2f) continue;
+                float tall = Range(5f, 9.5f);
+                var foot = new Vector3(x, ground - 0.3f, z);
+                for (int k = 0; k < 3; k++)
+                {
+                    float low = 0.14f + k * 0.25f;
+                    bag.Tube(needles, new[] { foot + Vector3.up * tall * low, foot + Vector3.up * tall * (low + 0.38f) }, tall * (0.23f - k * 0.055f), 6, 0.03f);
+                }
+                bag.Tube(bark, new[] { foot, foot + Vector3.up * tall * 0.25f }, 0.16f, 5);
+            }
+            // Bushes and rocks on the river banks
+            for (int i = 0; i < 190; i++)
+            {
+                float z = Range(-64f, 40f), side = Range(0f, 1f) < 0.5f ? -1f : 1f, x = RiverAt(z) + side * Range(9.5f, 15.5f);
+                if (x < 61f || x > 103f || Mathf.Abs(z + 27f) < 8.5f) continue;
+                var spot = new Vector3(x, HillHeight(x, z), z);
+                if (i % 3 == 0)
+                {
+                    bag.Box(Mat("Plinth", 0.45f, 0.42f, 0.40f), spot, new Vector3(Range(0.5f, 1.5f), Range(0.4f, 0.9f), Range(0.5f, 1.3f)), Quaternion.Euler(Range(-20f, 20f), Range(0f, 360f), Range(-20f, 20f)), new Vector3(0.45f, 1f, 0.45f));
+                    continue;
+                }
+                for (int k = 0; k < 16; k++)
+                {
+                    float angle = Range(0f, 360f);
+                    var lean = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+                    bag.Leaf(grass, spot, spot + lean * Range(0.2f, 0.7f) + Vector3.up * Range(0.7f, 1.5f), Quaternion.Euler(0f, angle + 90f, 0f) * Vector3.forward, 0.09f, Vector3.up + lean * 0.5f, 0f, 0.3f, Range(0.1f, 0.9f), 0.05f);
+                }
+            }
+
             void Tuft(Vector3 root, float height, int blades)
             {
                 for (int i = 0; i < blades; i++)
@@ -599,14 +670,15 @@ namespace MareaBaja.EditorTools
                     bag.Leaf(grass, foot, foot + (Vector3.up + bend) * height * Range(0.6f, 1.1f), side, 0.05f, Vector3.up + bend * 0.5f, 0f, 0.12f, Range(0.2f, 1f), 0.1f);
                 }
             }
-            foreach (var lawn in level.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "Grass").ToArray())
+            foreach (var lawn in level.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "Grass" || r.name == "Lawn").ToArray())
             {
                 var bounds = lawn.bounds;
-                int count = Mathf.RoundToInt(bounds.size.x * bounds.size.z * 3.4f);
+                int count = Mathf.RoundToInt(bounds.size.x * bounds.size.z * (lawn.name == "Lawn" ? 1.5f : 3.4f));
                 for (int i = 0; i < count; i++)
                 {
                     var spot = new Vector3(Range(bounds.min.x, bounds.max.x), bounds.max.y + 0.6f, Range(bounds.min.z, bounds.max.z));
                     if (Physics.CheckSphere(spot, 0.15f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Physics.Raycast(spot, Vector3.down, out var below, 1f) && below.point.y > bounds.max.y + 0.01f) continue;
                     Tuft(spot - Vector3.up * 0.6f, Range(0.14f, 0.30f), 6);
                 }
             }
@@ -641,10 +713,18 @@ namespace MareaBaja.EditorTools
                     bag.Pane(water, new Vector3(x + 25f, bounds.max.y, bounds.center.z), Vector3.up, 50f, bounds.size.z);
                 }
             }
+            var river = ArtLibrary.Simple("River", "Marea Baja/Water");
+            river.SetTexture("_Noise", ArtLibrary.Noise);
+            river.SetColor("_Shallow", new Color(0.16f, 0.42f, 0.38f));
+            river.SetColor("_Deep", new Color(0.03f, 0.15f, 0.18f));
+            river.SetFloat("_Foam", 0.15f);
+            EditorUtility.SetDirty(river);
+            for (float z = -188f; z < 50f; z += 17f) bag.Pane(river, new Vector3(81.5f, -0.4f, z + 8.5f), Vector3.up, 46f, 17f);
             // The beach goes down into the water, and the bottom gets darker.
             var sand = Mat("Sand", 0.86f, 0.77f, 0.58f);
-            bag.Box(sand, new Vector3(0f, -1.07f, 55.6f), new Vector3(190f, 0.3f, 11.4f), Quaternion.Euler(9.6f, 0f, 0f));
-            bag.Box(sand, new Vector3(0f, -4.5f, 110f), new Vector3(300f, 0.3f, 110f), Quaternion.identity);
+            bag.Box(sand, new Vector3((RiverWest - 95f) * 0.5f, -1.07f, 55.6f), new Vector3(RiverWest + 95f, 0.3f, 11.4f), Quaternion.Euler(9.6f, 0f, 0f));
+            bag.Box(sand, new Vector3((RiverEast + 250f) * 0.5f, -1.07f, 55.6f), new Vector3(250f - RiverEast, 0.3f, 11.4f), Quaternion.Euler(9.6f, 0f, 0f));
+            bag.Box(sand, new Vector3(75f, -4.5f, 110f), new Vector3(450f, 0.3f, 110f), Quaternion.identity);
         }
 
         static void LightCone(Transform lamp, float scale)
@@ -727,6 +807,7 @@ namespace MareaBaja.EditorTools
             SkyReflection.Configure(probe);
             probe.gameObject.AddComponent<SkyReflection>();
 
+            player.GetComponentInChildren<Camera>().gameObject.AddComponent<DetailDistance>();
             var data = player.GetComponentInChildren<Camera>().GetUniversalAdditionalCameraData();
             data.renderPostProcessing = true;
             data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;

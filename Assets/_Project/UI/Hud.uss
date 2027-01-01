@@ -640,9 +640,24 @@
     font-size: 15px;
 }
 
+.map__switch {
+    height: 30px;
+    margin: 0 0 6px 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgb(32, 56, 60);
+    color: rgb(247, 239, 222);
+    font-size: 15px;
+}
+
+.map__switch:hover {
+    background-color: rgb(50, 82, 86);
+}
+
 .map {
-    width: 380px;
-    height: 462px;
+    width: 354px;
+    height: 430px;
     border-radius: 5px;
     overflow: hidden;
 }

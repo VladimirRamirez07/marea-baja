@@ -71,7 +71,7 @@ namespace MareaBaja.Tests
         public IEnumerator TheBusTakesThePlayerForAFare()
         {
             var stops = Object.FindObjectsByType<BusStop>(FindObjectsSortMode.None);
-            Assert.AreEqual(4, stops.Length);
+            Assert.AreEqual(5, stops.Length);
             int cash = player.Wallet.Wallet.Cash;
             var from = stops.Single(s => s.StopName == "Calle Central");
             Assert.IsTrue(from.CanInteract(player));
@@ -85,6 +85,26 @@ namespace MareaBaja.Tests
 
             town.SkipTime(town.Clock.MinutesUntil(22f));
             Assert.IsFalse(from.CanInteract(player), "No bus during the curfew");
+        }
+
+        [UnityTest]
+        public IEnumerator TheBridgeJoinsBothTowns()
+        {
+            var path = new NavMeshPath();
+            Assert.IsTrue(NavMesh.SamplePosition(new Vector3(0f, 0f, -27f), out var plaza, 2f, NavMesh.AllAreas));
+            Assert.IsTrue(NavMesh.SamplePosition(new Vector3(212f, 0f, 7f), out var cottages, 2f, NavMesh.AllAreas));
+            NavMesh.CalculatePath(plaza.position, cottages.position, NavMesh.AllAreas, path);
+            Assert.AreEqual(NavMeshPathStatus.PathComplete, path.status);
+
+            var motor = player.Input.Motor;
+            motor.Teleport(new Vector3(70f, 0.2f, -27f), 90f);
+            Assert.AreEqual("Puente del Río Viejo", TownMap.DistrictAt(motor.transform.position));
+            motor.Input = new MotorInput { Move = Vector2.up, Sprint = true };
+            float limit = Time.time + 20f;
+            while (motor.transform.position.x < 112f && Time.time < limit) yield return null;
+            Assert.Greater(motor.transform.position.x, 111f);
+            Assert.Greater(motor.transform.position.y, -0.2f);
+            Assert.AreEqual(TownMap.Ladrillal, TownMap.At(motor.transform.position));
         }
 
         [UnityTest]

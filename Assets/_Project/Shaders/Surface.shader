@@ -13,6 +13,7 @@ Shader "Marea Baja/Surface"
         _Gloss ("Smoothness", Range(0, 2)) = 1
         _Grime ("Dirt", Range(0, 1)) = 0.5
         _Wear ("How much paint has fallen off", Range(0, 1)) = 1
+        _Dye ("How much the tint changes bare bricks", Range(0, 1)) = 0.3
         _Joints ("Meters between slabs", Float) = 0
         _Porous ("How much it drinks water", Range(0, 1)) = 1
         [Toggle(_MODEL_UV)] _ModelUV ("Use the UVs of the model", Float) = 0
@@ -31,6 +32,7 @@ Shader "Marea Baja/Surface"
         half _Grime;
         half _Porous;
         half _Wear;
+        half _Dye;
         float _Joints;
         float _ModelUV;
         float _Cutout;
@@ -153,7 +155,7 @@ Shader "Marea Baja/Surface"
                     bump.xy *= 1 - 0.8 * sound;
                     chip *= 1 - sound;
                 }
-                color *= lerp(_BaseColor.rgb, lerp(_BaseColor.rgb, half3(1, 1, 1), 0.7), chip);
+                color *= lerp(_BaseColor.rgb, lerp(half3(1, 1, 1), _BaseColor.rgb, _Dye), chip);
 
                 half up = saturate(normal.y * 2 - 1);
                 #if !defined(_MODEL_UV)
