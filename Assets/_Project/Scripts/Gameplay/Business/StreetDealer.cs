@@ -33,7 +33,6 @@ namespace MareaBaja.Gameplay
             corner = transform.position;
             watch = transform.rotation;
             agent.speed = Speed;
-            Streets.Use(agent, calm: true);
         }
 
         /// <summary>Tells at the end if the sale was made.</summary>
@@ -79,13 +78,13 @@ namespace MareaBaja.Gameplay
             }
             if (Time.time < pathAt) return;
             pathAt = Time.time + 0.5f;
-            agent.SetDestination(buyer.transform.position);
+            Streets.Go(agent, buyer.transform.position, calm: true);
         }
 
         void Finish(bool sold)
         {
             buyer = null;
-            agent.SetDestination(corner);
+            Streets.Go(agent, corner, calm: true);
             var report = finished;
             finished = null;
             report?.Invoke(sold);

@@ -74,7 +74,6 @@ namespace MareaBaja.Gameplay
             bodyCollider = GetComponent<Collider>();
             Life = GetComponent<StreetLife>();
             agent.avoidancePriority = 35 + spotIndex * 3;
-            Streets.Use(agent, calm: true);
             if (profile.knownFromStart) Relationship.Meet();
         }
 
@@ -190,7 +189,7 @@ namespace MareaBaja.Gameplay
             isVisiting = false;
             turn = 0f;
             agent.Warp(SpotIn(destination));
-            agent.SetDestination(SpotIn(destination));
+            Streets.Go(agent, SpotIn(destination), calm: !Life.IsRunning);
             transform.rotation = destination.transform.rotation;
             if (destination.IsIndoors) SetIndoors(true);
         }
@@ -219,13 +218,13 @@ namespace MareaBaja.Gameplay
         public void Visit(Vector3 point)
         {
             isVisiting = true;
-            agent.SetDestination(point);
+            Streets.Go(agent, point, calm: !Life.IsRunning);
         }
 
         public void ReturnToRoutine()
         {
             isVisiting = false;
-            if (destination != null) agent.SetDestination(SpotIn(destination));
+            if (destination != null) Streets.Go(agent, SpotIn(destination), calm: !Life.IsRunning);
         }
 
         public void TurnABit(float degrees) => turn = degrees;
@@ -241,7 +240,7 @@ namespace MareaBaja.Gameplay
             agent.avoidancePriority = Random.Range(20, 80);
             var target = agent.destination;
             agent.ResetPath();
-            agent.SetDestination(target);
+            Streets.Go(agent, target, calm: !Life.IsRunning);
         }
 
         void FollowRoutine()
@@ -254,7 +253,7 @@ namespace MareaBaja.Gameplay
                 turn = 0f;
                 Life.LeaveShelter();
                 SetIndoors(false);
-                agent.SetDestination(SpotIn(next));
+                Streets.Go(agent, SpotIn(next), calm: !Life.IsRunning);
             }
             if (destination != null && destination.IsIndoors && !IsIndoors && !IsWalking && !IsTalking && !isVisiting) SetIndoors(true);
         }

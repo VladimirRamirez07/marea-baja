@@ -305,10 +305,9 @@ namespace MareaBaja.Gameplay
         void MoveTo(Vector3 target, float speed)
         {
             agent.isStopped = false;
-            if (!Mathf.Approximately(agent.speed, speed)) Streets.Use(agent, calm: speed <= WalkSpeed);
             agent.speed = speed;
             agent.acceleration = speed * 4f;
-            agent.SetDestination(target);
+            Streets.Go(agent, target, calm: speed <= WalkSpeed);
         }
 
         void Stop() => agent.isStopped = true;
