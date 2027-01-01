@@ -16,12 +16,16 @@ namespace MareaBaja.Gameplay
         const float TooClose = 1.5f;
         const float SyllableSeconds = 0.13f;
         const float VoiceShare = 0.75f;
+        const float FillDistance = 1.7f;
+        const float Sunrise = 5.8f;
+        const float Sunset = 18f;
 
         [SerializeField] Interactor player;
         [SerializeField] TownDirectory town;
         [SerializeField] TownClock clock;
         [SerializeField] Camera view;
         [SerializeField, Tooltip("Blurs the background of the faces.")] Volume lens;
+        [SerializeField, Tooltip("Soft light for the faces at night.")] Light fill;
         [SerializeField] CinemaActor[] cast;
         [SerializeField] Transform bus;
 
@@ -60,13 +64,14 @@ namespace MareaBaja.Gameplay
 
         public bool UsesCursor => false;
 
-        public void Configure(Interactor interactor, TownDirectory directory, TownClock townClock, Camera camera, Volume closeUps, CinemaActor[] actors, Transform busBody)
+        public void Configure(Interactor interactor, TownDirectory directory, TownClock townClock, Camera camera, Volume closeUps, Light softLight, CinemaActor[] actors, Transform busBody)
         {
             player = interactor;
             town = directory;
             clock = townClock;
             view = camera;
             lens = closeUps;
+            fill = softLight;
             cast = actors;
             bus = busBody;
         }
@@ -162,6 +167,7 @@ namespace MareaBaja.Gameplay
             foreach (var light in lights) light.cullingMask = ~0;
             foreach (var extra in crowd) Hide(extra, false);
             lens.weight = 0f;
+            fill.enabled = false;
         }
 
         static void Hide(Extra extra, bool hidden)
@@ -248,6 +254,10 @@ namespace MareaBaja.Gameplay
 
             lens.weight = shot.IsClose && GameSettings.Graphics != GraphicsLevel.Low ? 1f : 0f;
             if (blur != null) blur.focusDistance.value = Vector3.Distance(position, look);
+
+            fill.enabled = town.SkyHour > Sunset || town.SkyHour < Sunrise;
+            var towards = Vector3.ClampMagnitude(position - look, FillDistance);
+            fill.transform.position = look + towards + view.transform.right * 0.7f + Vector3.up * 0.5f;
 
             foreach (var extra in crowd)
             {

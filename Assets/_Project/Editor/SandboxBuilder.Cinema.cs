@@ -38,7 +38,7 @@ namespace MareaBaja.EditorTools
 
             var bus = BuildBus(group);
             var director = group.gameObject.AddComponent<CinemaDirector>();
-            director.Configure(player.GetComponent<Interactor>(), town, Object.FindAnyObjectByType<TownClock>(), player.GetComponentInChildren<Camera>(), BuildLens(group), cast.ToArray(), bus);
+            director.Configure(player.GetComponent<Interactor>(), town, Object.FindAnyObjectByType<TownClock>(), player.GetComponentInChildren<Camera>(), BuildLens(group), BuildFill(group), cast.ToArray(), bus);
             Assign(story, ("cinema", director));
             return director;
         }
@@ -91,6 +91,18 @@ namespace MareaBaja.EditorTools
             lens.weight = 0f;
             lens.sharedProfile = profile;
             return lens;
+        }
+
+        static Light BuildFill(Transform group)
+        {
+            var fill = new GameObject("Fill").AddComponent<Light>();
+            fill.transform.SetParent(group);
+            fill.type = LightType.Point;
+            fill.color = new Color(1f, 0.86f, 0.70f);
+            fill.range = 7f;
+            fill.intensity = 2.4f;
+            fill.enabled = false;
+            return fill;
         }
 
         /// <summary>The old bus of the coast. Its front looks north and its door is on the right side.</summary>

@@ -624,7 +624,7 @@ Esc para saltar	Esc to skip
 La Patrona	The Boss Lady
 Chofer	Driver
 Chispa, por teléfono	Chispa, on the phone
-En la costa, seis y media de la mañana	On the coast, half past six in the morning
+En la costa, siete de la mañana	On the coast, seven in the morning
 Mi tío decía que en Puerto Calma el mar te lo da todo.	My uncle used to say that in Puerto Calma the sea gives you everything.
 Nunca dijo que después pasa a cobrarlo.	He never said that later it comes to collect.
 Me dejó un cuarto, una olla y una llave oxidada.	He left me a room, a pot and a rusty key.

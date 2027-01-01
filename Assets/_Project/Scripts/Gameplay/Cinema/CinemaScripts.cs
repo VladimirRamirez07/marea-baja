@@ -38,9 +38,9 @@ namespace MareaBaja.Gameplay
         {
             switch (scene)
             {
-                case CinemaScene.Arrival: return 6.75f;
+                case CinemaScene.Arrival: return 7.15f;
                 case CinemaScene.Ledgers: return 22f;
-                case CinemaScene.PoliceEnding: return 7f;
+                case CinemaScene.PoliceEnding: return 7.15f;
                 case CinemaScene.PartnersEnding: return 20.5f;
                 default: return null;
             }
@@ -81,7 +81,7 @@ namespace MareaBaja.Gameplay
 
         static float Brake(float time, float seconds) => 1f - Mathf.Pow(1f - Mathf.Clamp01(time / seconds), 2f);
 
-        static float Accelerate(float time) => 0.9f * time * time;
+        static float Accelerate(float time) => 2.5f + 1.3f * time * time;
 
         /// <summary>Crosses the river, seen from the side of the sea or from the other one.</summary>
         CinemaShot OnTheBridge(bool leaves, params CinemaLine[] lines) => new CinemaShot
@@ -114,7 +114,7 @@ namespace MareaBaja.Gameplay
                 From = new Vector3(24f, 7f, 104f), To = new Vector3(15f, 5.5f, 91f),
                 LookFrom = new Vector3(0f, 3f, 45f), LookTo = new Vector3(-2f, 3f, 40f),
                 FieldOfView = 46f, ShortestSeconds = 7.5f, FadesIn = true,
-                Title = "Puerto Calma", Subtitle = Words.Of("En la costa, seis y media de la mañana"),
+                Title = "Puerto Calma", Subtitle = Words.Of("En la costa, siete de la mañana"),
                 Begin = HideBus,
                 Lines = new[] { Thought(Words.Of("Mi tío decía que en Puerto Calma el mar te lo da todo.")) }
             },
@@ -136,7 +136,7 @@ namespace MareaBaja.Gameplay
             {
                 From = new Vector3(-9.4f, 1.5f, -21.9f), To = new Vector3(-9.7f, 1.5f, -22.6f),
                 LookFrom = new Vector3(-10.4f, 1.3f, -32f), LookTo = new Vector3(-10.4f, 1.3f, -32f),
-                FieldOfView = 36f, ShortestSeconds = 5f, Stage = BusDoor, StageRadius = 7f,
+                FieldOfView = 36f, ShortestSeconds = 6f, Stage = BusDoor, StageRadius = 7f,
                 Lines = new[] { Thought(Words.Of("Hay lugares que huelen a sal. Este huele a problemas.")) },
                 Begin = () =>
                 {
@@ -147,8 +147,8 @@ namespace MareaBaja.Gameplay
             },
             new CinemaShot
             {
-                From = new Vector3(-9.8f, 1.66f, -30.5f), To = new Vector3(-9.9f, 1.66f, -30.7f),
-                LookFrom = new Vector3(-10.4f, 1.6f, -32.2f), LookTo = new Vector3(-10.4f, 1.6f, -32.2f),
+                From = new Vector3(-9.75f, 1.76f, -30.2f), To = new Vector3(-9.85f, 1.76f, -30.4f),
+                LookFrom = new Vector3(-10.4f, 1.72f, -32.2f), LookTo = new Vector3(-10.4f, 1.72f, -32.2f),
                 FieldOfView = 32f, IsClose = true, Stage = BusDoor, StageRadius = 7f,
                 Lines = new[]
                 {
@@ -208,9 +208,9 @@ namespace MareaBaja.Gameplay
                     guardB.Walk(new Vector3(2.1f, 0f, 50.9f), 1.6f, 190f);
                 }
             },
-            FaceOf(new Vector3(0.35f, 1.62f, 47.7f), new Vector3(1f, 1.72f, 49.4f), PierEntrance, MeetAtThePier, Tenaza(Words.Of("Tu tío también creyó que el malecón era de todos."))),
+            FaceOf(new Vector3(0.25f, 1.7f, 47.4f), new Vector3(1f, 1.82f, 49.4f), PierEntrance, MeetAtThePier, Tenaza(Words.Of("Tu tío también creyó que el malecón era de todos."))),
             FaceOf(new Vector3(1.15f, 1.66f, 48.95f), new Vector3(0.5f, 1.58f, 47.2f), PierEntrance, MeetAtThePier, Teo(Words.Of("¿Y qué le pasó?"))),
-            FaceOf(new Vector3(0.45f, 1.5f, 47.9f), new Vector3(1f, 1.74f, 49.4f), PierEntrance, MeetAtThePier, Tenaza(Words.Of("Que se le acabó el malecón."))),
+            FaceOf(new Vector3(0.45f, 1.55f, 47.7f), new Vector3(1f, 1.84f, 49.4f), PierEntrance, MeetAtThePier, Tenaza(Words.Of("Que se le acabó el malecón."))),
             new CinemaShot
             {
                 From = new Vector3(-1.5f, 1.5f, 61.2f), To = new Vector3(-1.4f, 1.55f, 60.6f),
@@ -296,7 +296,7 @@ namespace MareaBaja.Gameplay
                     FieldOfView = 42f, FadesIn = true, Stage = PierEntrance, StageRadius = 11f, Begin = Arrest,
                     Lines = new[] { Obando(Words.Of("Tenaza. Traigo tres cuadernos y todo el día para leértelos.")) }
                 },
-                FaceOf(new Vector3(0.05f, 1.62f, 47.9f), new Vector3(0.3f, 1.74f, 49.6f), PierEntrance, Arrest, Tenaza(Words.Of("Esto es cosa del sobrino."))),
+                FaceOf(new Vector3(0.02f, 1.7f, 47.6f), new Vector3(0.3f, 1.83f, 49.6f), PierEntrance, Arrest, Tenaza(Words.Of("Esto es cosa del sobrino."))),
                 FaceOf(new Vector3(0.15f, 1.66f, 49.2f), new Vector3(-0.5f, 1.64f, 47.6f), PierEntrance, Arrest, Obando(Words.Of("Esto es cosa de la ley. Camine."))),
                 AtTheDoor(patrona, () =>
                 {
@@ -349,11 +349,11 @@ namespace MareaBaja.Gameplay
                         teo.Walk(new Vector3(0f, 0f, 74.3f), 1.2f, 5f);
                     }
                 },
-                FaceOf(new Vector3(-0.3f, 1.55f, 74.7f), new Vector3(0.2f, 1.52f, 76.2f), PierEnd, Deal, Patrona(Words.Of("Tú sí. Eso te hace más listo. O más caro."))),
+                FaceOf(new Vector3(-0.35f, 1.6f, 74.45f), new Vector3(0.2f, 1.6f, 76.2f), PierEnd, Deal, Patrona(Words.Of("Tú sí. Eso te hace más listo. O más caro."))),
                 FaceOf(new Vector3(0.6f, 1.64f, 75.95f), new Vector3(0f, 1.58f, 74.3f), PierEnd, Deal, Teo(Words.Of("Él ya le había pagado."))),
                 new CinemaShot
                 {
-                    From = new Vector3(-6.4f, 1.6f, 74.6f), To = new Vector3(-5.6f, 1.6f, 74.9f),
+                    From = new Vector3(6.4f, 1.6f, 76f), To = new Vector3(5.6f, 1.6f, 75.9f),
                     LookFrom = new Vector3(0.1f, 1.25f, 75.3f), LookTo = new Vector3(0.1f, 1.25f, 75.3f),
                     FieldOfView = 34f, Stage = PierEnd, StageRadius = 24f,
                     Lines = new[] { Patrona(Words.Of("Y tú también vas a pagar. Pero como socio.")) },
