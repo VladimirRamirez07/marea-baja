@@ -120,6 +120,7 @@ namespace MareaBaja.Tests
             yield return PlaceOfficer(Post, 180f);
             motor.Teleport(new Vector3(0f, 0.1f, 2f), 0f);
             yield return Until(() => obando.State == OfficerState.Chasing, 2f);
+            yield return null;
             Assert.AreEqual(LawRules.EscapeSeconds, law.EscapeLeft, 0.1f);
 
             motor.Teleport(new Vector3(-9f, 0.2f, 0f), 0f);
