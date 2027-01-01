@@ -183,6 +183,7 @@ namespace MareaBaja.EditorTools
             {
                 var strip = Box("Awning", group, new Vector3(5.85f, 2.62f, -3.5f + i), new Vector3(1.6f, 0.06f, 1f), i % 2 == 0 ? red : cream);
                 strip.transform.rotation = Quaternion.Euler(0f, 0f, 14f);
+                Box("AwningEdge", group, new Vector3(5.08f, 2.24f, -3.5f + i), new Vector3(0.05f, 0.4f, 1f), i % 2 == 0 ? red : cream, solid: false);
             }
 
             Box("Counter", group, new Vector3(9.4f, Curb + 0.5f, -0.6f), new Vector3(0.7f, 1f, 5.2f), wood);
@@ -365,6 +366,7 @@ namespace MareaBaja.EditorTools
             cameraObject.AddComponent<AudioListener>();
             var hand = Child("Hand", cameraObject.transform, new Vector3(0.3f, -0.26f, 0.55f));
             hand.localRotation = Quaternion.Euler(0f, -15f, 0f);
+            hand.localScale = Vector3.one * 0.7f;
 
             var flashlight = Child("Flashlight", cameraObject.transform, new Vector3(0.15f, -0.1f, 0.1f)).gameObject.AddComponent<Light>();
             flashlight.type = LightType.Spot;

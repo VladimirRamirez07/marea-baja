@@ -72,6 +72,8 @@ Un día dura unos 20 minutos reales. El toque de queda empieza a las 21:00 y afe
 | Agacharse | Ctrl |
 | Interactuar | E |
 | Usar objeto | Clic izquierdo |
+| Soltar objeto | G |
+| Pausa | Esc |
 | Teléfono | Tab |
 | Mapa | M |
 | Linterna | F |
