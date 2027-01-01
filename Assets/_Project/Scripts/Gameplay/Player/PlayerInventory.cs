@@ -22,8 +22,19 @@ namespace MareaBaja.Gameplay
 
         public void DropSelected()
         {
-            var item = Hotbar.TakeOneSelected();
-            if (item == null || item.WorldPrefab == null) return;
+            SpawnInFront(Hotbar.TakeOneSelected(), 1);
+        }
+
+        /// <summary>Puts items in the hotbar. Whatever does not fit falls in front of the player.</summary>
+        public void Give(ItemKey key, int count)
+        {
+            int left = Hotbar.Add(key, count);
+            if (left > 0) SpawnInFront(key, left);
+        }
+
+        void SpawnInFront(ItemKey key, int count)
+        {
+            if (key.IsEmpty || key.Item.WorldPrefab == null) return;
 
             float distance = dropDistance;
             if (Physics.SphereCast(view.position, 0.15f, view.forward, out var hit, dropDistance, obstacleMask, QueryTriggerInteraction.Ignore))
@@ -31,8 +42,8 @@ namespace MareaBaja.Gameplay
                 distance = Mathf.Max(0f, hit.distance - 0.1f);
             }
 
-            var dropped = Instantiate(item.WorldPrefab, view.position + view.forward * distance, Quaternion.Euler(0f, view.eulerAngles.y, 0f));
-            if (dropped.TryGetComponent<ItemPickup>(out var pickup)) pickup.SetCount(1);
+            var dropped = Instantiate(key.Item.WorldPrefab, view.position + view.forward * distance, Quaternion.Euler(0f, view.eulerAngles.y, 0f));
+            if (dropped.TryGetComponent<ItemPickup>(out var pickup)) pickup.SetContents(key, count);
             if (dropped.TryGetComponent<Rigidbody>(out var body)) body.linearVelocity = view.forward * dropSpeed;
         }
 

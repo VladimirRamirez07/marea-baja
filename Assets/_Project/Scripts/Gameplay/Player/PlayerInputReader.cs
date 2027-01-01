@@ -22,6 +22,25 @@ namespace MareaBaja.Gameplay
         InputAction move, lookPointer, lookStick, sprint, jump, crouch, interact, use, drop, toggleLight, pause, next, previous, scroll;
 
         public bool IsPaused { get; private set; }
+        public IPlayerModal Modal { get; private set; }
+
+        /// <summary>Hands the controls to a screen or activity until it closes.</summary>
+        public void OpenModal(IPlayerModal modal)
+        {
+            CloseModal();
+            Modal = modal;
+            motor.Input = default;
+            UpdateCursor();
+        }
+
+        public void CloseModal()
+        {
+            if (Modal == null) return;
+            var closing = Modal;
+            Modal = null;
+            UpdateCursor();
+            closing.OnClosed();
+        }
 
         void Awake()
         {
@@ -60,6 +79,13 @@ namespace MareaBaja.Gameplay
 
         void Update()
         {
+            if (Modal != null)
+            {
+                if (pause.WasPressedThisFrame()) CloseModal();
+                else Modal.Tick(ReadModalInput());
+                return;
+            }
+
             if (pause.WasPressedThisFrame() || (IsPaused && use.WasPressedThisFrame()))
             {
                 SetPaused(!IsPaused);
@@ -84,6 +110,19 @@ namespace MareaBaja.Gameplay
             ReadSlots();
         }
 
+        ModalInput ReadModalInput()
+        {
+            var modalInput = new ModalInput
+            {
+                Confirm = use.WasPressedThisFrame() || interact.WasPressedThisFrame() || jump.WasPressedThisFrame()
+            };
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (slots[i].WasPressedThisFrame()) modalInput.Number = i + 1;
+            }
+            return modalInput;
+        }
+
         void ReadSlots()
         {
             for (int i = 0; i < slots.Length; i++)
@@ -101,8 +140,14 @@ namespace MareaBaja.Gameplay
             IsPaused = paused;
             if (paused) motor.Input = default;
             Time.timeScale = paused ? 0f : 1f;
-            Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = paused;
+            UpdateCursor();
+        }
+
+        void UpdateCursor()
+        {
+            bool free = IsPaused || (Modal != null && Modal.UsesCursor);
+            Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = free;
         }
     }
 }

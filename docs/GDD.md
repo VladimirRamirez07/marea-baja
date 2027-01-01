@@ -62,6 +62,22 @@ Los **aditivos** (sirope, chile, menta, café) suman un rasgo al producto. Cada 
 
 Un día dura unos 20 minutos reales. El toque de queda empieza a las 21:00 y afecta a todos, no solo al jugador.
 
+### Economía del prototipo (Fase 2)
+
+| Dato | Valor |
+|---|---|
+| Dinero inicial | $20 |
+| Alga luminosa | $5 |
+| Bolsas x10 | $3 |
+| Menta o sirope | $2 |
+| Olla grande | $120, pasa de 2 a 3 dosis por mezcla |
+| Precio base por bolsita | $12 a $17 según el cliente |
+| Calidad | Floja x0.7, buena x1, excelente x1.35 |
+| Aditivo favorito | x1.4 |
+| Espera entre compras | 75 segundos por cliente |
+
+Si el jugador se queda sin dinero ni mercancía, Doña Mirna le fía un alga.
+
 ## 6. Controles
 
 | Acción | Tecla |

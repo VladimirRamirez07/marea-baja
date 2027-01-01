@@ -40,9 +40,35 @@ namespace MareaBaja.Tests
             var hotbar = new Hotbar();
             var item = Item(5);
             hotbar.Add(item, 1);
-            Assert.AreSame(item, hotbar.TakeOneSelected());
+            Assert.AreSame(item, hotbar.TakeOneSelected().Item);
             Assert.IsTrue(hotbar.Selected.IsEmpty);
-            Assert.IsNull(hotbar.TakeOneSelected());
+            Assert.IsTrue(hotbar.TakeOneSelected().IsEmpty);
+        }
+
+        [Test]
+        public void DifferentQualitiesDoNotStackButCountTogether()
+        {
+            var hotbar = new Hotbar();
+            var item = Item(10);
+            hotbar.Add(new ItemKey(item, Quality.Low), 2);
+            hotbar.Add(new ItemKey(item, Quality.Excellent), 3);
+            Assert.AreEqual(2, hotbar[0].Count);
+            Assert.AreEqual(3, hotbar[1].Count);
+            Assert.AreEqual(5, hotbar.CountOf(item));
+        }
+
+        [Test]
+        public void TakeOnePrefersTheSelectedSlot()
+        {
+            var hotbar = new Hotbar();
+            var item = Item(10);
+            hotbar.Add(new ItemKey(item, Quality.Low), 1);
+            hotbar.Add(new ItemKey(item, Quality.Excellent), 1);
+            hotbar.Select(1);
+            Assert.AreEqual(Quality.Excellent, hotbar.Peek(item).Quality);
+            Assert.AreEqual(Quality.Excellent, hotbar.TakeOne(item).Quality);
+            Assert.AreEqual(Quality.Low, hotbar.TakeOne(item).Quality);
+            Assert.IsTrue(hotbar.TakeOne(item).IsEmpty);
         }
 
         [Test]
