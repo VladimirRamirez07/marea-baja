@@ -50,8 +50,13 @@ namespace MareaBaja.Tests
         public IEnumerator PeopleCrossWhereTheStreetIsPainted()
         {
             var agent = Find("Nico").GetComponent<NavMeshAgent>();
+            foreach (var middle in new[] { new Vector3(0f, 0f, 20f), new Vector3(20f, 0f, -27f), new Vector3(36f, 0f, 0f), new Vector3(140f, 0f, -27f) })
+            {
+                Assert.IsTrue(NavMesh.SamplePosition(middle, out var street, 0.5f, NavMesh.AllAreas));
+                Assert.AreEqual(1 << Streets.Road, street.mask, $"{middle} is a street");
+            }
             foreach (var walker in town.Neighbors.Where(n => n.gameObject.activeInHierarchy)) Assert.Greater(walker.GetComponent<NavMeshAgent>().GetAreaCost(Streets.Road), 1f, $"{walker.Profile.displayName} takes care of the traffic");
-            foreach (var (from, to) in new[] { ("callejon", "pulperia"), ("esquina", "casa-flor"), ("tienda24", "parque"), ("empeno", "parada-ladrillal"), ("casa-sami", "casa-ivo"), ("casa-cuca", "casa-sami") })
+            foreach (var (from, to) in new[] { ("callejon", "pulperia"), ("esquina", "casa-flor"), ("tienda24", "parque"), ("empeno", "parada-ladrillal"), ("casa-sami", "casa-ivo"), ("casa-cuca", "casa-sami"), ("casa-chispa", "casa-nico") })
             {
                 agent.Warp(town.FindPlace(from).transform.position);
                 var path = new NavMeshPath();

@@ -160,7 +160,7 @@ namespace MareaBaja.EditorTools
                 volume.transform.SetParent(group);
                 volume.transform.position = center;
                 volume.center = Vector3.zero;
-                volume.size = alongX ? new Vector3(8.6f, 1.4f, 2.2f) : new Vector3(2.2f, 1.4f, 8.6f);
+                volume.size = alongX ? new Vector3(8.6f, 1.4f, 1.6f) : new Vector3(1.6f, 1.4f, 8.6f);
                 volume.area = Streets.Crossing;
             }
         }
