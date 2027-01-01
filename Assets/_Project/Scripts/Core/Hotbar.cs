@@ -4,15 +4,16 @@ namespace MareaBaja.Core
 {
     public readonly struct ItemStack
     {
-        public readonly ItemDefinition Item;
+        public readonly ItemKey Key;
         public readonly int Count;
 
-        public ItemStack(ItemDefinition item, int count)
+        public ItemStack(ItemKey key, int count)
         {
-            Item = count > 0 ? item : null;
-            Count = item != null && count > 0 ? count : 0;
+            Key = count > 0 ? key : default;
+            Count = !key.IsEmpty && count > 0 ? count : 0;
         }
 
+        public ItemDefinition Item => Key.Item;
         public bool IsEmpty => Count == 0;
     }
 
@@ -30,36 +31,53 @@ namespace MareaBaja.Core
         public ItemStack this[int index] => slots[index];
 
         /// <summary>Adds items, filling existing stacks first. Returns how many did not fit.</summary>
-        public int Add(ItemDefinition item, int count)
+        public int Add(ItemKey key, int count)
         {
-            if (item == null || count <= 0) return 0;
+            if (key.IsEmpty || count <= 0) return 0;
 
             int remaining = count;
-            remaining = Fill(item, remaining, existingStacks: true);
-            remaining = Fill(item, remaining, existingStacks: false);
+            remaining = Fill(key, remaining, existingStacks: true);
+            remaining = Fill(key, remaining, existingStacks: false);
             if (remaining != count) Changed?.Invoke();
             return remaining;
         }
 
-        public bool HasRoomFor(ItemDefinition item)
+        public bool HasRoomFor(ItemKey key)
         {
             foreach (var slot in slots)
             {
-                if (slot.IsEmpty || (slot.Item == item && slot.Count < item.MaxStack)) return true;
+                if (slot.IsEmpty || (slot.Key.Equals(key) && slot.Count < key.Item.MaxStack)) return true;
             }
             return false;
         }
 
-        /// <summary>Takes one unit from the selected slot. Returns null if it is empty.</summary>
-        public ItemDefinition TakeOneSelected()
+        /// <summary>Total units of an item, whatever their quality.</summary>
+        public int CountOf(ItemDefinition item)
         {
-            var stack = Selected;
-            if (stack.IsEmpty) return null;
-
-            slots[SelectedIndex] = new ItemStack(stack.Item, stack.Count - 1);
-            Changed?.Invoke();
-            return stack.Item;
+            int total = 0;
+            foreach (var slot in slots)
+            {
+                if (!slot.IsEmpty && slot.Item == item) total += slot.Count;
+            }
+            return total;
         }
+
+        /// <summary>Takes one unit of an item, from the selected slot if it holds it. Returns an empty key if there is none.</summary>
+        public ItemKey TakeOne(ItemDefinition item)
+        {
+            int index = IndexOf(item);
+            return index >= 0 ? TakeAt(index) : default;
+        }
+
+        /// <summary>What TakeOne would return, without taking it.</summary>
+        public ItemKey Peek(ItemDefinition item)
+        {
+            int index = IndexOf(item);
+            return index >= 0 ? slots[index].Key : default;
+        }
+
+        /// <summary>Takes one unit from the selected slot. Returns an empty key if it is empty.</summary>
+        public ItemKey TakeOneSelected() => Selected.IsEmpty ? default : TakeAt(SelectedIndex);
 
         public void Select(int index)
         {
@@ -70,17 +88,32 @@ namespace MareaBaja.Core
 
         public void Cycle(int step) => Select(((SelectedIndex + step) % Size + Size) % Size);
 
-        int Fill(ItemDefinition item, int remaining, bool existingStacks)
+        int IndexOf(ItemDefinition item)
+        {
+            if (item == null) return -1;
+            if (!Selected.IsEmpty && Selected.Item == item) return SelectedIndex;
+            return Array.FindIndex(slots, slot => !slot.IsEmpty && slot.Item == item);
+        }
+
+        ItemKey TakeAt(int index)
+        {
+            var stack = slots[index];
+            slots[index] = new ItemStack(stack.Key, stack.Count - 1);
+            Changed?.Invoke();
+            return stack.Key;
+        }
+
+        int Fill(ItemKey key, int remaining, bool existingStacks)
         {
             for (int i = 0; i < Size && remaining > 0; i++)
             {
                 var slot = slots[i];
-                bool matches = existingStacks ? slot.Item == item : slot.IsEmpty;
+                bool matches = existingStacks ? !slot.IsEmpty && slot.Key.Equals(key) : slot.IsEmpty;
                 if (!matches) continue;
 
-                int moved = Math.Min(item.MaxStack - slot.Count, remaining);
+                int moved = Math.Min(key.Item.MaxStack - slot.Count, remaining);
                 if (moved <= 0) continue;
-                slots[i] = new ItemStack(item, slot.Count + moved);
+                slots[i] = new ItemStack(key, slot.Count + moved);
                 remaining -= moved;
             }
             return remaining;

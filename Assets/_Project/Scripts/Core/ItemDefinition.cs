@@ -10,18 +10,21 @@ namespace MareaBaja.Core
         [SerializeField, Min(1)] int maxStack = 10;
         [SerializeField] Color color = Color.white;
         [SerializeField] GameObject worldPrefab;
+        [SerializeField, Tooltip("Show quality and additive in the name.")] bool hasQuality;
 
         public string DisplayName => displayName;
         public int MaxStack => maxStack;
         public Color Color => color;
         public GameObject WorldPrefab => worldPrefab;
+        public bool HasQuality => hasQuality;
 
-        public void Configure(string itemName, int stackLimit, Color itemColor, GameObject prefab)
+        public void Configure(string itemName, int stackLimit, Color itemColor, GameObject prefab, bool showQuality = false)
         {
             displayName = itemName;
             maxStack = Mathf.Max(1, stackLimit);
             color = itemColor;
             worldPrefab = prefab;
+            hasQuality = showQuality;
         }
     }
 }

@@ -7,12 +7,18 @@ namespace MareaBaja.Gameplay
     {
         [SerializeField] Transform view;
         [SerializeField] PlayerInventory inventory;
+        [SerializeField] PlayerWallet wallet;
+        [SerializeField] PlayerMessages messages;
+        [SerializeField] PlayerInputReader input;
         [SerializeField] LayerMask mask = ~0;
         [SerializeField] float range = 2.4f;
         [SerializeField, Tooltip("Forgiveness for small objects.")] float assistRadius = 0.12f;
 
         public IInteractable Current { get; private set; }
         public PlayerInventory Inventory => inventory;
+        public PlayerWallet Wallet => wallet;
+        public PlayerMessages Messages => messages;
+        public PlayerInputReader Input => input;
 
         void Update() => Current = Find();
 

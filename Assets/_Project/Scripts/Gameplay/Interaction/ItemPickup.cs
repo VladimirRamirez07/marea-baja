@@ -10,31 +10,39 @@ namespace MareaBaja.Gameplay
         [SerializeField, Min(1)] int count = 1;
         [SerializeField] Transform visual;
 
+        ItemKey contents;
         bool hasRoom = true;
 
         public Transform Visual => visual;
         public ItemDefinition Item => item;
+        public ItemKey Contents => contents.IsEmpty ? item : contents;
 
         public string Prompt
         {
             get
             {
                 if (!hasRoom) return "Inventario lleno";
-                return count > 1 ? $"Recoger {item.DisplayName} x{count}" : $"Recoger {item.DisplayName}";
+                return count > 1 ? $"Recoger {Contents.DisplayName} x{count}" : $"Recoger {Contents.DisplayName}";
             }
         }
 
         public void SetCount(int value) => count = Mathf.Max(1, value);
 
+        public void SetContents(ItemKey key, int value)
+        {
+            contents = key;
+            SetCount(value);
+        }
+
         public bool CanInteract(Interactor interactor)
         {
-            hasRoom = interactor.Inventory.Hotbar.HasRoomFor(item);
+            hasRoom = interactor.Inventory.Hotbar.HasRoomFor(Contents);
             return hasRoom;
         }
 
         public void Interact(Interactor interactor)
         {
-            int left = interactor.Inventory.Hotbar.Add(item, count);
+            int left = interactor.Inventory.Hotbar.Add(Contents, count);
             if (left > 0) count = left;
             else Destroy(gameObject);
         }

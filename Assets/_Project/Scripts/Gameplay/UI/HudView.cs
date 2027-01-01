@@ -11,6 +11,11 @@ namespace MareaBaja.Gameplay
         [SerializeField] PlayerInputReader input;
         [SerializeField] PlayerInventory inventory;
         [SerializeField] Interactor interactor;
+        [SerializeField] PlayerWallet wallet;
+        [SerializeField] PlayerMessages messages;
+        [SerializeField] Objective objective;
+
+        const float MessageSeconds = 4f;
 
         struct SlotView
         {
@@ -21,7 +26,8 @@ namespace MareaBaja.Gameplay
 
         readonly SlotView[] slots = new SlotView[Hotbar.Size];
         VisualElement crosshair, prompt, pause;
-        Label promptText, itemName;
+        Label promptText, itemName, cash, message, objectiveText;
+        float messageEndsAt;
 
         void OnEnable()
         {
@@ -31,22 +37,45 @@ namespace MareaBaja.Gameplay
             promptText = root.Q<Label>("prompt-text");
             itemName = root.Q<Label>("item-name");
             pause = root.Q("pause");
+            cash = root.Q<Label>("cash");
+            message = root.Q<Label>("message");
+            objectiveText = root.Q<Label>("objective");
             BuildSlots(root.Q("hotbar"));
             inventory.Hotbar.Changed += RefreshHotbar;
+            wallet.Wallet.Changed += RefreshCash;
+            messages.Posted += ShowMessage;
             RefreshHotbar();
+            RefreshCash();
         }
 
-        void OnDisable() => inventory.Hotbar.Changed -= RefreshHotbar;
+        void OnDisable()
+        {
+            inventory.Hotbar.Changed -= RefreshHotbar;
+            wallet.Wallet.Changed -= RefreshCash;
+            messages.Posted -= ShowMessage;
+        }
 
         void Update()
         {
-            var current = input.IsPaused ? null : interactor.Current;
+            bool busy = input.IsPaused || input.Modal != null;
+            var current = busy ? null : interactor.Current;
             bool usable = current != null && current.CanInteract(interactor);
             prompt.EnableInClassList("hidden", current == null);
             prompt.EnableInClassList("prompt--blocked", current != null && !usable);
             crosshair.EnableInClassList("crosshair--active", usable);
             if (current != null) promptText.text = current.Prompt;
+            crosshair.EnableInClassList("hidden", input.Modal != null);
             pause.EnableInClassList("hidden", !input.IsPaused);
+            message.EnableInClassList("hidden", Time.time >= messageEndsAt);
+            objectiveText.text = objective.Current;
+        }
+
+        void RefreshCash() => cash.text = $"${wallet.Wallet.Cash}";
+
+        void ShowMessage(string text)
+        {
+            message.text = text;
+            messageEndsAt = Time.time + MessageSeconds;
         }
 
         void BuildSlots(VisualElement container)
@@ -80,7 +109,7 @@ namespace MareaBaja.Gameplay
                 slots[i].Swatch.style.backgroundColor = stack.IsEmpty ? Color.clear : stack.Item.Color;
                 slots[i].Count.text = stack.Count > 1 ? stack.Count.ToString() : string.Empty;
             }
-            itemName.text = hotbar.Selected.IsEmpty ? string.Empty : hotbar.Selected.Item.DisplayName;
+            itemName.text = hotbar.Selected.IsEmpty ? string.Empty : hotbar.Selected.Key.DisplayName;
         }
     }
 }
