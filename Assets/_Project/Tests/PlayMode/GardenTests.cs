@@ -16,14 +16,12 @@ namespace MareaBaja.Tests
         Interactor player;
         TownDirectory town;
         Shop vilma;
-        string folder;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            folder = SaveFile.Folder;
             SaveFile.Folder = Path.Combine(Path.GetTempPath(), "marea-baja-garden-tests");
-            SaveFile.Delete();
+            if (Directory.Exists(SaveFile.Folder)) Directory.Delete(SaveFile.Folder, true);
             yield return Open(SessionMode.NewGame);
         }
 
@@ -31,8 +29,8 @@ namespace MareaBaja.Tests
         public void TearDown()
         {
             Time.captureDeltaTime = 0f;
-            SaveFile.Delete();
-            SaveFile.Folder = folder;
+            if (Directory.Exists(SaveFile.Folder)) Directory.Delete(SaveFile.Folder, true);
+            SaveFile.Folder = null;
             GameSession.Prepare(SessionMode.Practice);
         }
 
@@ -148,10 +146,8 @@ namespace MareaBaja.Tests
             Use(pot);
             Hold(vilma.Offers.Last(o => o.item.Kind == ItemKind.Seed).item);
             Use(pot);
-            string growing = pot.Plant.IsPlanted ? pot.Prompt : string.Empty;
             pot.CanInteract(player);
-            growing = pot.Prompt;
-            StringAssert.Contains("Calabaza globo", growing);
+            StringAssert.Contains("Calabaza globo", pot.Prompt);
 
             var chest = GameObject.Find("Rented Room").GetComponentInChildren<StorageBox>();
             Hold(Sold(ToolUse.ChestExtension));
