@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -36,6 +37,20 @@ namespace MareaBaja.Gameplay
             set => Store("sensitivity", value);
         }
 
+        /// <summary>Tests read the texts in Spanish, whatever the player chose.</summary>
+        public static Language? ForcedLanguage { get; set; }
+
+        /// <summary>The first time it follows the computer.</summary>
+        public static Language Language
+        {
+            get => ForcedLanguage ?? (Language)PlayerPrefs.GetInt("language", (int)(Application.systemLanguage == SystemLanguage.Spanish ? Language.Spanish : Language.English));
+            set
+            {
+                PlayerPrefs.SetInt("language", (int)value);
+                Words.Use(Language);
+            }
+        }
+
         public static GraphicsLevel Graphics
         {
             get => (GraphicsLevel)PlayerPrefs.GetInt("graphics", (int)GraphicsLevel.High);
@@ -54,6 +69,7 @@ namespace MareaBaja.Gameplay
 
         public static void Apply()
         {
+            Words.Use(Language);
             AudioListener.volume = Volume;
             ApplyGraphics(Graphics);
         }

@@ -53,13 +53,13 @@ namespace MareaBaja.Core
         [SerializeField] ProductEffect effect;
         [SerializeField, Tooltip("What loose product becomes once bagged.")] ItemDefinition packedForm;
 
-        public string DisplayName => displayName;
+        public string DisplayName => Words.Of(displayName);
         public int MaxStack => maxStack;
         public Color Color => color;
         public GameObject WorldPrefab => worldPrefab;
         public ItemKind Kind => kind;
         public ToolUse Tool => tool;
-        public string ProductName => string.IsNullOrEmpty(productName) ? displayName : productName;
+        public string ProductName => Words.Of(string.IsNullOrEmpty(productName) ? displayName : productName);
         public float Value => value;
         public ProductEffect Effect => effect;
         public ItemDefinition PackedForm => packedForm;

@@ -33,16 +33,16 @@ namespace MareaBaja.Gameplay
             var next = hotbar.PeekWhere(IsLoose);
             if (next.IsEmpty)
             {
-                prompt = "Necesitas producto para empacar";
+                prompt = Words.Of("Necesitas producto para empacar");
                 return false;
             }
             if (hotbar.CountOf(bag) == 0)
             {
-                prompt = "Necesitas bolsas vacías";
+                prompt = Words.Of("Necesitas bolsas vacías");
                 return false;
             }
 
-            prompt = $"Empacar {next.Item.DisplayName} ({hotbar.CountOf(next.Item)})";
+            prompt = Words.Say($"Empacar {next.Item.DisplayName} ({hotbar.CountOf(next.Item)})");
             return true;
         }
 

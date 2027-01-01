@@ -21,8 +21,8 @@ namespace MareaBaja.Gameplay
         {
             get
             {
-                if (!hasRoom) return "Inventario lleno";
-                return count > 1 ? $"Recoger {Contents.DisplayName} x{count}" : $"Recoger {Contents.DisplayName}";
+                if (!hasRoom) return Words.Of("Inventario lleno");
+                return count > 1 ? Words.Say($"Recoger {Contents.DisplayName} x{count}") : Words.Say($"Recoger {Contents.DisplayName}");
             }
         }
 

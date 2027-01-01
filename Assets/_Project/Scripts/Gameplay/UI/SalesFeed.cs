@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -27,7 +28,7 @@ namespace MareaBaja.Gameplay
             var entry = new VisualElement { pickingMode = PickingMode.Ignore };
             entry.AddToClassList("sale");
             var text = new VisualElement { pickingMode = PickingMode.Ignore };
-            text.Add(NewLabel($"{sale.Seller} vendió", "sale__title"));
+            text.Add(NewLabel(Words.Say($"{sale.Seller} vendió"), "sale__title"));
             text.Add(NewLabel(sale.Detail, "sale__detail"));
             entry.Add(text);
             entry.Add(NewLabel($"+${sale.Price}", "sale__price"));

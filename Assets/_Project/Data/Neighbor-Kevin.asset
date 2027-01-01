@@ -20,12 +20,12 @@ MonoBehaviour:
   routine:
   - hour: 9
     placeId: malecon
-  - hour: 13
+  - hour: 12
     placeId: pulperia
   - hour: 15
     placeId: muelle
-  - hour: 19
-    placeId: malecon
+  - hour: 18
+    placeId: esquina
   - hour: 21
     placeId: hotel
   strangerLine: "Hello! \xBFD\xF3nde est\xE1 la... c\xF3mo se dice... la diversi\xF3n?"

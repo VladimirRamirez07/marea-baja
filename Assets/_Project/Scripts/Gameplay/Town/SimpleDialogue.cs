@@ -30,7 +30,7 @@ namespace MareaBaja.Gameplay
         public IReadOnlyList<DialogueOption> Options => options;
         public int Trust => -1;
 
-        public DialogueOption Close(string label = "Adiós") => new DialogueOption(label, true, () => input.CloseModal());
+        public DialogueOption Close(string label = null) => new DialogueOption(label ?? Words.Of("Adiós"), true, () => input.CloseModal());
 
         public void Say(string line, params DialogueOption[] answers)
         {

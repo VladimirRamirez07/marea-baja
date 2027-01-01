@@ -19,13 +19,13 @@ namespace MareaBaja.Gameplay
             law = system;
             officer = stoppedBy;
             Line = law.Town.IsCurfew
-                ? "Hay toque de queda, joven. Contra la pared y bolsillos afuera."
-                : "Lo veo nervioso. Vamos a ver qué lleva en los bolsillos.";
+                ? Words.Of("Hay toque de queda, joven. Contra la pared y bolsillos afuera.")
+                : Words.Of("Lo veo nervioso. Vamos a ver qué lleva en los bolsillos.");
 
             int bribe = LawRules.Bribe(law.CountIllegal());
-            options.Add(new DialogueOption("Cooperar", true, () => Cooperate(1f)));
-            options.Add(new DialogueOption($"Ofrecerle ${bribe} para el café", law.Player.Wallet.Wallet.Cash >= bribe, () => Bribe(bribe, UnityEngine.Random.value)));
-            options.Add(new DialogueOption("Salir corriendo", true, Run));
+            options.Add(new DialogueOption(Words.Of("Cooperar"), true, () => Cooperate(1f)));
+            options.Add(new DialogueOption(Words.Say($"Ofrecerle ${bribe} para el café"), law.Player.Wallet.Wallet.Cash >= bribe, () => Bribe(bribe, UnityEngine.Random.value)));
+            options.Add(new DialogueOption(Words.Of("Salir corriendo"), true, Run));
         }
 
         public event Action Changed;
@@ -54,10 +54,10 @@ namespace MareaBaja.Gameplay
             if (roll < LawRules.BribeChance)
             {
                 law.Charge(amount);
-                Finish("Yo no vi nada, usted no vio nada. Circule.");
+                Finish(Words.Of("Yo no vi nada, usted no vio nada. Circule."));
                 return;
             }
-            Cooperate(1.5f, "¿Me está ofreciendo un soborno? ");
+            Cooperate(1.5f, Words.Of("¿Me está ofreciendo un soborno? "));
         }
 
         void Cooperate(float fineFactor, string intro = "")
@@ -66,15 +66,15 @@ namespace MareaBaja.Gameplay
             if (taken > 0)
             {
                 int fine = law.Charge(Mathf.RoundToInt(LawRules.SearchFine(law.Player.Wallet.Wallet.Cash) * fineFactor));
-                Finish($"{intro}Esto se queda conmigo. Y son ${fine} de multa.");
+                Finish(Words.Say($"{intro}Esto se queda conmigo. Y son ${fine} de multa."));
             }
             else if (law.Town.IsCurfew)
             {
-                Finish($"{intro}Está limpio, pero son ${law.Charge(LawRules.CurfewFine)} por andar a esta hora. Directo a su casa.");
+                Finish(Words.Say($"{intro}Está limpio, pero son ${law.Charge(LawRules.CurfewFine)} por andar a esta hora. Directo a su casa."));
             }
             else
             {
-                Finish(intro.Length > 0 ? $"{intro}Tiene suerte de estar limpio." : "Mmm. Todo en orden. Circule.");
+                Finish(intro.Length > 0 ? Words.Say($"{intro}Tiene suerte de estar limpio.") : Words.Of("Mmm. Todo en orden. Circule."));
             }
         }
 
@@ -90,7 +90,7 @@ namespace MareaBaja.Gameplay
             resolved = true;
             Line = line;
             options.Clear();
-            options.Add(new DialogueOption("Entendido", true, () => law.Player.Input.CloseModal()));
+            options.Add(new DialogueOption(Words.Of("Entendido"), true, () => law.Player.Input.CloseModal()));
             Changed?.Invoke();
         }
 

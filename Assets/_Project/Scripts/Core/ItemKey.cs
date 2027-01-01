@@ -32,7 +32,7 @@ namespace MareaBaja.Core
                 if (Item == null) return string.Empty;
                 // Leaves of the garden only say their quality when it is special.
                 if (!Item.IsProduct) return Quality == Quality.Good ? Item.DisplayName : $"{Item.DisplayName} ({QualityName(Quality)})";
-                string mix = Additive != null ? $" con {Additive.DisplayName}" : string.Empty;
+                string mix = Additive != null ? Words.Say($" con {Additive.DisplayName}") : string.Empty;
                 return $"{Item.DisplayName}{mix} ({QualityName(Quality)})";
             }
         }
@@ -42,9 +42,9 @@ namespace MareaBaja.Core
 
         public static string QualityName(Quality quality) => quality switch
         {
-            Quality.Low => "floja",
-            Quality.Excellent => "excelente",
-            _ => "buena"
+            Quality.Low => Words.Of("floja"),
+            Quality.Excellent => Words.Of("excelente"),
+            _ => Words.Of("buena")
         };
 
         public static implicit operator ItemKey(ItemDefinition item) => new ItemKey(item);

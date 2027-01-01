@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 
 namespace MareaBaja.Gameplay
@@ -12,7 +13,7 @@ namespace MareaBaja.Gameplay
 
         [SerializeField] TownDirectory town;
 
-        public string Prompt => IsBedtime ? "Dormir hasta las 7:00" : IsNapTime ? "Descansar hasta que anochezca (18:30)" : "Podrás dormir desde las 20:00";
+        public string Prompt => IsBedtime ? Words.Of("Dormir hasta las 7:00") : IsNapTime ? Words.Of("Descansar hasta que anochezca (18:30)") : Words.Of("Podrás dormir desde las 20:00");
 
         bool IsBedtime => town.Clock.Hour >= EarliestBedtime || town.Clock.Hour < WakeUpHour - 1f;
         bool IsNapTime => town.Clock.Hour >= EarliestNap && town.Clock.Hour < Dusk - 0.5f;
@@ -24,7 +25,7 @@ namespace MareaBaja.Gameplay
             bool nap = !IsBedtime;
             TownAudio.Play(nap ? Sound.Sleep : Sound.Morning, 0.7f);
             town.SkipTime(town.Clock.MinutesUntil(nap ? Dusk : WakeUpHour));
-            interactor.Messages.Post(nap ? "Ya anocheció" : $"Día {town.Clock.Day}");
+            interactor.Messages.Post(nap ? Words.Of("Ya anocheció") : Words.Say($"Día {town.Clock.Day}"));
         }
     }
 }

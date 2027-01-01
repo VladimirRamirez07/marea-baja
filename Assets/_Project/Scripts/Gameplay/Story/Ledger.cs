@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 
 namespace MareaBaja.Gameplay
@@ -10,7 +11,7 @@ namespace MareaBaja.Gameplay
 
         Collider trigger;
 
-        public string Prompt => "Tomar el cuaderno";
+        public string Prompt => Words.Of("Tomar el cuaderno");
 
         public void Configure(StoryDirector director, GameObject book)
         {

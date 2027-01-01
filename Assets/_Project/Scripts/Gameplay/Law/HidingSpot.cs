@@ -15,7 +15,7 @@ namespace MareaBaja.Gameplay
         public Vector3 EntryPosition => entryPosition;
 
         public bool UsesCursor => false;
-        public string Prompt => label;
+        public string Prompt => Core.Words.Of(label);
 
         public void Configure(string prompt, Transform seat)
         {

@@ -56,10 +56,10 @@ namespace MareaBaja.Gameplay
 
         static string Feedback(float score)
         {
-            if (score < 0f) return "Detén la aguja en la franja clara";
-            if (score >= 1f) return "Perfecto";
-            if (score >= 0.75f) return "Bien";
-            return score > 0f ? "Casi" : "Fuera";
+            if (score < 0f) return Words.Of("Detén la aguja en la franja clara");
+            if (score >= 1f) return Words.Of("Perfecto");
+            if (score >= 0.75f) return Words.Of("Bien");
+            return score > 0f ? Words.Of("Casi") : Words.Of("Fuera");
         }
     }
 }

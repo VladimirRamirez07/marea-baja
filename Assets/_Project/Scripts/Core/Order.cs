@@ -22,7 +22,7 @@ namespace MareaBaja.Core
         public int Reward { get; }
         public double Deadline { get; }
 
-        public string Summary => Additive != null ? $"{Count} {Product.ProductName} con {Additive.DisplayName}" : $"{Count} {Product.ProductName}, como sea";
+        public string Summary => Additive != null ? Words.Say($"{Count} {Product.ProductName} con {Additive.DisplayName}") : Words.Say($"{Count} {Product.ProductName}, como sea");
 
         public bool Accepts(ItemKey key) =>
             key.Item == Product && key.Quality != Quality.Low && (Additive == null || key.Additive == Additive);

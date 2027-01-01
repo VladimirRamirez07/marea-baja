@@ -271,6 +271,7 @@ Todos los clientes sueltan humo, quedan con los ojos rojos y caminan más lento 
 ### Vida en la calle (Fase 7)
 
 - **Calles con reglas:** la gente prefiere la acera y cruza por los pasos peatonales. Si alguien corre, toma el camino más corto.
+- **Sitio propio:** en cada lugar hay varios puntos para estar de pie y cada vecino ocupa uno distinto. Cada rato cambia de punto, y no todos salen a la misma hora.
 - **Charlas:** dos vecinos que se encuentran se detienen, se miran y conversan. Lo que dicen aparece en un globo si el jugador está cerca.
 - **El jugador:** los conocidos saludan y reclaman su pedido. También avisan si lleva producto en la mano. Un desconocido desconfía de quien anda agachado, y quien recibe un empujón se queja.
 - **Persecuciones:** los desconocidos huyen. Los amigos se quedan y animan a correr.

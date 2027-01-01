@@ -199,13 +199,16 @@ namespace MareaBaja.Gameplay
             chatAt = Time.time + Random.Range(5f, 12f);
             foreach (var other in Everyone)
             {
-                if (other == this || !other.IsFree || (other.transform.position - transform.position).sqrMagnitude > ChatDistance * ChatDistance) continue;
+                if (other == this || !other.IsFree || IsInTheStreet || other.IsInTheStreet || (other.transform.position - transform.position).sqrMagnitude > ChatDistance * ChatDistance) continue;
                 chat = other.chat = new Chat { First = this, Second = other, NextAt = Time.time + 0.7f, Lines = SmallTalk.Pick(Dice, Town.IsRaining, Town.Clock.Hour > 19f) };
                 if (Random.value < 0.5f) animator.Wave();
                 return true;
             }
             return false;
         }
+
+        /// <summary>Nobody stops to talk in front of a car.</summary>
+        bool IsInTheStreet => NavMesh.SamplePosition(transform.position, out var ground, 0.5f, NavMesh.AllAreas) && (ground.mask & ((1 << Streets.Road) | (1 << Streets.Crossing))) != 0;
 
         bool IsFree => chat == null && !isFleeing && !self.IsIndoors && !self.IsTalking && Time.time >= attendUntil && Time.time >= chatAt - 8f;
 
@@ -298,12 +301,10 @@ namespace MareaBaja.Gameplay
         /// <summary>Nobody stands like a statue for hours.</summary>
         void Stroll()
         {
-            strollAt = Time.time + Random.Range(14f, 42f);
+            strollAt = Time.time + Random.Range(12f, 38f);
             if (!self.IsAtPlace || isSheltered) return;
-            var step = Random.insideUnitCircle * 2.4f;
-            self.TurnABit(Random.Range(-70f, 70f));
-            if (Random.value < 0.3f) return;
-            if (NavMesh.SamplePosition(self.Spot + new Vector3(step.x, 0f, step.y), out var hit, 0.6f, Streets.SafeMask)) self.Visit(hit.position);
+            if (Random.value < 0.6f) self.ChangeSpot();
+            else self.TurnABit(Random.Range(-70f, 70f));
         }
 
         static string Any(string[] lines) => lines[Random.Range(0, lines.Length)];

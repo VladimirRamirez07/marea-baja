@@ -88,6 +88,7 @@ namespace MareaBaja.Gameplay
         /// <summary>Says something in the street, with voice and a line of text over the head.</summary>
         public void Say(string line)
         {
+            line = Words.Of(line);
             Speak(line);
             chattersUntil = Time.time + Mathf.Min(SecondsFor(line) * 0.7f, 2f);
             Said?.Invoke(this, line);

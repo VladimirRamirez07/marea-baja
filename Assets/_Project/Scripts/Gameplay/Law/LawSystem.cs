@@ -67,7 +67,7 @@ namespace MareaBaja.Gameplay
             if (town.IsCurfew != wasCurfew)
             {
                 wasCurfew = town.IsCurfew;
-                player.Messages.Post(wasCurfew ? "Toque de queda: que no te vean en la calle" : "Terminó el toque de queda");
+                player.Messages.Post(wasCurfew ? Words.Of("Toque de queda: que no te vean en la calle") : Words.Of("Terminó el toque de queda"));
             }
             if (IsBusy) return;
             UpdateEscape();
@@ -90,7 +90,7 @@ namespace MareaBaja.Gameplay
             IsWanted = false;
             EscapeLeft = LawRules.EscapeSeconds;
             Suspicion = 0f;
-            player.Messages.Post("La policía te perdió la pista");
+            player.Messages.Post(Words.Of("La policía te perdió la pista"));
         }
 
         void UpdateSuspicion()
@@ -119,7 +119,7 @@ namespace MareaBaja.Gameplay
                 if (showsProduct && !explainedHands)
                 {
                     explainedHands = true;
-                    player.Messages.Post($"Te ven el producto. Pulsa {player.Inventory.Hotbar.SelectedIndex + 1} para guardarlo");
+                    player.Messages.Post(Words.Say($"Te ven el producto. Pulsa {player.Inventory.Hotbar.SelectedIndex + 1} para guardarlo"));
                 }
                 rate = LawRules.SuspicionRate(town.IsCurfew, showsProduct, Motor.IsSprinting, Motor.IsCrouching, nearest);
                 if (rate > 0f && player.Enterprise.HasLookout) rate *= LookoutFactor;

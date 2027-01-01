@@ -56,13 +56,33 @@ namespace MareaBaja.Tests
         public IEnumerator WalksToTheNextPlaceWhenTheHourChanges()
         {
             var nico = Find("Nico");
-            Assert.Less(Vector3.Distance(nico.transform.position, town.FindPlace("muelle").transform.position), 3f);
+            Assert.Less(Vector3.Distance(nico.transform.position, town.FindPlace("muelle").transform.position), 11f);
             town.Clock.Advance(town.Clock.MinutesUntil(11f) + 1d);
 
             float limit = Time.time + 80f;
             var target = town.FindPlace("pulperia").transform.position;
-            while (Time.time < limit && Vector3.Distance(nico.transform.position, target) > 2.5f) yield return null;
-            Assert.Less(Vector3.Distance(nico.transform.position, target), 2.5f);
+            while (Time.time < limit && Vector3.Distance(nico.transform.position, target) > 10f) yield return null;
+            Assert.Less(Vector3.Distance(nico.transform.position, target), 10f);
+        }
+
+        [UnityTest]
+        public IEnumerator PeopleDoNotPileUp()
+        {
+            foreach (var place in Object.FindObjectsByType<Place>(FindObjectsSortMode.None).Where(p => !p.IsIndoors)) Assert.GreaterOrEqual(place.Spots.Count, 5, place.Id);
+            // Several days, because the spots are chosen by chance.
+            for (int day = 0; day < 6; day++) foreach (float hour in new[] { 8.5f, 10.5f, 12.6f, 15.5f, 18.5f, 19.5f })
+            {
+                town.SkipTime(town.Clock.MinutesUntil(hour));
+                yield return null;
+                yield return null;
+                var outside = town.Neighbors.Where(n => !n.IsIndoors).ToArray();
+                foreach (var one in outside)
+                {
+                    var near = outside.Where(other => other != one).OrderBy(other => Vector3.Distance(one.transform.position, other.transform.position)).First();
+                    Assert.Greater(Vector3.Distance(one.Spot, near.Spot), 2f, $"Spots of {one.name} and {near.name}, day {day} at {hour}");
+                    Assert.Greater(Vector3.Distance(one.transform.position, near.transform.position), 1.5f, $"{one.name} and {near.name}, day {day} at {hour}");
+                }
+            }
         }
 
         [UnityTest]

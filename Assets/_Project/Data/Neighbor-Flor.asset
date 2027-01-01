@@ -23,7 +23,7 @@ MonoBehaviour:
   - hour: 9
     placeId: esquina
   - hour: 12
-    placeId: pulperia
+    placeId: plaza
   - hour: 16
     placeId: malecon
   - hour: 20

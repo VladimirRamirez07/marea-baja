@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 
 namespace MareaBaja.Gameplay
@@ -6,7 +7,7 @@ namespace MareaBaja.Gameplay
     {
         [SerializeField] Light target;
 
-        public string Prompt => target.enabled ? "Apagar la luz" : "Encender la luz";
+        public string Prompt => target.enabled ? Words.Of("Apagar la luz") : Words.Of("Encender la luz");
 
         public bool CanInteract(Interactor interactor) => true;
 

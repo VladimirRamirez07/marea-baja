@@ -22,7 +22,7 @@ namespace MareaBaja.Gameplay
                 {
                     if (neighbor.Order != null && (urgent == null || neighbor.Order.Deadline < urgent.Order.Deadline)) urgent = neighbor;
                 }
-                if (urgent != null) text += $"\nPedido de {urgent.Profile.displayName}: {urgent.Order.Summary}, antes de las {GameClock.Format(urgent.Order.Deadline)}";
+                if (urgent != null) text += Words.Say($"\nPedido de {urgent.Profile.displayName}: {urgent.Order.Summary}, antes de las {GameClock.Format(urgent.Order.Deadline)}");
                 return text;
             }
         }
@@ -32,10 +32,10 @@ namespace MareaBaja.Gameplay
             get
             {
                 var hotbar = player.Inventory.Hotbar;
-                if (Has(ItemKind.Packed)) return "Negocio: vende a los vecinos";
-                if (Has(ItemKind.Loose)) return HasBags(hotbar) ? "Negocio: empaca en la prensa de tu cuarto" : "Negocio: compra bolsas en la pulpería";
-                if (Has(ItemKind.Ingredient)) return "Negocio: mezcla en la olla de tu cuarto";
-                return Shop.IsBroke(player) ? "Negocio: pídele fiado a Doña Mirna" : "Negocio: consigue alga en tu mesa o en la pulpería";
+                if (Has(ItemKind.Packed)) return Words.Of("Negocio: vende a los vecinos");
+                if (Has(ItemKind.Loose)) return HasBags(hotbar) ? Words.Of("Negocio: empaca en la prensa de tu cuarto") : Words.Of("Negocio: compra bolsas en la pulpería");
+                if (Has(ItemKind.Ingredient)) return Words.Of("Negocio: mezcla en la olla de tu cuarto");
+                return Shop.IsBroke(player) ? Words.Of("Negocio: pídele fiado a Doña Mirna") : Words.Of("Negocio: consigue alga en tu mesa o en la pulpería");
 
                 bool Has(ItemKind kind) => hotbar.CountWhere(key => key.Item.Kind == kind) > 0;
             }

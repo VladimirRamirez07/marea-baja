@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MareaBaja.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -80,8 +81,8 @@ namespace MareaBaja.Gameplay
             for (int i = 0; i < rows.Count; i++)
             {
                 rows[i].SetEnabled(shop.CanBuy(i));
-                if (shop.IsLocked(i)) rows[i].Q<Label>(className: "offer__price").text = "Pronto";
-                if (shop.IsSoldOut(i)) rows[i].Q<Label>(className: "offer__price").text = "Comprada";
+                if (shop.IsLocked(i)) rows[i].Q<Label>(className: "offer__price").text = Words.Of("Pronto");
+                if (shop.IsSoldOut(i)) rows[i].Q<Label>(className: "offer__price").text = Words.Of("Comprada");
             }
         }
     }

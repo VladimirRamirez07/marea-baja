@@ -1,0 +1,621 @@
+# Spanish text, tab, English text. The Spanish side is the key and must match the code or the data exactly.
+# Items
+Sirope	Syrup
+Menta	Mint
+Coco rallado	Shredded coconut
+Bolsas vacías	Empty bags
+Alga luminosa	Glowing seaweed
+Cristal de arrecife	Reef crystal
+Sal de tormenta	Storm salt
+Semilla lunar	Moon seed
+Hoja lunar	Moon leaf
+Pétalo burbuja	Bubble petal
+Espina de brasa	Ember thorn
+Pulpa de globo	Balloon pulp
+Semilla burbuja	Bubble seed
+Semilla de brasa	Ember seed
+Semilla de globo	Balloon seed
+Brisa	Breeze
+Coral	Coral
+Trueno	Thunder
+Bruma	Mist
+Espuma	Foam
+Brasa	Ember
+Globo	Balloon
+Bolsita de Brisa	Bag of Breeze
+Bolsita de Coral	Bag of Coral
+Bolsita de Trueno	Bag of Thunder
+Bolsita de Bruma	Bag of Mist
+Bolsita de Espuma	Bag of Foam
+Bolsita de Brasa	Bag of Ember
+Bolsita de Globo	Bag of Balloon
+Abono	Fertilizer
+Acelerador	Growth booster
+Regador automático	Automatic sprinkler
+Kit de secador	Drying rack kit
+Ampliación de baúl	Chest extension
+floja	weak
+buena	good
+excelente	excellent
+ con {0}	 with {0}
+{0} {1} con {2}	{0} {1} with {2}
+{0} {1}, como sea	{0} {1}, any kind
+# Plants
+Hierba lunar	Moon herb
+Flor burbuja	Bubble flower
+Cactus brasa	Ember cactus
+Calabaza globo	Balloon pumpkin
+Instalar regador automático	Install automatic sprinkler
+Abonar {0} (mejor calidad)	Fertilize {0} (better quality)
+Acelerar {0} (crece la mitad, baja la calidad)	Boost {0} (grows halfway, lower quality)
+Sembrar {0}	Plant {0}
+Necesitas una semilla (las vende Vilma, en la ferretería)	You need a seed (Vilma sells them at the hardware store)
+Cosechar {0}	Harvest {0}
+, abonada	, fertilized
+, acelerada	, boosted
+Regar ({0})	Water ({0})
+{0}, se riega sola	{0}, waters itself
+{0}, tiene agua	{0}, has water
+Regador instalado. Esta maceta ya no se seca	Sprinkler installed. This pot will never dry out
+Sembrada. El regador se encarga del agua	Planted. The sprinkler takes care of the water
+Sembrada. Ahora necesita agua	Planted. Now it needs water
++{0} {1}. Nueva receta en tu olla	+{0} {1}. New recipe for your pot
+Armar el secador	Build the drying rack
+Aquí cabe un secador (lo vende Vilma, en la ferretería)	A drying rack fits here (Vilma sells it at the hardware store)
+Recoger {0} hojas secas	Collect {0} dried leaves
+Secando {0} hojas: faltan {1} h {2} min	Drying {0} leaves: {1} h {2} min left
+Colgar {0} hojas (mejoran de calidad)	Hang {0} leaves (their quality improves)
+Secador: trae hojas que no sean excelentes	Drying rack: bring leaves that are not excellent yet
+Secador listo. Las hojas colgadas suben de calidad	Drying rack ready. Leaves that hang here get better
++{0} hojas secas	+{0} dried leaves
+# Work
+1 {0} en la calle	1 {0} on the street
+1 {0} a {1}	1 {0} to {1}
+Tu gente vendió {0} por ${1}	Your crew sold {0} for ${1}
+negocios +${0}	businesses +${0}
+sueldos -${0}	wages -${0}
+sin pago no trabaja: {0}	not working until paid: {0}
+{0}: ojo, {1} anda cerca	{0}: heads up, {1} is close by
+{0}: +${1} al día en el banco	{0}: +${1} a day into the bank
+{0} es territorio de Los Cangrejos	{0} belongs to Los Cangrejos
+Comprar {0} por ${1}	Buy {0} for ${1}
+{0}: ${1} en el banco (tienes ${2})	{0}: ${1} from the bank (you have ${2})
+{0} ahora es tuya	{0} is yours now
+Lavandería Espuma	Espuma Laundry
+Soda El Ancla	El Ancla Diner
+Pescadería del Muelle	Pier Fish Market
+{0} con {1}	{0} with {1}
+Necesitas {0}	You need {0}
+Mezclar {0}	Mix {0}
+Mezclar	Mix
+Olla	Pot
+Nada por ahora	Nothing for now
+¿Qué preparas?	What are you making?
+\nPedido de {0}: {1}, antes de las {2}	\nOrder from {0}: {1}, before {2}
+Negocio: vende a los vecinos	Business: sell to the neighbors
+Negocio: empaca en la prensa de tu cuarto	Business: bag it at the press in your room
+Negocio: compra bolsas en la pulpería	Business: buy bags at the corner store
+Negocio: mezcla en la olla de tu cuarto	Business: mix at the pot in your room
+Negocio: pídele fiado a Doña Mirna	Business: ask Doña Mirna for credit
+Negocio: consigue alga en tu mesa o en la pulpería	Business: get seaweed from your table or the corner store
+Necesitas producto para empacar	You need product to bag
+Necesitas bolsas vacías	You need empty bags
+Empacar {0} ({1})	Bag {0} ({1})
+ del banco	 from the bank
+{0} {1} por ${2}{3}	{0} {1} for ${2}{3}
+{0}: ${1}{2} (tienes ${3})	{0}: ${1}{2} (you have ${3})
+{0}: ya tienes la llave	{0}: you have the key now
+Comprar	Buy
+Alquilar	Rent
+Cuarto de cultivo	Grow room
+Bodega de ladrillo	Brick warehouse
+Cuarto 5 del motel	Motel room 5
+Olla grande: 3 dosis por mezcla	Big pot: 3 doses per mix
+Comprar a {0}	Buy from {0}
+{0} te fía un poco para que arranques	{0} gives you a little credit to get started
+Pronto	Soon
+Comprada	Owned
+vendedor	dealer
+productora	producer
+vigilante	lookout
+Aquí está lo tuyo.	Here you go.
+Fresquito, recién empacado.	Fresh, just bagged.
+Cortesía de la casa. Bueno, no.	On the house. Well, no.
+Teo manda saludos.	Teo says hi.
+# Things
+Usar el cajero	Use the cash machine
+Dormir hasta las 7:00	Sleep until 7:00
+Descansar hasta que anochezca (18:30)	Rest until nightfall (18:30)
+Podrás dormir desde las 20:00	You can sleep from 20:00
+Ya anocheció	Night has fallen
+Día {0}	Day {0}
+Cerrar puerta	Close door
+Abrir puerta	Open door
+Inventario lleno	Inventory full
+Recoger {0} x{1}	Pick up {0} x{1}
+Recoger {0}	Pick up {0}
+Apagar la luz	Turn off the light
+Encender la luz	Turn on the light
+Apagar la radio	Turn off the radio
+Encender la radio	Turn on the radio
+Bajar la cortina	Lower the shutter
+Subir la cortina	Raise the shutter
+Abrir baúl	Open chest
+Ampliar baúl al doble	Double the size of the chest
+Ahora caben {0} cosas distintas	Now it holds {0} different things
+Esconderse bajo la lancha	Hide under the boat
+Esconderse en el contenedor	Hide in the dumpster
+# Police
+Sargento Obando	Sergeant Obando
+Cadete Rojas	Cadet Rojas
+Oficial Mena	Officer Mena
+Oficial Brenes	Officer Brenes
+Oficial Solís	Officer Solís
+Cabo Cruz	Corporal Cruz
+Te quitaron {0} productos	They took {0} products from you
+Te quitaron 1 producto	They took 1 product from you
+No llevabas nada encima	You had nothing on you
+{0} y pagaste ${1} de multa. Lo que está en tu baúl sigue a salvo.	{0} and you paid a ${1} fine. What is in your chest is still safe.
+Volver a casa	Go home
+Arrestado	Arrested
+No conoces a quien vive aquí	You do not know who lives here
+Tocar la puerta de {0}	Knock on {0}'s door
+{0} no está en casa	{0} is not home
+Toque de queda: que no te vean en la calle	Curfew: do not let them see you outside
+Terminó el toque de queda	The curfew is over
+La policía te perdió la pista	The police lost your trail
+Te ven el producto. Pulsa {0} para guardarlo	They can see the product. Press {0} to put it away
+Hablar con {0}	Talk to {0}
+{0}: ¡Alto ahí!	{0}: Stop right there!
+{0}: Un momento, joven. Registro.	{0}: One moment, kid. Search.
+Hay toque de queda, joven. Contra la pared y bolsillos afuera.	There is a curfew, kid. Against the wall and empty your pockets.
+Lo veo nervioso. Vamos a ver qué lleva en los bolsillos.	You look nervous. Let's see what is in those pockets.
+Cooperar	Cooperate
+Ofrecerle ${0} para el café	Offer ${0} for a coffee
+Salir corriendo	Run away
+Yo no vi nada, usted no vio nada. Circule.	I saw nothing, you saw nothing. Move along.
+¿Me está ofreciendo un soborno? 	Are you offering me a bribe? 
+{0}Esto se queda conmigo. Y son ${1} de multa.	{0}This stays with me. And that is a ${1} fine.
+{0}Está limpio, pero son ${1} por andar a esta hora. Directo a su casa.	{0}You are clean, but it is ${1} for being out at this hour. Straight home.
+{0}Tiene suerte de estar limpio.	{0}Lucky for you, you are clean.
+Mmm. Todo en orden. Circule.	Hmm. All in order. Move along.
+Entendido	Understood
+Te están buscando	They are looking for you
+Te persiguen	They are chasing you
+Te van a registrar	They want to search you
+Sospechan de ti	They suspect you
+Te observan	They are watching you
+Toque de queda   	Curfew   
+# Menu
+Continuar	Continue
+Día {0}, {1}   {2}   ${3}	Day {0}, {1}   {2}   ${3}
+Nueva partida	New game
+¿Empezar de nuevo?	Start over?
+La partida guardada se va a reemplazar.	The saved game will be replaced.
+Sí, empezar de nuevo	Yes, start over
+Opciones	Options
+Controles	Controls
+Salir	Quit
+Pausa	Pause
+Seguir jugando	Keep playing
+Guardar y volver al menú	Save and return to menu
+No se pudo guardar	The game could not be saved
+Revisa que haya espacio en el disco.	Check that there is space on the disk.
+Salir sin guardar	Leave without saving
+El juego se guarda solo.	The game saves by itself.
+Volumen general	Master volume
+Música del menú	Menu music
+Velocidad del mouse	Mouse speed
+Gráficos	Graphics
+Baja	Low
+Media	Medium
+Alta	High
+Pantalla completa	Full screen
+Sí	Yes
+No	No
+Volver	Back
+Si el juego va lento, baja los gráficos.	If the game runs slowly, lower the graphics.
+Moverse	Move
+Correr	Sprint
+Saltar	Jump
+Espacio	Space
+Agacharse	Crouch
+Interactuar	Interact
+Soltar objeto	Drop item
+Teléfono	Phone
+Linterna	Flashlight
+Inventario	Inventory
+1 a 8	1 to 8
+No, volver	No, go back
+Partida guardada	Game saved
+Cargando Puerto Calma	Loading Puerto Calma
+# Layout
+Escondido. Mueve el mouse para mirar y pulsa E para salir.	Hidden. Move the mouse to look around and press E to get out.
+Clic o E	Click or E
+Cerrar (Esc)	Close (Esc)
+Clic o tecla de número para comprar	Click or press a number key to buy
+1 Pedidos	1 Orders
+2 Contactos	2 Contacts
+3 Negocio	3 Business
+4 Mapa	4 Map
+Baúl	Chest
+Lo que llevas	What you carry
+Clic para elegir cuántas mover. Shift + clic las mueve todas.	Click to choose how many to move. Shift + click moves them all.
+Mitad	Half
+Todas	All
+Cancelar	Cancel
+Cajero Banco Litoral	Banco Litoral cash machine
+Escribe la cifra o usa los botones. Lo que está en el banco no te lo quitan.	Type the amount or use the buttons. Nobody can take what is in the bank.
+En el banco	In the bank
+En el baúl	In the chest
+Depositar	Deposit
+Retirar	Withdraw
+Guardar	Store
+Sacar	Take
+Llevar	Take
+En la mano: ${0}	In hand: ${0}
+{0} todo (${1})	{0} all (${1})
+¿Cuántas guardas?	How many do you store?
+¿Cuántas te llevas?	How many do you take?
+{0} {1} de {2}	{0} {1} of {2}
+{0}{1}   Día {2}   {3}	{0}{1}   Day {2}   {3}
+Manos vacías	Empty hands
+Detén la aguja en la franja clara	Stop the needle on the light band
+Perfecto	Perfect
+Bien	Good
+Casi	Almost
+Fuera	Miss
+# Phone
+Día {0}   {1}	Day {0}   {1}
+{0}, antes de las {1}	{0}, before {1}
+No hay pedidos por ahora	No orders for now
+Le gusta: {0}	Likes: {0}
+Queda 1 vecino por conocer	1 neighbor left to meet
+Quedan {0} vecinos por conocer	{0} neighbors left to meet
+{0}   (ver {1})	{0}   (see {1})
+Tuyo	Yours
+En venta	For sale
+Pedido	Order
+Vecino	Neighbor
+Tienda	Shop
+Cajero	Cash machine
+Cartel	Poster
+Banco	Bank
+A salvo de la policía	Safe from the police
+Ventas totales	Total sales
++${0} al día	+${0} a day
+-${0} al día	-${0} a day
+No trabaja hasta que le pagues	Not working until you pay
+Últimas ventas de tu gente	Latest sales of your crew
+Influencia {0}%	Influence {0}%
+{0} vendió	{0} sold
+# Places
+Calle Central	Main Street
+Plaza Central	Central Plaza
+El Mirador	The Lookout
+El Astillero	The Shipyard
+El Malecón	The Seafront
+El Muelle	The Pier
+El Centro	Downtown
+Las Bodegas	The Warehouses
+El Motel	The Motel
+Comisaría	Police Station
+Las Casitas	The Cottages
+Puente del Río Viejo	Old River Bridge
+Centro de Ladrillal	Downtown Ladrillal
+el astillero	the shipyard
+el billar	the pool hall
+el callejón	the alley
+el hotel	the hotel
+el malecón	the seafront
+el mercado	the market
+el mirador	the lookout
+el muelle	the pier
+el parque	the park
+el puente	the bridge
+la casa de empeño	the pawn shop
+la esquina de Las Casitas	the corner by The Cottages
+la esquina	the corner
+la ferretería	the hardware store
+la parada de Ladrillal	the Ladrillal bus stop
+la parada de bus	the bus stop
+la parada de taxis	the taxi stand
+la piscina del motel	the motel pool
+la playa	the beach
+la plaza	the plaza
+la pulpería	the corner store
+la tienda 24 horas	the 24 hour store
+las bodegas	the warehouses
+su apartamento	their apartment
+su casa	home
+su cuarto del motel	their motel room
+En casa	At home
+Va hacia {0}	On the way to {0}
+En {0}	At {0}
+No hay bus hasta las 5:00	No bus until 5:00
+El chofer no quiere problemas con la policía	The driver wants no trouble with the police
+Tomar el bus	Take the bus
+Parada {0}	Bus stop: {0}
+Mejor camino	I'd rather walk
+¿A dónde vamos?	Where to?
+# Story
+Arrancar cartel de Los Cangrejos	Tear down the poster of Los Cangrejos
+Cartel de Los Cangrejos	Poster of Los Cangrejos
+Tomar el cuaderno	Take the ledger
+Habla con Chispa en el callejón	Talk to Chispa in the alley
+Págale ${0} a Tenaza, en la entrada del muelle, antes de que acabe el día {1}	Pay Tenaza ${0} at the entrance of the pier before day {1} ends
+Quítale el malecón a Los Cangrejos: arranca carteles y vende por allá (influencia {0}%, meta {1}%)	Take the seafront from Los Cangrejos: tear down posters and sell over there (influence {0}%, goal {1}%)
+Habla con Chispa	Talk to Chispa
+Compra un negocio de fachada y contrata a alguien con Chispa	Buy a front business and hire someone through Chispa
+Roba los cuadernos del muelle de noche, sin que te vean ({0}/{1})	Steal the ledgers from the pier at night without being seen ({0}/{1})
+Decide: entrega los cuadernos al Sargento Obando o véndeselos a Tenaza	Decide: hand the ledgers to Sergeant Obando or sell them to Tenaza
+Chispa: Teo, ya llegaste. Búscame en el callejón, es urgente	Chispa: Teo, you made it. Find me in the alley, it's urgent
+Tenaza: se te pasó el plazo. Ahora son ${0}	Tenaza: you missed the deadline. Now it is ${0}
+¿Qué era tan urgente?	What was so urgent?
+Lo que te dejó tu tío no es una herencia, es una deuda con Los Cangrejos: ${0}. Tenaza cobra en la entrada del muelle y tienes hasta el día {1}. Por suerte también te dejó la olla.	What your uncle left you is not an inheritance, it's a debt to Los Cangrejos: ${0}. Tenaza collects at the entrance of the pier and you have until day {1}. Luckily he also left you the pot.
+¿Cómo saco a Los Cangrejos?	How do I get rid of Los Cangrejos?
+Que la gente vea que no mandan. Arranca sus carteles rojos, hay cinco por el pueblo y te los marqué en el mapa. Y vende cerca del mar.	Show people they are not in charge. Tear down their red posters, there are five around town and I marked them on your map. And sell near the sea.
+Ya tenemos negocio. ¿Qué sigue?	We have a business. What's next?
+Lo grande. En el muelle guardan tres cuadernos con todas sus cuentas. Ve de noche, agachado y detrás de los guardias. Si los consigues, son tuyos.	The big one. They keep three ledgers with all their accounts on the pier. Go at night, crouched and behind the guards. Get them and you own them.
+Necesito gente	I need people
+{0} ya trabaja contigo	{0} already works for you
+{0}, {1} (${2} y ${3} al día)	{0}, {1} (${2} and ${3} a day)
+{0} ahora trabaja contigo	{0} works for you now
+Mejor otro tema	Let's talk about something else
+Conozco gente de confianza. Usan lo que dejes en tu baúl y cobran a las 7 de la mañana.	I know people you can trust. They use what you leave in your chest and get paid at 7 in the morning.
+Este muelle tiene dueño. Circula, mirón.	This pier has an owner. Move along, nosy.
+Tú eres el sobrino. Tu tío nos debía ${0}. ¿Los traes?	You're the nephew. Your uncle owed us ${0}. Got it?
+Pagar ${0}	Pay ${0}
+Cuentas claras. Pero óyeme bien: el malecón es nuestro, y el que venda ahí, paga. La próxima vez no vengo solo.	We're even. But listen up: the seafront is ours, and whoever sells there pays. Next time I won't come alone.
+Eso lo veremos	We'll see about that
+Todavía no	Not yet
+¿De dónde sacaste esos cuadernos? Mira, no hagamos un drama. La Patrona te da ${0} y te deja trabajar en paz.	Where did you get those ledgers? Look, no need for drama. The Boss Lady gives you ${0} and lets you work in peace.
+Aceptar los ${0}	Take the ${0}
+Inteligente. Ahora somos socios, aunque a ninguno le guste.	Smart. Now we're partners, even if neither of us likes it.
+Nos vemos, socio	See you, partner
+Lo voy a pensar	I'll think about it
+Socio. La Patrona manda saludos.	Partner. The Boss Lady says hello.
+Te estoy viendo, sobrino.	I'm watching you, nephew.
+Yo también a ti	I'm watching you too
+¿Qué trae ahí, joven? Esos cuadernos no parecen de la escuela.	What have you got there, kid? Those don't look like school notebooks.
+Entregarle los cuadernos	Hand over the ledgers
+Quince años detrás de Los Cangrejos... Le debo una, Teo. Digamos que mi vista ya no es la de antes.	Fifteen years after Los Cangrejos... I owe you one, Teo. Let's say my eyesight isn't what it used to be.
+Cuídese, sargento	Take care, sergeant
+Nada, sargento	Nothing, sergeant
+Siga, Teo. Yo no vi nada.	Carry on, Teo. I saw nothing.
+Circule, joven. No se quede ahí parado.	Move along, kid. Don't just stand there.
+Buenas	Good day
+El muelle es libre. Nuevo producto: Trueno	The pier is free. New product: Thunder
+Tregua con Los Cangrejos. Nuevo producto: Trueno	Truce with Los Cangrejos. New product: Thunder
+Cartel arrancado. Influencia de Los Cangrejos: {0}%	Poster torn down. Influence of Los Cangrejos: {0}%
+El malecón respira. Nuevo producto: Coral, pídele cristal a Doña Mirna	The seafront can breathe. New product: Coral, ask Doña Mirna for crystal
+Cuaderno {0} de {1}	Ledger {0} of {1}
+Tienes los tres cuadernos. Ahora, ¿a quién se los das?	You have all three ledgers. Now, who gets them?
+Los guardias te sacaron del muelle y te quitaron ${0}	The guards threw you off the pier and took ${0}
+Los guardias te sacaron del muelle	The guards threw you off the pier
+# Talks
+Desconocido	Stranger
+¿A esta hora? Shhh. De noche pago más, pero rápido.	At this hour? Shhh. I pay more at night, but be quick.
+¿Trajiste lo mío? Quedamos en {0}.	Did you bring my stuff? We agreed on {0}.
+Ofrecer una bolsita de muestra	Offer a sample bag
+Ofrecer una muestra (no llevas bolsitas)	Offer a sample (you have no bags)
+Conversar	Chat
+Adiós	Bye
+ - llevas {0}	 - you have {0}
+Entregar pedido: {0} (${1}){2}	Deliver order: {0} (${1}){2}
+Vender (compró hace poco)	Sell (bought recently)
+Vender (no llevas bolsitas)	Sell (you have no bags)
+Vender {0} por ${1}	Sell {0} for ${1}
+Nuevo contacto: {0}	New contact: {0}
+Uy, esto sí vale la pena. Me llamo {0}. Búscame cuando tengas más.	Oh, now this is worth it. I'm {0}. Find me when you have more.
+Mmm, esto está flojo. Vuelve cuando tengas algo mejor.	Hmm, this is weak. Come back when you have something better.
++${0}  Pedido entregado	+${0}  Order delivered
+A tiempo y completo. Así da gusto.	On time and complete. A pleasure.
+Todo tranquilo por acá.	All quiet around here.
+Esto quedó flojo... te pago menos.	This came out weak... I'm paying less.
+¡Justo como me gusta!	Just how I like it!
+Está bien, pero yo lo prefiero con {0}.	It's fine, but I prefer it with {0}.
+Bueno, pero con {0} estaría mejor.	Good, but it would be better with {0}.
+ Por cierto, le hablé de ti a {0}.	 By the way, I told {0} about you.
+Hablar con el desconocido	Talk to the stranger
+{0} se cansó de esperar su pedido	{0} got tired of waiting for the order
+Mensaje de {0}: quiero {1}	Message from {0}: I want {1}
+# Street
+¡Teo!	Teo!
+¿Qué hay, Teo?	What's up, Teo?
+¡Buenas, Teo!	Morning, Teo!
+¡Teo, mi gente!	Teo, my man!
+¡Teo! ¿Y mi pedido?	Teo! Where's my order?
+Teo, sigo esperando lo mío.	Teo, I'm still waiting for my stuff.
+¡Cuidado, hombre!	Watch it, man!
+¡Ey, más despacio!	Hey, slow down!
+¿Hay fuego o qué?	Is there a fire or what?
+¡Yo no vi nada!	I didn't see anything!
+¡Ay, la policía!	Oh no, the police!
+¡Me voy, me voy!	I'm leaving, I'm leaving!
+¡Corre, Teo!	Run, Teo!
+¡Por el callejón, Teo!	Through the alley, Teo!
+Guarda eso, que te ven.	Put that away, they'll see you.
+Teo, eso en la mano no.	Teo, not in your hand.
+¿Se le perdió algo?	Lost something?
+¿Y usted qué hace ahí agachado?	What are you doing crouched down there?
+# Small talk
+¿Y el bus?	Where's the bus?
+Viene. Siempre viene. Algún día.	It's coming. It always comes. Some day.
+Esa fe mueve montañas, pero no buses.	That faith moves mountains, but not buses.
+Te ves cansado.	You look tired.
+Es mi cara normal.	This is my normal face.
+Ah, entonces te ves bien.	Oh, then you look great.
+¿Supiste lo del pescado?	Did you hear about the fish?
+¿Cuál pescado?	What fish?
+Ese. Ya no hay.	That one. It's gone.
+Me debes veinte.	You owe me twenty.
+¿Yo? Si ayer eran diez.	Me? It was ten yesterday.
+Son los intereses de la amistad.	Friendship has interest.
+¿Qué vas a hacer hoy?	What are you doing today?
+Lo mismo de ayer.	Same as yesterday.
+¿Y qué hiciste ayer?	And what did you do yesterday?
+Nada. Me quedó a medias.	Nothing. I left it half done.
+Dicen que va a venir un turista.	They say a tourist is coming.
+Ya hay uno.	We already have one.
+Otro, digo. Hay que prepararse.	Another one, I mean. We must prepare.
+Mi primo abrió un negocio.	My cousin opened a business.
+¿De qué?	What kind?
+De problemas, parece.	The kind with problems, it seems.
+Huele raro por aquí.	Something smells funny here.
+Es el progreso.	That's progress.
+Huele a alga.	It smells like seaweed.
+Salude en la casa.	Say hi to everyone at home.
+Vivo solo.	I live alone.
+Salúdese, entonces.	Say hi to yourself, then.
+¿Viste al sobrino nuevo?	Have you seen the new nephew?
+Trabajador, el muchacho.	Hard worker, that kid.
+Demasiado. Algo vende.	Too hard. He's selling something.
+Perdí las llaves otra vez.	I lost my keys again.
+¿Y dónde las buscas?	And where are you looking?
+Aquí, que hay más luz.	Here, the light is better.
+¿Cómo va la dieta?	How's the diet going?
+Excelente. Ya dejé de pesarme.	Excellent. I stopped weighing myself.
+Dijeron que hoy hacía sol.	They said it would be sunny today.
+No dijeron dónde.	They didn't say where.
+Qué aguacero.	What a downpour.
+Mientras no se inunde la pulpería, todo bien.	As long as the store doesn't flood, we're fine.
+¿Ese paraguas es mío?	Is that my umbrella?
+Era. Las cosas cambian.	It was. Things change.
+Como el clima.	Like the weather.
+Con esta lluvia no sale nadie.	Nobody goes out in this rain.
+Salimos nosotros.	We did.
+Por eso digo: nadie.	That's what I said: nobody.
+Ya casi es toque de queda.	It's almost curfew.
+Diez minutitos más.	Ten more minutes.
+¿Oíste ese ruido?	Did you hear that noise?
+Fue mi estómago.	That was my stomach.
+Pensé que era un perro.	I thought it was a dog.
+De noche este pueblo es otro.	This town is different at night.
+Sí, uno más oscuro.	Yes, darker.
+# Neighbors
+¿Va a llover? Dime la verdad. ¿Va a llover?	Is it going to rain? Tell me the truth. Is it?
+Hola, hola. Mira esa nube. No me gusta esa nube.	Hi, hi. Look at that cloud. I don't like that cloud.
+¡Amigo! Contigo hasta un aguacero se disfruta.	My friend! With you, even a downpour is fun.
+No me dicen Poncho por la capa. La capa fue después.	They don't call me Poncho because of the raincoat. The raincoat came later.
+El río subió en 2014. Yo ya tenía las botas puestas.	The river flooded in 2014. I was already wearing my boots.
+Cuando llueve salgo. Ya me compré la capa, hay que usarla.	I go out when it rains. I bought the raincoat, so I have to use it.
+El pronóstico dice sol. Por eso ando preocupado.	The forecast says sun. That's why I'm worried.
+Joven, límpiese los zapatos antes de hablarme.	Wipe your shoes before you talk to me, young man.
+Ah, el muchacho del puente. ¿Y su tío?	Ah, the boy from the bridge. How is your uncle?
+Mi cielo, usted sí es educado. No como los de este pueblo.	My dear, you do have manners. Not like the people in this town.
+Nena y yo fuimos compañeras de escuela. Ella copiaba.	Nena and I went to school together. She copied.
+Este barrio era puro monte. Mejor época, menos ruido.	This neighborhood was all bush. Better days, less noise.
+El de la casa de empeño me quiso comprar la cerca. Con la casa adentro.	The pawn shop man wanted to buy my fence. With the house inside.
+Un poquito de coco y una duerme como bendita.	A little coconut and I sleep like a saint.
+Espera, estoy en una llamada. No, no es contigo.	Wait, I'm on a call. No, not with you.
+Dime rápido, me queda cuatro por ciento de batería.	Make it quick, I have four percent battery left.
+¡Bro! Te guardé de favorito. El número, digo.	Bro! I saved you in my favorites. The number, I mean.
+Trabajo en línea. ¿En qué? En línea.	I work online. Doing what? Online.
+En la mochila llevo tres cargadores. Ninguno sirve.	I carry three chargers in my backpack. None of them work.
+El wifi del motel llega hasta la piscina. Coincidencia que yo también.	The motel wifi reaches the pool. What a coincidence, so do I.
+Con menta programo el doble. Y borro el triple.	With mint I code twice as much. And delete three times as much.
+Si vienes a empeñar, ese reloj es falso. Lo sé desde aquí.	If you came to pawn that watch, it's fake. I can tell from here.
+Adelante. Toca todo, rompe nada.	Come in. Touch everything, break nothing.
+Mi mejor alumno. Y eso que nunca te di clases.	My best student. And I never taught you a thing.
+Fui profesor de química treinta años. No preguntes más.	I taught chemistry for thirty years. Don't ask anything else.
+En la casa de empeño hay catorce guitarras. Ningún músico.	There are fourteen guitars in the pawn shop. Not one musician.
+Cada cosa tiene su precio. Las personas también, pero con descuento.	Everything has a price. People too, but with a discount.
+La menta es lo único que no se puede falsificar. Lo intenté.	Mint is the only thing you can't fake. I tried.
+¿Tornillo, tuerca o problema?	Screw, nut or problem?
+¿Qué se te rompió ahora?	What did you break this time?
+¡Ese es mi cliente! Hoy no te cobro el consejo.	That's my customer! Today the advice is free.
+Todo se arregla con cinta. Lo demás se arregla con más cinta.	Everything can be fixed with tape. The rest gets fixed with more tape.
+El puente cruje de noche. Yo le aprieto los tornillos gratis.	The bridge creaks at night. I tighten its screws for free.
+Memo dice que es peligroso. Le tiene miedo a las palomas.	Memo says he's dangerous. He's afraid of pigeons.
+Si ves a Brenes, no corras. Le encanta que corran.	If you see Brenes, don't run. He loves it when they run.
+Yo no vi nada. ¿Qué no vi?	I didn't see anything. What didn't I see?
+¿Qué lo qué? Habla bajito.	What's up? Keep your voice down.
+¡Mi hermano! Lo mío es tuyo. Menos la gorra.	My brother! What's mine is yours. Except the cap.
+La casa rodante del frente no se mueve, pero de noche se le prende la luz.	The trailer across the street never moves, but at night its light comes on.
+Cargo cajas. No pregunto qué tienen. Pesan, eso sí.	I carry boxes. I don't ask what's inside. They're heavy, though.
+Cruz solo sale de noche. Como los murciélagos, pero con radio.	Cruz only comes out at night. Like bats, but with a radio.
+Algo dulce y cargo el doble de cajas.	Something sweet and I carry twice as many boxes.
+El bolso es ropa. ¿Por qué me miras el bolso?	The bag is just clothes. Why are you staring at the bag?
+Sigo de paso. Llevo ocho meses de paso.	Still passing through. Eight months passing through.
+Socio, si un día me voy, te aviso. Quizás.	Partner, if I ever leave, I'll tell you. Maybe.
+El motel tiene piscina. El agua tiene opiniones.	The motel has a pool. The water has opinions.
+Nunca desempaco. Da mala suerte.	I never unpack. It's bad luck.
+En cada pueblo hay un billar. En cada billar, un Memo.	Every town has a pool hall. Every pool hall has a Memo.
+Me gusta el coco. Me recuerda a un lugar que no puedo decir.	I like coconut. It reminds me of a place I can't mention.
+No me quito los lentes ni para dormir. Siguiente pregunta.	I don't take off the glasses, not even to sleep. Next question.
+El de Puerto Calma. Te estaba esperando. Mentira, pero suena bien.	The one from Puerto Calma. I was expecting you. That's a lie, but it sounds good.
+Aquí mandas tú. Bueno, mando yo, pero te dejo.	You're the boss here. Well, I am, but I let you.
+En este billar nadie pierde. Porque nadie termina la partida.	Nobody loses in this pool hall. Because nobody finishes the game.
+El chaleco es de cuero. De qué animal, no se sabe.	The vest is leather. From which animal, nobody knows.
+Ladrillal es serio. Aquí hasta los perros tienen apodo.	Ladrillal is serious. Even the dogs have nicknames here.
+Wílmer me trajo una vez en taxi. Llegamos caminando.	Wílmer drove me here once in his taxi. We arrived on foot.
+Ay, mi amor, ¿tú eres de quién?	Oh, sweetheart, whose kid are you?
+Pasa, pasa. ¿Ya comiste?	Come in, come in. Have you eaten?
+¡Mi nieto favorito! No le digas a los otros.	My favorite grandson! Don't tell the others.
+Desde aquí arriba lo veo todo. Todo.	From up here I see everything. Everything.
+Subo esas gradas tres veces al día. Las rodillas protestan, yo no.	I climb those steps three times a day. My knees complain, I don't.
+El coco rallado le va bien a cualquier cosa. A cualquiera.	Shredded coconut goes well with anything. With anyone.
+En mis tiempos esto se llamaba remedio y nadie preguntaba.	In my day this was called medicine and nobody asked.
+Ese corte te lo hicieron con rencor, ¿verdad?	Whoever gave you that haircut was angry at you, right?
+¡Hola, guapo! Cuéntame un chisme o véndeme algo.	Hi, handsome! Tell me some gossip or sell me something.
+¡Mi proveedor de alegría! Ven, que te cuento todo.	My supplier of joy! Come here, I'll tell you everything.
+En la peluquería me entero de todo. De lo demás me entero en el mercado.	At the hair salon I hear everything. The rest I hear at the market.
+Obando se tiñe el bigote. Eso no lo sabes por mí.	Obando dyes his mustache. You didn't hear it from me.
+La Abuela Nena sube esas gradas más rápido que yo.	Grandma Nena climbs those steps faster than I do.
+Algo dulce y me pongo a cantar. Avisado estás.	Something sweet and I start singing. You've been warned.
+Shhh. Estoy escuchando la ola.	Shhh. I'm listening to the wave.
+Buenas vibras, hermano. ¿Qué traes?	Good vibes, brother. What did you bring?
+¡Hermano de mar! Contigo el agua está más tibia.	Brother of the sea! The water is warmer with you.
+La ola perfecta pasó ayer. Yo estaba durmiendo.	The perfect wave came yesterday. I was asleep.
+Kevin quiso surfear. El mar dijo que no.	Kevin tried to surf. The sea said no.
+Con coco sabe a vacaciones. Y yo vivo de vacaciones.	With coconut it tastes like vacation. And I live on vacation.
+Cuando llueve hay que meterse al mar. Ya estás mojado, entonces no pierdes nada.	When it rains you should get in the sea. You're already wet, so you lose nothing.
+¿Taxi? ¿No? Entonces no me tape el parabrisas.	Taxi? No? Then don't block my windshield.
+¿A dónde lo llevo? Broma. El carro no arranca.	Where to? Just kidding. The car won't start.
+¡Jefe! Para usted la carrera es gratis, cuando el carro prenda.	Boss! For you the ride is free, once the car starts.
+Diez años de taxista. Ocho esperando un repuesto.	Ten years as a taxi driver. Eight waiting for a spare part.
+El bus me roba los clientes. Bueno, los dos que tenía.	The bus steals my customers. Well, the two I had.
+La menta me mantiene despierto. El taxi, en vela.	Mint keeps me awake. The taxi keeps me up at night.
+Mena patrulla la plaza todo el día. Yo lo saludo de lejos.	Mena patrols the plaza all day. I wave from far away.
+Aquí se trabaja. ¿Vienes a cargar o a estorbar?	People work here. Did you come to carry or to get in the way?
+Habla rápido, que tengo un barco al revés.	Talk fast, I have a boat upside down.
+¡Ese es mi compa! Oigan, a este no le cobren.	That's my buddy! Hey, this one doesn't pay.
+Arreglo barcos. Los barcos no me arreglan a mí.	I fix boats. Boats don't fix me.
+Beto trabajó aquí. Lo encontramos dormido en tres lanchas distintas.	Beto used to work here. We found him asleep in three different boats.
+Los Cangrejos quieren el astillero también. Que vengan.	Los Cangrejos want the shipyard too. Let them come.
+Esa grúa no se mueve desde 2009. Le tenemos cariño.	That crane hasn't moved since 2009. We're fond of it.
+Hello! ¿Dónde está la... cómo se dice... la diversión?	Hello! ¿Dónde está the... how do you say... the fun?
+¡Pura vida, amigo! ¿Así se dice?	Pura vida, amigo! Did I say that right?
+¡Mi mejor amigo del Caribe! ¿O es el Pacífico?	My best friend in the Caribbean! Or is it the Pacific?
+El protector solar era factor 2. Compré el número equivocado.	My sunscreen was factor 2. I bought the wrong number.
+En el hotel me cobraron por la sombra. ¿Eso es normal?	The hotel charged me for the shade. Is that normal?
+Vine por tres días. Eso fue en marzo.	I came for three days. That was in March.
+Anything with sirope. Yo soy simple.	Anything with syrup. I'm a simple man.
+No compro nada, no firmo nada y no creo en nada. ¿Qué quieres?	I buy nothing, I sign nothing and I believe in nothing. What do you want?
+Ah, eres tú. Habla rápido, que tengo cosas que hacer.	Ah, it's you. Talk fast, I have things to do.
+Qué bueno verte. No se lo digas a nadie, pero me caes bien.	Good to see you. Don't tell anyone, but I like you.
+El bus pasa a las siete. De qué día, nadie sabe.	The bus comes at seven. Nobody knows which day.
+Hay un turista que lleva meses en el hotel. Le cobran hasta el saludo.	There's a tourist who has been at the hotel for months. They charge him for saying hello.
+Lo dulce me calma. Por eso ando siempre con sirope.	Sweet things calm me down. That's why I always carry syrup.
+Doña Mirna sabe todo. Si quieres un secreto, no compres pan.	Doña Mirna knows everything. If you want a secret, don't buy bread.
+Estás tapando el sol, joven.	You're blocking the sun, kid.
+Buenas. ¿Traes algo o solo vienes a saludar?	Hello there. Got something or did you just come to say hi?
+¡Campeón! Siéntate, que de pie gastas energía.	Champion! Sit down, standing wastes energy.
+Yo antes cargaba lanchas. Ahora cargo con los recuerdos.	I used to carry boats. Now I carry memories.
+La menta es medicina. Lo dice mi primo, que casi fue doctor.	Mint is medicine. My cousin says so, and he was almost a doctor.
+Anda con cuidado por el muelle. Los Cangrejos no perdonan.	Be careful around the pier. Los Cangrejos don't forgive.
+Mi rutina es sencilla: me siento aquí, luego me siento allá.	My routine is simple: I sit here, then I sit over there.
+¿Te conozco?	Do I know you?
+¿Qué hay, Teo? ¿Todo tranquilo?	What's up, Teo? All quiet?
+¡Teo! Justo estaba pensando en ti. Bueno, en lo que vendes.	Teo! I was just thinking about you. Well, about what you sell.
+Hoy no picó ni un pez. Creo que ya me reconocen.	Not a single fish today. I think they recognize me by now.
+Si la mezclas con menta, respiro hasta por las orejas.	If you mix it with mint, I can breathe through my ears.
+Beto es buena gente. Habla mucho, pero sentado.	Beto is good people. He talks a lot, but sitting down.
+El muelle era de todos. Ahora hay que pedir permiso.	The pier used to belong to everyone. Now you have to ask permission.
+¡Volviste al barrio! Dime que traes algo.	You came back to the neighborhood! Tell me you brought something.
+¡Socio! Esto va creciendo, ¿eh?	Partner! This is growing, huh?
+La herencia de tu tío era una deuda, ¿no? Clásico.	Your uncle's inheritance was a debt, right? Classic.
+Un consejo: vende de día. De noche todo se pone raro.	Some advice: sell by day. At night everything gets weird.
+Con sirope se vende solo. Bueno, me lo vendes a mí.	With syrup it sells itself. Well, you sell it to me.
+Flor parece brava, pero con una buena muestra se ablanda.	Flor looks fierce, but a good sample softens her up.

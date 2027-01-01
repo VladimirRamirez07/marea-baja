@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 
 namespace MareaBaja.Gameplay
@@ -18,10 +19,10 @@ namespace MareaBaja.Gameplay
         {
             if (!resident.Relationship.IsKnown)
             {
-                prompt = "No conoces a quien vive aquí";
+                prompt = Words.Of("No conoces a quien vive aquí");
                 return false;
             }
-            prompt = resident.IsIndoors ? $"Tocar la puerta de {resident.Profile.displayName}" : $"{resident.Profile.displayName} no está en casa";
+            prompt = resident.IsIndoors ? Words.Say($"Tocar la puerta de {resident.Profile.displayName}") : Words.Say($"{resident.Profile.displayName} no está en casa");
             return resident.IsIndoors;
         }
 
