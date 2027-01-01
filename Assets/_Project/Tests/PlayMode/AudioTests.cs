@@ -20,6 +20,7 @@ namespace MareaBaja.Tests
         public IEnumerator SetUp()
         {
             Time.captureDeltaTime = 1f / 30f;
+            GameSession.Prepare(SessionMode.Practice);
             yield return SceneManager.LoadSceneAsync(SceneNames.Sandbox);
             player = Object.FindAnyObjectByType<Interactor>();
             player.GetComponent<PlayerInputReader>().enabled = false;
@@ -77,15 +78,11 @@ namespace MareaBaja.Tests
         }
 
         [UnityTest]
-        public IEnumerator AChaseHasItsOwnMusic()
+        public IEnumerator ThereIsNoMusicWhilePlaying()
         {
-            var music = Object.FindAnyObjectByType<TownMusic>();
-            yield return Wait(2);
-            Assert.IsFalse(music.IsChase);
-            player.Input.Motor.Teleport(new Vector3(0f, 0.2f, 10f), 0f);
-            player.Law.Officers.First(officer => officer.IsOnDuty).StartChase();
-            yield return Wait(3);
-            Assert.IsTrue(music.IsChase);
+            var songs = new[] { TownAudio.Clip(Sound.MusicDay), TownAudio.Clip(Sound.MusicNight) };
+            yield return Wait(150);
+            Assert.IsFalse(Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Any(source => source.isPlaying && songs.Contains(source.clip)));
         }
 
         [UnityTest]
@@ -100,13 +97,12 @@ namespace MareaBaja.Tests
         }
 
         [UnityTest]
-        public IEnumerator RadiosTurnOff()
+        public IEnumerator RadiosStartOffAndTurnOn()
         {
-            var radio = Object.FindObjectsByType<Radio>(FindObjectsSortMode.None).First(r => r.IsOn);
-            Assert.Greater(Radio.NearnessTo(radio.transform.position), 0.9f);
-            radio.Interact(player);
-            Assert.IsFalse(radio.IsOn);
-            Assert.Less(Radio.NearnessTo(radio.transform.position), 0.9f);
+            var radios = Object.FindObjectsByType<Radio>(FindObjectsSortMode.None);
+            Assert.IsFalse(radios.Any(r => r.IsOn));
+            radios[0].Interact(player);
+            Assert.IsTrue(radios[0].IsOn);
             yield return null;
         }
     }

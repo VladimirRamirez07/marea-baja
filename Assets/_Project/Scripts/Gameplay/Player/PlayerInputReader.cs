@@ -20,6 +20,7 @@ namespace MareaBaja.Gameplay
 
         readonly InputAction[] slots = new InputAction[Hotbar.Size];
         InputActionMap map;
+        float sensitivity = 1f;
         InputAction move, lookPointer, lookStick, sprint, jump, crouch, interact, use, drop, toggleLight, pause, next, previous, scroll, togglePhone;
 
         public bool IsPaused { get; private set; }
@@ -45,6 +46,8 @@ namespace MareaBaja.Gameplay
             UpdateCursor();
             closing.OnClosed();
         }
+
+        public void Resume() => SetPaused(false);
 
         void Awake()
         {
@@ -93,7 +96,7 @@ namespace MareaBaja.Gameplay
                 return;
             }
 
-            if (pause.WasPressedThisFrame() || (IsPaused && use.WasPressedThisFrame()))
+            if (pause.WasPressedThisFrame())
             {
                 SetPaused(!IsPaused);
                 return;
@@ -121,8 +124,8 @@ namespace MareaBaja.Gameplay
             ReadSlots();
         }
 
-        Vector2 ReadLook() => lookPointer.ReadValue<Vector2>() * mouseSensitivity
-            + lookStick.ReadValue<Vector2>() * (stickSensitivity * Time.deltaTime);
+        Vector2 ReadLook() => (lookPointer.ReadValue<Vector2>() * mouseSensitivity
+            + lookStick.ReadValue<Vector2>() * (stickSensitivity * Time.deltaTime)) * sensitivity;
 
         ModalInput ReadModalInput()
         {
@@ -153,6 +156,7 @@ namespace MareaBaja.Gameplay
         void SetPaused(bool paused)
         {
             IsPaused = paused;
+            sensitivity = GameSettings.Sensitivity;
             if (paused) motor.Input = default;
             Time.timeScale = paused ? 0f : 1f;
             AudioListener.pause = paused;

@@ -28,7 +28,7 @@ namespace MareaBaja.Gameplay
 
         static void OnClick(ClickEvent click)
         {
-            if (click.target is VisualElement target && (target is Button || target.GetFirstAncestorOfType<Button>() != null || target.GetFirstAncestorOfType<SlotElement>() != null)) TownAudio.Play(Sound.Click, 0.6f);
+            if (click.target is VisualElement target && (target is Button || target.GetFirstAncestorOfType<Button>() != null || target.GetFirstAncestorOfType<SlotElement>() != null)) TownAudio.PlayButton();
         }
 
         void Update()

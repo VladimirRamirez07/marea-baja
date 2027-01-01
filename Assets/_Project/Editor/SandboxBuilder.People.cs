@@ -123,7 +123,7 @@ namespace MareaBaja.EditorTools
             animator.runtimeAnimatorController = Movements(bodyName.StartsWith("Woman") ? "Woman_Casual" : "Man_Casual_Hoodie");
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.CullCompletely;
-            root.gameObject.AddComponent<CharacterAnimator>().Configure(body, animator, mouth);
+            root.gameObject.AddComponent<CharacterAnimator>().Configure(body, animator, mouth, root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "RedEyes")?.gameObject);
         }
 
         static Material Dye(string model, string part, Material original, Look look)

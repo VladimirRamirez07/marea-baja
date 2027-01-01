@@ -393,6 +393,9 @@ def town():
         put(sparkle, attack(metal([880 * 2 ** (k * 2 / 12)], 0.35, 0.06), 0.002), k * 0.05, 0.3)
     save("Effect", room(sparkle, 0.9, 0.5), 0.45)
 
+    d = 1.5
+    save("Exhale", noise(d, 350, 3200, 0.5) * np.sin(np.pi * np.linspace(0, 1, int(d * RATE)) ** 0.6) ** 1.5, 0.35)
+
     # Six syllables without words. Everybody in town speaks this way.
     vowels = {"a": (760, 1250), "e": (480, 1850), "i": (310, 2250), "o": (500, 900), "u": (340, 780), "ae": (640, 1600)}
     for i, (f1, f2) in enumerate(vowels.values()):
@@ -569,31 +572,6 @@ def song_night():
     save("MusicNight", song.mix({"keys": (1.0, -0.15, 1), "pad": (0.42, 0, 1), "bass": (1.05, 0, 0.1), "kick": (0.6, 0, 0.1), "snare": (0.3, 0.1, 0.9), "hat": (0.12, 0.35, 0.4), "tune": (0.45, 0.3, 1.8), "crackle": (0.05, 0, 0)}, 0.5, 2.2), 0.8, 5)
 
 
-def song_chase():
-    song = Song(146, 16)
-    roots = ["E2", "E2", "G2", "A2", "E2", "E2", "C3", "B2"] * 2
-    for bar, root in enumerate(roots):
-        base = hz(root)
-        for k in range(8):
-            song.play("bass", low(bass(base * (2 if k in (3, 6) else 1), 0.19) + 0.35 * fade(attack(low(signal.sawtooth(2 * np.pi * base * span(0.19)), 1100), 0.004)), 1600), bar, k * 0.5, 1 if k % 2 == 0 else 0.75, 0.002)
-        for beat in (0, 1.5, 2, 3.5) if bar % 2 else (0, 2, 2.5):
-            song.play("kick", kick(), bar, beat, human=0.002)
-        for beat in (1, 3):
-            song.play("snare", snare(0.8), bar, beat, human=0.002)
-        for k in range(16):
-            song.play("hat", hat(0.03), bar, k * 0.25, 1 if k % 4 == 2 else 0.5, 0.002)
-        for beat in (0, 0.75, 1.5) if bar % 2 == 0 else (2.5, 3.25):
-            for note in (12, 15, 19):
-                song.play("stab", organ(base * 2 ** ((note + 12) / 12), 0.13), bar, beat, human=0.002)
-        if bar >= 8:
-            for k, step in enumerate((0, 3, 7, 10, 12, 10, 7, 3)):
-                song.play("tune", pluck(base * 2 ** ((step + 24) / 12), 0.35, 0.9), bar, k * 0.5, human=0.002)
-        if bar % 4 == 3:
-            for k in range(4):
-                song.play("snare", snare(0.8), bar, 3 + k * 0.25, 0.5 + 0.12 * k, 0.002)
-    save("MusicChase", song.mix({"bass": (1.15, 0, 0), "kick": (0.9, 0, 0), "snare": (0.5, 0, 0.6), "hat": (0.16, 0.3, 0.2), "stab": (0.5, -0.3, 1), "tune": (0.5, 0.35, 1)}, 0.25, 0.9), 0.85, 5)
-
-
 def radio(wave):
     """The song through a small speaker."""
     mono = wave.mean(axis=1)
@@ -651,6 +629,6 @@ def song_neon():
 
 
 if __name__ == "__main__":
-    for part in (ambience, steps, objects, town, song_day, song_night, song_chase, song_cumbia, song_neon):
+    for part in (ambience, steps, objects, town, song_day, song_night, song_cumbia, song_neon):
         part()
         print(part.__name__)

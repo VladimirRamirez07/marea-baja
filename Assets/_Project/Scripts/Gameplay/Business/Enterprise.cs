@@ -29,6 +29,27 @@ namespace MareaBaja.Gameplay
         public bool IsWorking { get; set; }
     }
 
+    /// <summary>One sale made by somebody who works for the player.</summary>
+    public readonly struct Sale
+    {
+        public readonly string Seller;
+        public readonly string Buyer;
+        public readonly ItemDefinition Product;
+        public readonly int Price;
+        public readonly string Time;
+
+        public Sale(string seller, string buyer, ItemDefinition product, int price, string time)
+        {
+            Seller = seller;
+            Buyer = buyer;
+            Product = product;
+            Price = price;
+            Time = time;
+        }
+
+        public string Detail => Buyer.Length > 0 ? $"1 {Product.ProductName} a {Buyer}" : $"1 {Product.ProductName} en la calle";
+    }
+
     /// <summary>The player's business: products, bank, fronts and people. It runs on the town clock, also while sleeping.</summary>
     public sealed class Enterprise : MonoBehaviour
     {
@@ -41,6 +62,7 @@ namespace MareaBaja.Gameplay
         const int DealerBasePrice = 10;
         const float LookoutRange = 20f;
         const float LookoutSilence = 45f;
+        const int RememberedSales = 8;
 
         [SerializeField] TownDirectory town;
         [SerializeField] Interactor owner;
@@ -55,6 +77,14 @@ namespace MareaBaja.Gameplay
         int soldToday;
         int earnedToday;
         float lookoutQuietUntil;
+
+        readonly List<Sale> sales = new List<Sale>();
+
+        /// <summary>A sale that happens now. Those made while the player sleeps only go to the summary of the day.</summary>
+        public event Action<Sale> Sold;
+
+        /// <summary>The newest first.</summary>
+        public IReadOnlyList<Sale> Sales => sales;
 
         public BankAccount Bank { get; } = new BankAccount();
         public Unlock Unlocked { get; private set; }
@@ -71,6 +101,35 @@ namespace MareaBaja.Gameplay
             products = lines;
             bag = bagItem;
             employees = people;
+        }
+
+        public void Capture(SaveData data)
+        {
+            data.bank = Bank.Balance;
+            data.bankExtraLimit = Bank.ExtraLimit;
+            data.bankDepositedToday = Bank.DepositedToday;
+            data.unlocked = (int)Unlocked;
+            data.fronts = Fronts.Select(front => front.BusinessName).ToList();
+            data.employees = employees.Where(e => e.IsHired).Select(e => new SavedEmployee { name = e.name, working = e.IsWorking }).ToList();
+        }
+
+        public void Restore(SaveData data, IEnumerable<Front> places)
+        {
+            Bank.Restore(data.bank, data.bankExtraLimit, data.bankDepositedToday);
+            Unlocked = (Unlock)data.unlocked;
+            foreach (var front in places.Where(place => data.fronts.Contains(place.BusinessName)))
+            {
+                front.MarkOwned();
+                Fronts.Add(front);
+            }
+            foreach (var saved in data.employees)
+            {
+                var employee = Array.Find(employees, e => e.name == saved.name);
+                if (employee == null) continue;
+                employee.IsHired = true;
+                employee.IsWorking = saved.working;
+                if (employee.body != null) employee.body.SetActive(true);
+            }
         }
 
         public bool IsUnlocked(Unlock unlock) => (Unlocked & unlock) == unlock;
@@ -150,7 +209,21 @@ namespace MareaBaja.Gameplay
             owner.Wallet.Wallet.Earn(price);
             soldToday++;
             earnedToday += price;
+            Announce(sold.Item, price);
             return true;
+        }
+
+        void Announce(ItemDefinition product, int price)
+        {
+            var buyers = town.Neighbors.Where(n => !n.IsIndoors && n.HomeTown == TownMap.PuertoCalma).ToArray();
+            var buyer = buyers.Length > 0 ? buyers[UnityEngine.Random.Range(0, buyers.Length)] : null;
+            var sale = new Sale(employees.First(e => e.job == Job.Dealer && e.IsWorking).name, buyer != null ? buyer.Profile.displayName : string.Empty, product, price, GameClock.Format(processedUntil));
+            sales.Insert(0, sale);
+            if (sales.Count > RememberedSales) sales.RemoveAt(RememberedSales);
+            bool isNow = town.Clock.TotalMinutes - processedUntil < StepMinutes;
+            if (!isNow) return;
+            if (buyer != null) buyer.EnjoyFrom(product);
+            Sold?.Invoke(sale);
         }
 
         /// <summary>Income, wages and the daily summary.</summary>

@@ -14,6 +14,7 @@ namespace MareaBaja.Gameplay
         const int SpotsPerRow = 5;
         const float WalkSpeed = 1.5f;
         const float FastSpeed = 5f;
+        const float RelaxedSpeed = 1f;
 
         [SerializeField] NeighborProfile profile;
         [SerializeField] ItemDefinition product;
@@ -35,7 +36,7 @@ namespace MareaBaja.Gameplay
         public bool KnowsTaste { get; private set; }
         public bool IsTalking { get; set; }
         public bool IsIndoors { get; private set; }
-        public bool IsUnderEffect => animator.IsUnderEffect;
+        public bool IsUnderEffect => animator.IsStoned;
 
         public static bool IsForSale(ItemKey key) => key.Item != null && key.Item.Kind == ItemKind.Packed;
         public bool WantsToBuy => town.Clock.TotalMinutes >= wantsAt;
@@ -76,6 +77,20 @@ namespace MareaBaja.Gameplay
             interactor.Input.OpenModal(new Conversation(this, interactor));
         }
 
+        public SavedNeighbor Capture() => new SavedNeighbor
+        {
+            name = profile.displayName, known = Relationship.IsKnown, trust = Relationship.Trust, knowsTaste = KnowsTaste, wantsAt = wantsAt, lastTalkDay = lastTalkDay
+        };
+
+        public void Restore(SavedNeighbor saved, Order order)
+        {
+            Relationship.Restore(saved.known, saved.trust);
+            KnowsTaste = saved.knowsTaste;
+            wantsAt = saved.wantsAt;
+            lastTalkDay = saved.lastTalkDay;
+            Order = order;
+        }
+
         // Business
 
         public int OfferFor(ItemKey key) => Pricing.Offer(profile.basePrice, key, profile.likedAdditive,
@@ -90,6 +105,12 @@ namespace MareaBaja.Gameplay
             KnowsTaste = true;
             animator.StartEffect(sold.Item.Effect);
             return price;
+        }
+
+        /// <summary>Somebody who works for the player sold them a bag.</summary>
+        public void EnjoyFrom(ItemDefinition bought)
+        {
+            if (!IsIndoors && !IsTalking) animator.StartEffect(bought.Effect);
         }
 
         /// <summary>A stranger tries a free bag. They only become a contact if it is decent.</summary>
@@ -160,7 +181,7 @@ namespace MareaBaja.Gameplay
             FollowRoutine();
             bool playerIsClose = !IsIndoors && Flat(town.Player.position - transform.position).magnitude < PersonalSpace;
             agent.isStopped = IsTalking || playerIsClose;
-            agent.speed = animator.IsUnderEffect && animator.Effect == ProductEffect.Fast ? FastSpeed : WalkSpeed;
+            agent.speed = animator.IsUnderEffect && animator.Effect == ProductEffect.Fast ? FastSpeed : animator.IsStoned ? RelaxedSpeed : WalkSpeed;
             animator.Speed = agent.velocity.magnitude;
 
             if (IsTalking || playerIsClose) TurnTo(Flat(town.Player.position - transform.position));

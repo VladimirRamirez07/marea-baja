@@ -70,7 +70,23 @@ namespace MareaBaja.Gameplay
 
         bool HasGrown => player.Enterprise.Fronts.Count > 0 && player.Enterprise.Employees.Any(e => e.IsHired);
 
-        void Start() => player.Messages.Post("Chispa: Teo, ya llegaste. Búscame en el callejón, es urgente");
+        public SavedStory Capture() => new SavedStory { stage = (int)Stage, debt = Debt, dueDay = dueDay, influence = Influence, ledgers = ledgers, withPolice = SidedWithPolice };
+
+        public void Restore(SavedStory saved)
+        {
+            Stage = (StoryStage)saved.stage;
+            Debt = saved.debt;
+            dueDay = saved.dueDay;
+            Influence = saved.influence;
+            ledgers = saved.ledgers;
+            SidedWithPolice = saved.withPolice;
+            if (SidedWithPolice) collector.Leave();
+        }
+
+        void Start()
+        {
+            if (Stage == StoryStage.Arrival) player.Messages.Post("Chispa: Teo, ya llegaste. Búscame en el callejón, es urgente");
+        }
 
         void Update()
         {

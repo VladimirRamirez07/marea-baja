@@ -14,9 +14,9 @@ namespace MareaBaja.Gameplay
         DoorOpen, DoorClose, Shutter, Switch, Pickup, Drop, Select, Click, CashIn, CashOut, Message, PhoneOpen, PhoneClose,
         Press, MixGood, MixBad, Sleep, Morning, Owned, Plant, Water, Harvest, ChestOpen, ChestClose, Bus,
         // Town
-        Whistle, Noticed, Bell, Cuffs, Gull, Dog, Thunder, CarPass, Rooster, Effect, Voice,
+        Whistle, Noticed, Bell, Cuffs, Gull, Dog, Thunder, CarPass, Rooster, Effect, Exhale, Voice,
         // Music
-        MusicDay, MusicNight, MusicChase, RadioCumbia, RadioNeon
+        MusicDay, MusicNight, RadioCumbia, RadioNeon
     }
 
     /// <summary>The audio files of every sound. The sandbox builder fills it.</summary>

@@ -7,6 +7,8 @@ namespace MareaBaja.Gameplay
     public sealed class CharacterAnimator : MonoBehaviour
     {
         const float EffectSeconds = 9f;
+        const float StonedSeconds = 45f;
+        const float SmokeDelay = 1.1f;
         const float FastPlayback = 1.9f;
 
         static readonly int SpeedValue = Animator.StringToHash("Speed");
@@ -18,8 +20,11 @@ namespace MareaBaja.Gameplay
         [SerializeField] Transform body;
         [SerializeField] Animator animator;
         [SerializeField, Tooltip("Moves while the person talks.")] Transform mouth;
+        [SerializeField, Tooltip("Red eyes, shown after smoking.")] GameObject redEyes;
 
         float effectEndsAt;
+        float stonedUntil;
+        float smokeAt = float.PositiveInfinity;
         float speaksUntil;
         Vector3 mouthSize;
         Renderer[] renderers;
@@ -30,14 +35,18 @@ namespace MareaBaja.Gameplay
 
         public float Speed { get; set; }
         public bool IsUnderEffect => Time.time < effectEndsAt;
+
+        /// <summary>Red eyes and a slow step. It lasts longer than the strange effects.</summary>
+        public bool IsStoned => Time.time < stonedUntil;
         public ProductEffect Effect { get; private set; }
         public Transform Body => body;
 
-        public void Configure(Transform bodyRoot, Animator modelAnimator, Transform modelMouth = null)
+        public void Configure(Transform bodyRoot, Animator modelAnimator, Transform modelMouth = null, GameObject eyes = null)
         {
             body = bodyRoot;
             animator = modelAnimator;
             mouth = modelMouth;
+            redEyes = eyes;
         }
 
         void Awake()
@@ -76,8 +85,10 @@ namespace MareaBaja.Gameplay
         {
             ClearColors();
             Effect = effect;
-            effectEndsAt = Time.time + EffectSeconds;
-            TownAudio.PlayAt(Sound.Effect, transform.position, 0.8f, 25f);
+            effectEndsAt = effect == ProductEffect.Relax ? 0f : Time.time + EffectSeconds;
+            stonedUntil = Time.time + StonedSeconds;
+            smokeAt = Time.time + SmokeDelay;
+            if (effect != ProductEffect.Relax) TownAudio.PlayAt(Sound.Effect, transform.position, 0.5f, 20f);
             Take();
         }
 
@@ -111,6 +122,16 @@ namespace MareaBaja.Gameplay
             tinted = true;
         }
 
+        void Smoke()
+        {
+            if (redEyes != null && redEyes.activeSelf != IsStoned) redEyes.SetActive(IsStoned);
+            if (Time.time < smokeAt) return;
+            smokeAt = float.PositiveInfinity;
+            if (!body.gameObject.activeInHierarchy) return;
+            SmokePuffs.Blow(mouth != null ? mouth.position : transform.position + Vector3.up * 1.55f, transform.forward);
+            TownAudio.PlayAt(Sound.Exhale, transform.position, 0.7f, 10f);
+        }
+
         void Step()
         {
             walked += Speed * Time.deltaTime;
@@ -135,7 +156,6 @@ namespace MareaBaja.Gameplay
         {
             float left = Mathf.Max(0f, effectEndsAt - Time.time);
             float strength = Mathf.Clamp01(Mathf.Min(left, EffectSeconds - left));
-            float lift = Effect == ProductEffect.Float ? strength : 0f;
             float shake = Effect == ProductEffect.Fast ? strength : 0f;
             if (Effect == ProductEffect.Colors && left > 0f) CycleColors();
             else if (Effect == ProductEffect.Glow && left > 0f) Shine(strength);
@@ -145,12 +165,12 @@ namespace MareaBaja.Gameplay
             if (animator.isActiveAndEnabled)
             {
                 animator.SetFloat(SpeedValue, Speed, 0.12f, Time.deltaTime);
-                animator.speed = Mathf.Lerp(1f, FastPlayback, shake) * Mathf.Lerp(1f, 0.45f, lift);
+                animator.speed = Mathf.Lerp(1f, FastPlayback, shake) * (IsStoned && shake <= 0f ? 0.85f : 1f);
             }
             MoveMouth();
             Step();
-            body.localPosition = Vector3.up * (lift * (0.55f + Mathf.Sin(Time.time * 2.5f) * 0.12f));
-            body.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.7f) * 9f * lift, Mathf.Sin(Time.time * 55f) * 3f * shake, Mathf.Cos(Time.time * 1.3f) * 9f * lift);
+            Smoke();
+            body.localRotation = Quaternion.Euler(0f, Mathf.Sin(Time.time * 55f) * 3f * shake, 0f);
         }
     }
 }

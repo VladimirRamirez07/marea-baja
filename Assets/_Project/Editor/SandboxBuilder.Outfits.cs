@@ -95,6 +95,8 @@ namespace MareaBaja.EditorTools
                     mouth = Wear(root, bone, "Mouth", PrimitiveType.Cube, mouthAt + Vector3.forward * 0.001f, new Vector3(0.056f, 0.009f, 0.012f), Mat("Person-" + ColorUtility.ToHtmlStringRGB(lip), lip.r, lip.g, lip.b, 0.3f));
                 }
 
+                RedEyes(root, bone, surface, eyes, origin, eyeHeight, eyeGap, look.Skin);
+
                 bool shaded = (look.Extras & Extras.Sunglasses) != 0, lenses = (look.Extras & Extras.Glasses) != 0;
                 var glass = Mat("CarGlass", 0.05f, 0.07f, 0.08f, 0.92f);
                 for (int s = -1; s <= 1; s += 2)
@@ -125,6 +127,29 @@ namespace MareaBaja.EditorTools
                 }
                 return mouth;
             }
+        }
+
+        /// <summary>Tired red eyes with the lid half down. They replace the normal ones after smoking.</summary>
+        static void RedEyes(Transform root, Transform bone, Surface surface, Vector3[] eyes, Vector3 origin, float height, float gap, Material skin)
+        {
+            var holder = Child("RedEyes", bone, Vector3.zero);
+            var red = Mat("EyeRed", 0.80f, 0.13f, 0.11f, 0.5f);
+            var black = Mat("HairBlack", 0.12f, 0.10f, 0.10f);
+            var right = eyes.Where(e => e.x > origin.x).ToArray();
+            float wide = right.Length > 1 ? Mathf.Clamp(right.Max(e => e.x) - right.Min(e => e.x), 0.022f, 0.045f) : 0.032f;
+            float tall = right.Length > 1 ? Mathf.Clamp(right.Max(e => e.y) - right.Min(e => e.y), 0.016f, 0.036f) : 0.024f;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                if (!surface.Front(origin.x + s * gap, height, out var eye)) continue;
+                var pieces = new[]
+                {
+                    Wear(root, bone, "Eye", PrimitiveType.Cube, eye, new Vector3(wide * 1.08f, tall * 1.05f, 0.008f), red),
+                    Wear(root, bone, "Pupil", PrimitiveType.Cube, eye + new Vector3(0f, -tall * 0.1f, 0.002f), new Vector3(wide * 0.36f, tall * 0.62f, 0.008f), black),
+                    Wear(root, bone, "Lid", PrimitiveType.Cube, eye + new Vector3(0f, tall * 0.34f, 0.003f), new Vector3(wide * 1.16f, tall * 0.48f, 0.010f), skin)
+                };
+                foreach (var piece in pieces) piece.SetParent(holder, true);
+            }
+            holder.gameObject.SetActive(false);
         }
 
         static void Dress(Transform root, IReadOnlyDictionary<string, Transform> bones, IReadOnlyList<SkinnedMeshRenderer> skins, Look look)

@@ -617,16 +617,67 @@ namespace MareaBaja.EditorTools
         static void Umbrella(Transform body, int index)
         {
             var colors = new[] { Mat("AwningRed", 0.82f, 0.30f, 0.26f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), Mat("WallLilac", 0.68f, 0.58f, 0.74f), Mat("PoliceNavy", 0.16f, 0.22f, 0.36f) };
-            var umbrella = Child("Umbrella", body, new Vector3(0.3f, 1.1f, 0.12f));
-            Part(umbrella, new Vector3(0f, 0.5f, 0f), new Vector3(0.04f, 1.2f, 0.04f), Mat("Metal", 0.24f, 0.27f, 0.29f));
+            // The pivot is where the hand holds it.
+            var umbrella = Child("Umbrella", body, new Vector3(0.12f, 1.16f, 0.33f));
+            Part(umbrella, new Vector3(0f, 0.41f, 0f), new Vector3(0.018f, 1.10f, 0.018f), Mat("Metal", 0.24f, 0.27f, 0.29f));
+            Part(umbrella, new Vector3(0f, -0.02f, 0f), new Vector3(0.032f, 0.20f, 0.032f), Mat("DoorBrown", 0.40f, 0.26f, 0.20f));
             var tone = colors[index % colors.Length].GetColor("_BaseColor");
             var cloth = Mat("Umbrella" + index % colors.Length, tone.r, tone.g, tone.b, 0.45f);
             cloth.SetFloat("_Cull", 0f);
-            var top = Child("Top", umbrella, new Vector3(-0.1f, 1.0f, -0.03f));
-            top.localRotation = Quaternion.Euler(0f, 22.5f, 5f);
+            var top = Child("Top", umbrella, new Vector3(0f, 0.80f, 0f));
+            top.localRotation = Quaternion.Euler(0f, 22.5f, 0f);
             top.gameObject.AddComponent<MeshFilter>().sharedMesh = UmbrellaMesh();
             top.gameObject.AddComponent<MeshRenderer>().sharedMaterial = cloth;
+
+            var bones = body.GetComponentsInChildren<Transform>(true).GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
+            var fingers = new[] { "Index", "Middle", "Ring", "Pinky" }.SelectMany(finger => Enumerable.Range(2, 3).Select(joint => bones[$"{finger}{joint}.R"])).ToArray();
+            umbrella.gameObject.AddComponent<UmbrellaGrip>().Configure(body, bones["UpperArm.R"], bones["LowerArm.R"], bones["Wrist.R"], bones["Middle1.R"], bones["Thumb1.R"], fingers, 3);
             umbrella.gameObject.SetActive(false);
+        }
+
+        static void BuildSmoke(TownDirectory town)
+        {
+            const string path = Root + "/Materials/Smoke.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetTexture("_BaseMap", AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd"));
+            material.SetColor("_BaseColor", new Color(0.86f, 0.88f, 0.90f, 0.55f));
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_ZWrite", 0f);
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+
+            var smoke = new GameObject("Smoke").AddComponent<ParticleSystem>();
+            smoke.transform.SetParent(town.transform);
+            var main = smoke.main;
+            main.startSpeed = 0f;
+            main.maxParticles = 300;
+            main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = smoke.emission;
+            emission.enabled = false;
+            var size = smoke.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.5f, 1f, 3.6f));
+            var color = smoke.colorOverLifetime;
+            color.enabled = true;
+            var fading = new Gradient();
+            fading.SetKeys(new[] { new GradientColorKey(Color.white, 0f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.8f, 0.1f), new GradientAlphaKey(0f, 1f) });
+            color.color = fading;
+            var slowing = smoke.limitVelocityOverLifetime;
+            slowing.enabled = true;
+            slowing.limit = 0.08f;
+            slowing.dampen = 0.06f;
+            var drawing = smoke.GetComponent<ParticleSystemRenderer>();
+            drawing.sharedMaterial = material;
+            drawing.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            smoke.gameObject.AddComponent<SmokePuffs>();
         }
 
         static void BuildRain(TownDirectory town, GameObject player)

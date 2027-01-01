@@ -14,6 +14,9 @@ namespace MareaBaja.Core
         public float Hour => (float)(TotalMinutes % MinutesPerDay / 60d);
         public string TimeText => Format(TotalMinutes);
 
+        /// <summary>Puts the clock at the moment of a saved game.</summary>
+        public void Set(double totalMinutes) => TotalMinutes = Math.Max(0d, totalMinutes);
+
         public void Advance(double minutes)
         {
             if (minutes > 0d) TotalMinutes += minutes;

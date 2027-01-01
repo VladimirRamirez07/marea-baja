@@ -46,7 +46,7 @@ namespace MareaBaja.EditorTools
                 Mint = BuildItem("Menta", "Menta", new Color(0.55f, 0.85f, 0.45f), 10, LeafVisual, ItemKind.Additive),
                 Coconut = BuildItem("Coco", "Coco rallado", new Color(0.96f, 0.93f, 0.86f), 10, CoconutVisual, ItemKind.Additive),
                 Bags = BuildItem("Bolsas", "Bolsas vacías", new Color(0.80f, 0.88f, 0.92f), 50, BagsVisual, ItemKind.Supply),
-                Brisa = BuildProduct("Brisa", 1f, ProductEffect.Float, Unlock.None, new Color(0.38f, 0.78f, 0.95f), new Color(0.20f, 0.55f, 0.90f),
+                Brisa = BuildProduct("Brisa", 1f, ProductEffect.Relax, Unlock.None, new Color(0.38f, 0.78f, 0.95f), new Color(0.20f, 0.55f, 0.90f),
                     BuildItem("Alga", "Alga luminosa", new Color(0.30f, 0.80f, 0.55f), 20, AlgaeVisual, ItemKind.Ingredient)),
                 Coral = BuildProduct("Coral", 1.6f, ProductEffect.Colors, Unlock.Coral, new Color(1f, 0.55f, 0.62f), new Color(0.92f, 0.34f, 0.48f),
                     BuildItem("Cristal", "Cristal de arrecife", new Color(0.98f, 0.70f, 0.78f), 20, CrystalVisual, ItemKind.Ingredient)),
@@ -81,10 +81,12 @@ namespace MareaBaja.EditorTools
             BuildPolice(town, player);
             BuildStory(town, player);
             BuildRain(town, player);
+            BuildSmoke(town);
             DressTown();
             BuildCamera(player);
             BuildHud(player, town);
             BuildAudio(player, town);
+            BuildSession(player, town);
 
             string path = Root + "/Scenes/" + SceneNames.Sandbox + ".unity";
             EditorSceneManager.SaveScene(scene, path);
