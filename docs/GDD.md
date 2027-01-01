@@ -118,7 +118,17 @@ Si el jugador se queda sin dinero ni mercancía, Doña Mirna le fía un alga.
 | Persecución | Corre detrás del jugador |
 | Búsqueda | Revisa la última posición conocida |
 
-La sospecha sube por vender a la vista, correr cerca de un policía o salir durante el toque de queda. Baja al romper la línea de visión y esconderse. La lluvia reduce la visión. Si atrapan al jugador, pierde la mercancía y paga multa.
+**Qué levanta sospecha** mientras un policía mira: llevar producto en la mano, correr o agacharse cerca de él, o estar en la calle durante el toque de queda. Vender a la vista provoca persecución inmediata.
+
+**Cómo ve:** hasta 15 metros, en un cono hacia adelante y sin paredes de por medio. Agacharse y la noche reducen esa distancia; la linterna encendida la aumenta.
+
+**Registro:** cooperar, intentar un soborno (60% de éxito) o correr. Si hay producto, lo decomisan y cobran 20% del efectivo (mínimo $15).
+
+**Arresto:** decomiso, 30% del efectivo (mínimo $25) y tres horas perdidas. Lo guardado en el baúl está a salvo.
+
+**Escapar:** romper la línea de visión y meterse en un contenedor, bajo la lancha o en el cuarto. Si ve al jugador esconderse, lo saca.
+
+**Toque de queda (21:00 a 5:00):** todos los vecinos están en casa y se suma la Cadete Rojas. Tocar puertas paga 50% más.
 
 ## 9. Progresión
 

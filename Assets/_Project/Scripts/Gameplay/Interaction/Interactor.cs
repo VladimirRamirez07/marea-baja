@@ -10,6 +10,7 @@ namespace MareaBaja.Gameplay
         [SerializeField] PlayerWallet wallet;
         [SerializeField] PlayerMessages messages;
         [SerializeField] PlayerInputReader input;
+        [SerializeField] LawSystem law;
         [SerializeField] LayerMask mask = ~0;
         [SerializeField] float range = 2.4f;
         [SerializeField, Tooltip("Forgiveness for small objects.")] float assistRadius = 0.12f;
@@ -19,6 +20,7 @@ namespace MareaBaja.Gameplay
         public PlayerWallet Wallet => wallet;
         public PlayerMessages Messages => messages;
         public PlayerInputReader Input => input;
+        public LawSystem Law => law;
 
         void Update() => Current = Find();
 

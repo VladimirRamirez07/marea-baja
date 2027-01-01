@@ -13,7 +13,7 @@ namespace MareaBaja.Gameplay
 
         VisualElement panel, options, trust, trustFill;
         Label speaker, line;
-        Conversation conversation;
+        IDialogue conversation;
         float typedLetters;
 
         void OnEnable()
@@ -31,7 +31,7 @@ namespace MareaBaja.Gameplay
 
         void Update()
         {
-            var current = input.Modal as Conversation;
+            var current = input.Modal as IDialogue;
             if (current != conversation) Show(current);
             if (conversation == null) return;
 
@@ -39,7 +39,7 @@ namespace MareaBaja.Gameplay
             line.text = conversation.Line.Substring(0, Mathf.Min(conversation.Line.Length, (int)typedLetters));
         }
 
-        void Show(Conversation next)
+        void Show(IDialogue next)
         {
             if (conversation != null) conversation.Changed -= Refresh;
             conversation = next;
@@ -53,7 +53,7 @@ namespace MareaBaja.Gameplay
         {
             typedLetters = 0f;
             speaker.text = conversation.Speaker;
-            trust.EnableInClassList("hidden", !conversation.IsKnown);
+            trust.EnableInClassList("hidden", conversation.Trust < 0);
             trustFill.style.width = Length.Percent(100f * conversation.Trust / Relationship.Max);
             options.Clear();
             for (int i = 0; i < conversation.Options.Count; i++)

@@ -92,6 +92,19 @@ namespace MareaBaja.Core
             return stack.Count - left;
         }
 
+        /// <summary>Empties every matching slot. Returns how many units were removed.</summary>
+        public int RemoveWhere(Predicate<ItemKey> match)
+        {
+            int removed = CountWhere(match);
+            if (removed == 0) return 0;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (!slots[i].IsEmpty && match(slots[i].Key)) slots[i] = default;
+            }
+            NotifyChanged();
+            return removed;
+        }
+
         protected ItemKey TakeAt(int index)
         {
             var stack = slots[index];

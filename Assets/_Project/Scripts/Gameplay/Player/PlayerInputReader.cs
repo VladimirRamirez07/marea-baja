@@ -25,6 +25,8 @@ namespace MareaBaja.Gameplay
         public bool IsPaused { get; private set; }
         public IPlayerModal Modal { get; private set; }
         public PlayerLook Look => look;
+        public PlayerMotor Motor => motor;
+        public bool IsFlashlightOn => flashlight.enabled;
 
         /// <summary>Hands the controls to a screen or activity until it closes.</summary>
         public void OpenModal(IPlayerModal modal)
@@ -105,8 +107,7 @@ namespace MareaBaja.Gameplay
                 JumpPressed = jump.WasPressedThisFrame()
             };
 
-            look.Rotate(lookPointer.ReadValue<Vector2>() * mouseSensitivity
-                + lookStick.ReadValue<Vector2>() * (stickSensitivity * Time.deltaTime));
+            look.Rotate(ReadLook());
 
             if (togglePhone.WasPressedThisFrame())
             {
@@ -119,11 +120,15 @@ namespace MareaBaja.Gameplay
             ReadSlots();
         }
 
+        Vector2 ReadLook() => lookPointer.ReadValue<Vector2>() * mouseSensitivity
+            + lookStick.ReadValue<Vector2>() * (stickSensitivity * Time.deltaTime);
+
         ModalInput ReadModalInput()
         {
             var modalInput = new ModalInput
             {
-                Confirm = use.WasPressedThisFrame() || interact.WasPressedThisFrame() || jump.WasPressedThisFrame()
+                Confirm = use.WasPressedThisFrame() || interact.WasPressedThisFrame() || jump.WasPressedThisFrame(),
+                Look = ReadLook()
             };
             for (int i = 0; i < slots.Length; i++)
             {

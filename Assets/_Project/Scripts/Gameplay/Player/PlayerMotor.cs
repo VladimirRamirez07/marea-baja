@@ -42,7 +42,7 @@ namespace MareaBaja.Gameplay
         void Update()
         {
             float dt = Time.deltaTime;
-            if (dt <= 0f) return;
+            if (dt <= 0f || !controller.enabled) return;
 
             if (Input.JumpPressed) jumpPressedTime = Time.time;
             if (controller.isGrounded) lastGroundedTime = Time.time;
@@ -53,6 +53,16 @@ namespace MareaBaja.Gameplay
 
             var flags = controller.Move((planarVelocity + Vector3.up * verticalVelocity) * dt);
             if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f) verticalVelocity = 0f;
+        }
+
+        /// <summary>Places the body somewhere without collisions, such as inside a hiding spot. Teleport brings it back.</summary>
+        public void Freeze(Vector3 position)
+        {
+            controller.enabled = false;
+            transform.position = position;
+            planarVelocity = Vector3.zero;
+            verticalVelocity = 0f;
+            IsSprinting = false;
         }
 
         public void Teleport(Vector3 position, float yaw)

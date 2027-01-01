@@ -42,8 +42,8 @@ namespace MareaBaja.EditorTools
                 Syrup = BuildItem("Sirope", "Sirope", new Color(0.85f, 0.25f, 0.30f), 10, BottleVisual),
                 Mint = BuildItem("Menta", "Menta", new Color(0.55f, 0.85f, 0.45f), 10, LeafVisual),
                 Bags = BuildItem("Bolsas", "Bolsas vacías", new Color(0.80f, 0.88f, 0.92f), 50, BagsVisual),
-                Loose = BuildItem("Brisa", "Brisa", new Color(0.38f, 0.78f, 0.95f), 20, CrystalVisual, hasQuality: true),
-                Packed = BuildItem("BrisaEmpacada", "Bolsita de Brisa", new Color(0.20f, 0.55f, 0.90f), 20, PouchVisual, hasQuality: true)
+                Loose = BuildItem("Brisa", "Brisa", new Color(0.38f, 0.78f, 0.95f), 20, CrystalVisual, isProduct: true),
+                Packed = BuildItem("BrisaEmpacada", "Bolsita de Brisa", new Color(0.20f, 0.55f, 0.90f), 20, PouchVisual, isProduct: true)
             };
 
             lamps.Clear();
@@ -60,6 +60,7 @@ namespace MareaBaja.EditorTools
             var player = BuildPlayer();
             player.transform.SetPositionAndRotation(new Vector3(-10f, Curb + 0.05f, 0f), Quaternion.Euler(0f, 90f, 0f));
             var town = BuildTown(goods, player, sun, moon);
+            BuildPolice(town, player);
             BuildHud(player, goods, town);
 
             string path = Root + "/Scenes/" + SceneNames.Sandbox + ".unity";
@@ -392,7 +393,7 @@ namespace MareaBaja.EditorTools
                 "¡Pura vida, amigo! ¿Así se dice?",
                 "¡Mi mejor amigo del Caribe! ¿O es el Pacífico?",
                 new[] { "El protector solar era factor 2. Compré el número equivocado.", "En el hotel me cobraron por la sombra. ¿Eso es normal?", "Vine por tres días. Eso fue en marzo.", "Anything with sirope. Yo soy simple." },
-                (9, "malecon"), (13, "pulperia"), (15, "muelle"), (19, "malecon"), (22, "hotel"));
+                (9, "malecon"), (13, "pulperia"), (15, "muelle"), (19, "malecon"), (21, "hotel"));
             var flor = Profile("Flor", goods.Syrup, 13, false, kevin,
                 "No compro nada, no firmo nada y no creo en nada. ¿Qué quieres?",
                 "Ah, eres tú. Habla rápido, que tengo cosas que hacer.",
@@ -404,7 +405,7 @@ namespace MareaBaja.EditorTools
                 "Buenas. ¿Traes algo o solo vienes a saludar?",
                 "¡Campeón! Siéntate, que de pie gastas energía.",
                 new[] { "Yo antes cargaba lanchas. Ahora cargo con los recuerdos.", "La menta es medicina. Lo dice mi primo, que casi fue doctor.", "Anda con cuidado por el muelle. Los Cangrejos no perdonan.", "Mi rutina es sencilla: me siento aquí, luego me siento allá." },
-                (8, "parada"), (12, "pulperia"), (15, "callejon"), (19, "esquina"), (22, "casa-beto"));
+                (8, "parada"), (12, "pulperia"), (15, "callejon"), (19, "esquina"), (21, "casa-beto"));
             var nico = Profile("Nico", goods.Mint, 12, true, beto,
                 "¿Te conozco?",
                 "¿Qué hay, Teo? ¿Todo tranquilo?",
@@ -416,7 +417,7 @@ namespace MareaBaja.EditorTools
                 "¡Volviste al barrio! Dime que traes algo.",
                 "¡Socio! Esto va creciendo, ¿eh?",
                 new[] { "La herencia de tu tío era una deuda, ¿no? Clásico.", "Un consejo: vende de día. De noche todo se pone raro.", "Con sirope se vende solo. Bueno, me lo vendes a mí.", "Flor parece brava, pero con una buena muestra se ablanda." },
-                (7, "callejon"), (11, "pulperia"), (14, "muelle"), (18, "callejon"), (23, "casa-chispa"));
+                (7, "callejon"), (11, "pulperia"), (14, "muelle"), (18, "callejon"), (21, "casa-chispa"));
 
             var neighbors = new List<Customer>();
             void Add(NeighborProfile profile, Look look)
@@ -469,7 +470,60 @@ namespace MareaBaja.EditorTools
             return profile;
         }
 
-        enum HairStyle { Bald, Spikes, Bun, Cap, StrawHat }
+        static void BuildPolice(TownDirectory town, GameObject player)
+        {
+            var group = Group("Police");
+            var navy = Mat("PoliceNavy", 0.16f, 0.22f, 0.36f);
+            var law = town.gameObject.AddComponent<LawSystem>();
+            var interactor = player.GetComponent<Interactor>();
+
+            Officer Add(string name, bool night, Look look, params Vector3[] route)
+            {
+                var root = new GameObject(name).transform;
+                root.SetParent(group);
+                root.position = route[0];
+                Character(root, look);
+                var agent = root.gameObject.AddComponent<NavMeshAgent>();
+                agent.radius = 0.3f;
+                agent.height = 1.8f;
+                agent.angularSpeed = 420f;
+                agent.stoppingDistance = 0.1f;
+
+                var marker = Child("Alert", root, new Vector3(0f, 2.15f, 0f));
+                var glow = Mat("AlertMark", 1f, 0.80f, 0.25f);
+                var parts = new[]
+                {
+                    Part(marker, new Vector3(0f, 0.2f, 0f), new Vector3(0.1f, 0.28f, 0.1f), glow).GetComponent<Renderer>(),
+                    Part(marker, Vector3.zero, new Vector3(0.1f, 0.1f, 0.1f), glow).GetComponent<Renderer>()
+                };
+                var officer = root.gameObject.AddComponent<Officer>();
+                officer.Configure(name, law, route, night, marker.gameObject, parts);
+                return officer;
+            }
+
+            var obando = Add("Sargento Obando", false,
+                new Look { Skin = Mat("SkinTan", 0.72f, 0.49f, 0.35f), Shirt = navy, Legs = navy, Hair = Mat("HairBlack", 0.12f, 0.10f, 0.10f), Style = HairStyle.PoliceCap, Width = 1.3f },
+                new Vector3(5.2f, Curb, 40f), new Vector3(5.2f, Curb, 20f), new Vector3(5.2f, Curb, -8f), new Vector3(-5.2f, Curb, -12f), new Vector3(-5.2f, Curb, 12f), new Vector3(-5.2f, Curb, 40f));
+            var rojas = Add("Cadete Rojas", true,
+                new Look { Skin = Mat("SkinLight", 0.93f, 0.74f, 0.58f), Shirt = navy, Legs = navy, Hair = Mat("HairRed", 0.70f, 0.28f, 0.14f), Style = HairStyle.PoliceCap, Width = 0.9f },
+                new Vector3(-5.2f, Curb, -14f), new Vector3(-5.2f, Curb, 26f), new Vector3(0f, Curb, 46f), new Vector3(5.2f, Curb, 26f), new Vector3(5.2f, Curb, -14f));
+
+            var home = new Bounds(new Vector3(-10f, 1.7f, 0f), new Vector3(6.9f, 3.6f, 7f));
+            law.Configure(town, interactor, new[] { obando, rojas }, home, new Vector3(-9.5f, Curb + 0.05f, 0f), ~((1 << PlayerLayer) | (1 << 2)));
+            Assign(interactor, ("law", law));
+
+            var homes = new (string place, string resident)[] { ("casa-chispa", "Chispa"), ("casa-nico", "Nico"), ("casa-flor", "Flor"), ("casa-beto", "Beto"), ("hotel", "Kevin") };
+            foreach (var (placeId, resident) in homes)
+            {
+                var place = town.FindPlace(placeId).transform;
+                float side = Mathf.Sign(place.position.x);
+                var door = Box("HomeDoor", place, new Vector3(side * 6.38f, Curb + 1.05f, place.position.z), new Vector3(0.04f, 2.05f, 0.92f), Mat("DoorBrown", 0.40f, 0.26f, 0.20f), isStatic: false);
+                Box("Knocker", door.transform, new Vector3(side * 6.34f, Curb + 1.35f, place.position.z), new Vector3(0.05f, 0.12f, 0.12f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), solid: false, isStatic: false);
+                door.AddComponent<HomeDoor>().Configure(System.Linq.Enumerable.First(town.Neighbors, n => n.Profile.displayName == resident));
+            }
+        }
+
+        enum HairStyle { Bald, Spikes, Bun, Cap, StrawHat, PoliceCap }
 
         struct Look
         {
@@ -553,6 +607,14 @@ namespace MareaBaja.EditorTools
                     Part(head, new Vector3(0f, 0.19f, 0.27f), new Vector3(0.36f, 0.03f, 0.2f), look.Shirt);
                     Part(head, new Vector3(0f, 0.08f, -0.19f), new Vector3(0.43f, 0.2f, 0.04f), look.Hair);
                     return;
+                case HairStyle.PoliceCap:
+                    Part(head, new Vector3(0f, 0.23f, 0f), new Vector3(0.45f, 0.1f, 0.41f), look.Shirt);
+                    Part(head, new Vector3(0f, 0.31f, 0.01f), new Vector3(0.54f, 0.08f, 0.5f), look.Shirt);
+                    Part(head, new Vector3(0f, 0.19f, 0.25f), new Vector3(0.38f, 0.03f, 0.14f), Mat("HairBlack", 0.12f, 0.10f, 0.10f));
+                    Part(head, new Vector3(0f, 0.27f, 0.215f), new Vector3(0.1f, 0.1f, 0.03f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f));
+                    Part(head, new Vector3(0f, 0.06f, -0.19f), new Vector3(0.43f, 0.24f, 0.04f), look.Hair);
+                    if (look.Width > 1.1f) Part(head, new Vector3(0f, -0.1f, 0.225f), new Vector3(0.22f, 0.06f, 0.05f), look.Hair);
+                    return;
                 case HairStyle.StrawHat:
                     var straw = Mat("Sand", 0.86f, 0.77f, 0.58f);
                     Part(head, new Vector3(0f, 0.22f, 0f), new Vector3(0.76f, 0.035f, 0.74f), straw);
@@ -615,8 +677,15 @@ namespace MareaBaja.EditorTools
 
             // Jump practice: two steps that lead to a container lid.
             Box("CrateLow", group, new Vector3(-9f, 0.4f, 8f), new Vector3(0.9f, 0.9f, 0.9f), wood);
-            Box("Dumpster", group, new Vector3(-10.6f, 0.75f, 8f), new Vector3(1.8f, 1.6f, 1.3f), green);
-            Box("DumpsterLid", group, new Vector3(-10.6f, 1.58f, 8f), new Vector3(1.9f, 0.08f, 1.4f), metal);
+            Dumpster(group, new Vector3(-10.6f, 0f, 8f), green, metal);
+            Dumpster(group, new Vector3(9.2f, 0f, 22.3f), green, metal);
+
+            // Old boat on the sand
+            var hull = Mat("BoatHull", 0.86f, 0.42f, 0.30f);
+            var boat = Hideout(group, "Old Boat", new Vector3(-9f, 0f, 41f), "Esconderse bajo la lancha", -0.35f);
+            Box("Hull", boat, new Vector3(-9f, 0.45f, 41f), new Vector3(1.5f, 1f, 3.2f), hull);
+            Box("Bow", boat, new Vector3(-9f, 0.35f, 42.9f), new Vector3(0.9f, 0.8f, 0.7f), hull);
+            Box("Keel", boat, new Vector3(-9f, 1f, 41.2f), new Vector3(0.16f, 0.14f, 3.6f), Mat("Trim", 0.95f, 0.91f, 0.82f), solid: false);
 
             // Crouch practice: a pipe that crosses the alley.
             Box("Pipe", group, new Vector3(-8f, 1.5f, 6.25f), new Vector3(0.35f, 0.45f, 5.5f), metal);
@@ -643,6 +712,22 @@ namespace MareaBaja.EditorTools
                 Box("SeaWall", group, new Vector3(s * 10f, 0.45f, 49.7f), new Vector3(15f, 0.9f, 0.5f), wall);
             }
             Box("EndWall", group, new Vector3(0f, 1.4f, -21f), new Vector3(30f, 2.8f, 0.5f), wall);
+        }
+
+        static void Dumpster(Transform parent, Vector3 position, Material body, Material lid)
+        {
+            var spot = Hideout(parent, "Dumpster", position, "Esconderse en el contenedor", -0.3f);
+            Box("Body", spot, position + Vector3.up * 0.75f, new Vector3(1.8f, 1.6f, 1.3f), body);
+            Box("Lid", spot, position + Vector3.up * 1.58f, new Vector3(1.9f, 0.08f, 1.4f), lid);
+        }
+
+        static Transform Hideout(Transform parent, string name, Vector3 position, string prompt, float seatHeight)
+        {
+            var spot = new GameObject(name).transform;
+            spot.SetParent(parent);
+            spot.position = position;
+            spot.gameObject.AddComponent<HidingSpot>().Configure(prompt, Child("Inside", spot, Vector3.up * seatHeight));
+            return spot;
         }
 
         static void LampPost(Transform parent, Vector3 position, Material metal, float towardsRoad)
@@ -801,11 +886,12 @@ namespace MareaBaja.EditorTools
             Assign(hud.AddComponent<DialogueView>(), ("input", input));
             Assign(hud.AddComponent<PhoneView>(), ("input", input));
             Assign(hud.AddComponent<StorageView>(), ("input", input));
+            Assign(hud.AddComponent<AlertView>(), ("law", town.GetComponent<LawSystem>()));
         }
 
         // Items
 
-        static ItemDefinition BuildItem(string id, string displayName, Color color, int maxStack, System.Action<Transform, Material> buildVisual, bool hasQuality = false)
+        static ItemDefinition BuildItem(string id, string displayName, Color color, int maxStack, System.Action<Transform, Material> buildVisual, bool isProduct = false)
         {
             string dataPath = Root + "/Data/" + id + ".asset";
             var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(dataPath);
@@ -826,7 +912,7 @@ namespace MareaBaja.EditorTools
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, Root + "/Prefabs/" + id + ".prefab");
             Object.DestroyImmediate(go);
 
-            item.Configure(displayName, maxStack, color, prefab, hasQuality);
+            item.Configure(displayName, maxStack, color, prefab, isProduct, isProduct);
             EditorUtility.SetDirty(item);
             return item;
         }
