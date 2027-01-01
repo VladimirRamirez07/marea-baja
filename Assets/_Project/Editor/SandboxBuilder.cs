@@ -277,8 +277,8 @@ namespace MareaBaja.EditorTools
                 Legs = Mat("WallLilac", 0.68f, 0.58f, 0.74f), Hair = Mat("HairGray", 0.72f, 0.72f, 0.74f), Style = HairStyle.Bun, Width = 1.25f
             });
             // The register is part of the shop, so the counter can be used from any angle.
-            Box("Register", keeper, new Vector3(9.45f, Curb + 1.2f, 0f), new Vector3(0.45f, 0.3f, 0.5f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f), isStatic: false);
-            Box("RegisterScreen", keeper, new Vector3(9.55f, Curb + 1.42f, 0f), new Vector3(0.1f, 0.18f, 0.36f), Mat("Metal", 0.24f, 0.27f, 0.29f), isStatic: false);
+            Box("Register", keeper, new Vector3(9.45f, Curb + 1.2f, 1.1f), new Vector3(0.45f, 0.3f, 0.5f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f), isStatic: false);
+            Box("RegisterScreen", keeper, new Vector3(9.55f, Curb + 1.42f, 1.1f), new Vector3(0.1f, 0.18f, 0.36f), Mat("Metal", 0.24f, 0.27f, 0.29f), isStatic: false);
 
             keeper.gameObject.AddComponent<Shop>().Configure(new[]
             {
@@ -364,7 +364,7 @@ namespace MareaBaja.EditorTools
                 Part(head, new Vector3(s * 0.105f, 0.07f, 0.19f), new Vector3(0.11f, 0.09f, 0.03f), eye);
                 Part(head, new Vector3(s * 0.095f, 0.06f, 0.21f), new Vector3(0.04f, 0.05f, 0.02f), dark);
                 var brow = Part(head, new Vector3(s * 0.105f, 0.145f, 0.2f), new Vector3(0.13f, 0.03f, 0.03f), look.Style == HairStyle.Bald ? dark : look.Hair);
-                brow.localRotation = Quaternion.Euler(0f, 0f, s * 8f);
+                brow.localRotation = Quaternion.Euler(0f, 0f, s * -7f);
                 Part(head, new Vector3(s * 0.225f, 0.01f, 0f), new Vector3(0.05f, 0.1f, 0.08f), look.Skin);
             }
             BuildHair(head, look);

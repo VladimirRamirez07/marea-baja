@@ -192,7 +192,7 @@
 .mixing {
     position: absolute;
     left: 50%;
-    bottom: 190px;
+    bottom: 130px;
     width: 620px;
     margin-left: -310px;
     padding: 20px 24px;

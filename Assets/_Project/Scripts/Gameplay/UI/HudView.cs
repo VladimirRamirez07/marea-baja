@@ -67,6 +67,7 @@ namespace MareaBaja.Gameplay
             crosshair.EnableInClassList("hidden", input.Modal != null);
             pause.EnableInClassList("hidden", !input.IsPaused);
             message.EnableInClassList("hidden", Time.time >= messageEndsAt);
+            objectiveText.EnableInClassList("hidden", busy);
             objectiveText.text = objective.Current;
         }
 
