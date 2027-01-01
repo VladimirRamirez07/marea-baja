@@ -113,8 +113,8 @@ namespace MareaBaja.EditorTools
                 skin.sharedMaterials = skin.sharedMaterials.Select(m => Dye(owner, part, m, look)).ToArray();
                 skin.updateWhenOffscreen = false;
             }
-            Headwear(bones, look, root, headName);
             var headSkin = skins.First(s => s.name.EndsWith("_Head"));
+            Headwear(bones, look, root, headName, headSkin);
             var mouth = Face(root, bones, headSkin, look, headSkin.sharedMaterials.Select(m => m.name).Contains("Person-31251C") ? "Person-31251C" : string.Empty);
             Dress(root, bones, skins, look);
 
@@ -150,7 +150,7 @@ namespace MareaBaja.EditorTools
             return Mat("Person-" + ColorUtility.ToHtmlStringRGB(color), color.r, color.g, color.b, smoothness);
         }
 
-        static void Headwear(IReadOnlyDictionary<string, Transform> bones, Look look, Transform root, string headName)
+        static void Headwear(IReadOnlyDictionary<string, Transform> bones, Look look, Transform root, string headName, SkinnedMeshRenderer headSkin)
         {
             bool helmet = headName == "Man_Worker" || headName == "Man_Farmer";
             bool cap = look.Style == HairStyle.Cap && !helmet, police = look.Style == HairStyle.PoliceCap && !helmet, straw = look.Style == HairStyle.StrawHat && !helmet;
@@ -160,12 +160,33 @@ namespace MareaBaja.EditorTools
             var up = (bones["Head_end"].position - head.position).normalized;
             var pivot = new GameObject("Headwear").transform;
             pivot.SetPositionAndRotation(head.position, Quaternion.LookRotation(Vector3.ProjectOnPlane(root.forward, up), up));
+            // The cap takes the size of the hair.
+            float wideHair = 0.222f, top = 0.222f, middle = 0.005f, longHair = 0.249f;
+            using (var surface = new Surface(root, headSkin))
+            {
+                var origin = root.InverseTransformPoint(head.position);
+                float line = origin.y + 0.165f;
+                if (surface.Reach(new Vector3(origin.x + 1f, line, origin.z), Vector3.left, out var side, out _) && surface.Front(origin.x, line, out var front)
+                    && surface.Reach(new Vector3(origin.x, line, origin.z - 1f), Vector3.forward, out var back, out _) && surface.Reach(new Vector3(origin.x, origin.y + 1f, origin.z), Vector3.down, out var crown, out _))
+                {
+                    wideHair = Mathf.Clamp((side.x - origin.x) * 2f + 0.014f, 0.215f, 0.30f);
+                    longHair = Mathf.Clamp(front.z - back.z + 0.014f, 0.235f, 0.34f);
+                    middle = (front.z + back.z) * 0.5f - origin.z;
+                    top = Mathf.Clamp(crown.y - origin.y, 0.21f, 0.27f);
+                }
+            }
             var cloth = police ? Mat("PoliceNavy", 0.16f, 0.22f, 0.36f) : straw ? Mat("Straw", 0.80f, 0.66f, 0.42f) : look.Shirt;
             void Ring(float y, float width, float height, Material material, float forward = 0.005f)
             {
                 var ring = Cylinder("Hat", pivot, Vector3.zero, new Vector3(width, height, width * 1.12f), material);
                 ring.transform.localPosition = new Vector3(0f, y, forward);
                 ring.transform.localRotation = Quaternion.identity;
+            }
+            void Band(float y, float scale, float height)
+            {
+                var band = Cylinder("Hat", pivot, Vector3.zero, new Vector3(wideHair * scale, height, longHair * scale), cloth);
+                band.transform.localPosition = new Vector3(0f, y, middle);
+                band.transform.localRotation = Quaternion.identity;
             }
             if (straw)
             {
@@ -175,11 +196,13 @@ namespace MareaBaja.EditorTools
             }
             else
             {
-                Ring(0.185f, 0.222f, 0.075f, cloth);
-                Ring(0.232f, police ? 0.275f : 0.19f, 0.035f, cloth);
-                var brim = Part(pivot, new Vector3(0f, 0.158f, 0.145f), new Vector3(0.17f, 0.014f, 0.11f), police ? Mat("HairBlack", 0.12f, 0.10f, 0.10f) : cloth);
+                float low = 0.148f;
+                Band((low + top) * 0.5f, 1f, top - low);
+                Band(top + 0.012f, police ? 1.2f : 0.84f, 0.035f);
+                float edge = middle + longHair * 0.5f;
+                var brim = Part(pivot, new Vector3(0f, 0.156f, edge + 0.03f), new Vector3(wideHair * 0.78f, 0.014f, 0.11f), police ? Mat("HairBlack", 0.12f, 0.10f, 0.10f) : cloth);
                 brim.localRotation = Quaternion.Euler(10f, 0f, 0f);
-                if (police) Part(pivot, new Vector3(0f, 0.20f, 0.13f), new Vector3(0.05f, 0.05f, 0.012f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f));
+                if (police) Part(pivot, new Vector3(0f, 0.20f, edge + 0.004f), new Vector3(0.05f, 0.05f, 0.012f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f));
             }
             if ((look.Extras & Extras.BackwardsCap) != 0) pivot.rotation *= Quaternion.Euler(0f, 180f, 0f);
             pivot.SetParent(head, true);

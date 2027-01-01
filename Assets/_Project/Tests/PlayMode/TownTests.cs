@@ -106,6 +106,68 @@ namespace MareaBaja.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheGrowRoomGivesLeavesForANewProduct()
+        {
+            var room = Object.FindObjectsByType<Property>(FindObjectsSortMode.None).Single(p => p.PlaceName == "Cuarto de cultivo");
+            Assert.IsFalse(room.CanInteract(player), "Not enough money in the bank");
+            player.Enterprise.Bank.ReceiveIncome(room.Price);
+            Assert.IsTrue(room.CanInteract(player));
+            room.Interact(player);
+            Assert.AreEqual(0, player.Enterprise.Bank.Balance);
+            Assert.IsTrue(room.IsOwned);
+
+            player.Input.Motor.Teleport(room.Inside.center + Vector3.down, 0f);
+            yield return null;
+            Assert.IsTrue(player.Law.IsHome, "The police cannot look inside");
+
+            var store = Object.FindObjectsByType<Shop>(FindObjectsSortMode.None).Single(s => s.Keeper == "Yuli");
+            store.Interact(player);
+            int seeds = store.Offers.ToList().FindIndex(o => o.item.Kind == ItemKind.Seed);
+            Assert.IsTrue(store.Buy(seeds));
+            store.Close();
+
+            var pot = Object.FindObjectsByType<Planter>(FindObjectsSortMode.None)[0];
+            Assert.IsTrue(pot.CanInteract(player));
+            pot.Interact(player);
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.IsTrue(pot.CanInteract(player), "It is thirsty");
+                pot.Interact(player);
+                Assert.IsFalse(pot.CanInteract(player));
+                town.SkipTime(PlantGrowth.WaterMinutes);
+                yield return null;
+            }
+            Assert.IsTrue(pot.Plant.IsRipe);
+            Assert.IsTrue(pot.CanInteract(player));
+            pot.Interact(player);
+            Assert.GreaterOrEqual(player.Inventory.Hotbar.CountWhere(key => key.Item.DisplayName == "Hoja lunar"), PlantGrowth.Harvest);
+        }
+
+        [UnityTest]
+        public IEnumerator TheWarehouseMixesMoreAtOnce()
+        {
+            var warehouse = Object.FindObjectsByType<Property>(FindObjectsSortMode.None).Single(p => p.PlaceName.StartsWith("Bodega"));
+            warehouse.GiveTo(player);
+            warehouse.Interact(player);
+            var station = Object.FindObjectsByType<MixingStation>(FindObjectsSortMode.None).Single(s => warehouse.Inside.Contains(s.transform.position + Vector3.up));
+            var line = player.Enterprise.Products[0];
+            player.Inventory.Give(line.ingredient, 3);
+            Assert.IsTrue(station.CanInteract(player));
+            station.Interact(player);
+            player.Input.CloseModal();
+            yield return null;
+            Assert.AreEqual(0, player.Inventory.Hotbar.CountOf(line.ingredient));
+            Assert.AreEqual(6, player.Inventory.Hotbar.CountOf(line.loose));
+
+            var motor = player.Input.Motor;
+            motor.Teleport(new Vector3(118f, 0.2f, -6.3f), -90f);
+            for (int i = 0; i < 100; i++) yield return null;
+            motor.Input = new MotorInput { Move = Vector2.up };
+            for (int i = 0; i < 120; i++) yield return null;
+            Assert.Less(motor.transform.position.x, 114.5f, "The shutter is open");
+        }
+
+        [UnityTest]
         public IEnumerator PatrolCarsFlashAtNight()
         {
             player.Input.Motor.Teleport(new Vector3(176f, 0.2f, -24f), 180f);

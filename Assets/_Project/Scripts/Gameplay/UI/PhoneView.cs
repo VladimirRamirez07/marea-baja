@@ -18,6 +18,7 @@ namespace MareaBaja.Gameplay
         static readonly Color MoneyColor = new Color(0.50f, 0.86f, 0.52f);
         static readonly Color BusColor = new Color(0.36f, 0.76f, 0.95f);
         static readonly Color HomeColor = new Color(0.80f, 0.60f, 0.95f);
+        static readonly Color SaleColor = new Color(0.55f, 0.52f, 0.58f);
         static readonly Color GangColor = new Color(0.92f, 0.20f, 0.20f);
 
         [SerializeField] PlayerInputReader input;
@@ -130,7 +131,8 @@ namespace MareaBaja.Gameplay
             content.Add(picture);
             foreach (var stop in FindObjectsByType<BusStop>(FindObjectsSortMode.None)) picture.AddPoint(stop.transform.position, BusColor, string.Empty);
             foreach (var shop in FindObjectsByType<Shop>(FindObjectsSortMode.None)) picture.AddPoint(shop.transform.position, ShopColor, string.Empty);
-            picture.AddPoint(FindAnyObjectByType<Bed>().transform.position, HomeColor, string.Empty);
+            picture.AddPoint(phone.Owner.Law.HomePosition, HomeColor, string.Empty);
+            foreach (var property in FindObjectsByType<Property>(FindObjectsSortMode.None)) picture.AddPoint(property.transform.position, property.IsOwned ? HomeColor : SaleColor, string.Empty);
             picture.AddPoint(FindAnyObjectByType<CashMachine>().transform.position, MoneyColor, string.Empty);
             if (phone.Owner.Story.Stage == StoryStage.Posters)
             {
@@ -158,7 +160,8 @@ namespace MareaBaja.Gameplay
                 legend.Add(swatch);
                 legend.Add(Text(text, "map__entry"));
             }
-            Entry(HomeColor, "Tu cuarto");
+            Entry(HomeColor, "Tuyo");
+            Entry(SaleColor, "En venta");
             Entry(OrderColor, "Pedido");
             Entry(NeighborColor, "Vecino");
             Entry(ShopColor, "Tienda");

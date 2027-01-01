@@ -10,6 +10,7 @@ namespace MareaBaja.Gameplay
 
         [SerializeField] ItemDefinition bag;
         [SerializeField] Transform press;
+        [SerializeField, Min(1)] int bagsPerPress = 1;
 
         float readyAt;
         float restHeight;
@@ -17,10 +18,11 @@ namespace MareaBaja.Gameplay
 
         public string Prompt => prompt;
 
-        public void Configure(ItemDefinition bagItem, Transform pressHead)
+        public void Configure(ItemDefinition bagItem, Transform pressHead, int perPress = 1)
         {
             bag = bagItem;
             press = pressHead;
+            bagsPerPress = perPress;
         }
 
         void Awake() => restHeight = press.localPosition.y;
@@ -50,9 +52,13 @@ namespace MareaBaja.Gameplay
             readyAt = Time.time + SecondsPerBag;
 
             var hotbar = interactor.Inventory.Hotbar;
-            var contents = hotbar.TakeOneWhere(IsLoose);
-            hotbar.TakeOne(bag);
-            interactor.Inventory.Give(contents.As(contents.Item.PackedForm), 1);
+            for (int i = 0; i < bagsPerPress && hotbar.CountOf(bag) > 0; i++)
+            {
+                var contents = hotbar.TakeOneWhere(IsLoose);
+                if (contents.IsEmpty) break;
+                hotbar.TakeOne(bag);
+                interactor.Inventory.Give(contents.As(contents.Item.PackedForm), 1);
+            }
         }
 
         static bool IsLoose(ItemKey key) => key.Item.Kind == ItemKind.Loose;

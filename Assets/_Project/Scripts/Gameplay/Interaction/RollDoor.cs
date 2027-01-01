@@ -1,0 +1,29 @@
+using UnityEngine;
+
+namespace MareaBaja.Gameplay
+{
+    /// <summary>A metal shutter that rolls up. The pivot is its top edge.</summary>
+    public sealed class RollDoor : MonoBehaviour, IInteractable
+    {
+        const float Seconds = 1.4f;
+        const float RolledUp = 0.06f;
+
+        float height = 1f;
+        bool isOpen;
+
+        public bool IsOpen => isOpen;
+        public string Prompt => isOpen ? "Bajar la cortina" : "Subir la cortina";
+
+        public bool CanInteract(Interactor interactor) => true;
+
+        public void Interact(Interactor interactor) => isOpen = !isOpen;
+
+        void Update()
+        {
+            float target = isOpen ? RolledUp : 1f;
+            if (Mathf.Approximately(height, target)) return;
+            height = Mathf.MoveTowards(height, target, Time.deltaTime / Seconds);
+            transform.localScale = new Vector3(1f, height, 1f);
+        }
+    }
+}

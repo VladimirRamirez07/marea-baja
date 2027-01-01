@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5496bb331dd8f341988a9c2c05ea082, type: 3}
+  m_Name: Bruma
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.ItemDefinition
+  displayName: Bruma
+  maxStack: 20
+  color: {r: 0.42, g: 0.95, b: 0.72, a: 1}
+  worldPrefab: {fileID: 6265001228993770857, guid: 4107c17632907fd409848072398043ca, type: 3}
+  kind: 3
+  productName: Bruma
+  value: 2
+  effect: 3
+  packedForm: {fileID: 11400000, guid: 1e78cac85f05bd64f8e18ff72f25765d, type: 2}

@@ -124,11 +124,12 @@ namespace MareaBaja.EditorTools
         }
 
         /// <summary>A bar of light that turns on with the street lamps.</summary>
-        public static Material Tube(string name, Color color)
+        public static Material Tube(string name, Color color, float always = 0f)
         {
             var material = Load(name, "Marea Baja/Glow");
             material.SetColor("_Color", color);
             material.SetFloat("_Power", 3.2f);
+            material.SetFloat("_Always", always);
             EditorUtility.SetDirty(material);
             return material;
         }

@@ -25,6 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Always: 0
     - _Power: 3.2
     m_Colors:
     - _Color: {r: 1, g: 0.08, b: 0.06, a: 1}
