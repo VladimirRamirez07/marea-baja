@@ -892,3 +892,25 @@
     font-size: 24px;
     color: rgba(247, 239, 222, 0.8);
 }
+
+.speech-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.speech {
+    position: absolute;
+    translate: -50% -100%;
+    max-width: 340px;
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 12px;
+    background-color: rgba(247, 239, 222, 0.94);
+    color: rgb(22, 42, 46);
+    font-size: 18px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}

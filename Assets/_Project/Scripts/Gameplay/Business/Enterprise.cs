@@ -63,6 +63,7 @@ namespace MareaBaja.Gameplay
         const float LookoutRange = 20f;
         const float LookoutSilence = 45f;
         const int RememberedSales = 8;
+        const float DeliveryRange = 60f;
 
         [SerializeField] TownDirectory town;
         [SerializeField] Interactor owner;
@@ -181,7 +182,7 @@ namespace MareaBaja.Gameplay
             if (IsAtWork(Job.Dealer) && hour >= 8f && hour < LawRules.CurfewStart)
             {
                 dealerProgress += StepMinutes;
-                if (dealerProgress >= DealerMinutes && SellFromStorage()) dealerProgress = 0d;
+                if (dealerProgress >= DealerMinutes && Sell()) dealerProgress = 0d;
             }
         }
 
@@ -201,7 +202,37 @@ namespace MareaBaja.Gameplay
             return false;
         }
 
-        bool SellFromStorage()
+        bool HasStock => !storage.Contents.PeekWhere(key => key.Item.Kind == ItemKind.Packed).IsEmpty;
+
+        bool IsNow => town.Clock.TotalMinutes - processedUntil < StepMinutes;
+
+        /// <summary>While the player is awake the dealer really walks to the customer. Otherwise it is only accounting.</summary>
+        bool Sell()
+        {
+            if (!HasStock) return false;
+            var dealer = Dealer.body != null ? Dealer.body.GetComponent<StreetDealer>() : null;
+            if (!IsNow || dealer == null) return SellFromStorage(AnyBuyer(float.MaxValue));
+            if (dealer.IsBusy) return false;
+            var buyer = AnyBuyer(DeliveryRange);
+            if (buyer == null) return SellFromStorage(null);
+            dealer.Deliver(buyer, sold =>
+            {
+                if (sold) SellFromStorage(buyer);
+                else dealerProgress = DealerMinutes;
+            });
+            return true;
+        }
+
+        Employee Dealer => employees.First(e => e.job == Job.Dealer && e.IsWorking);
+
+        Customer AnyBuyer(float range)
+        {
+            var from = Dealer.body != null ? Dealer.body.transform.position : owner.transform.position;
+            var buyers = town.Neighbors.Where(n => !n.IsIndoors && !n.IsTalking && !n.Life.IsRunning && n.HomeTown == TownMap.PuertoCalma && Vector3.Distance(n.transform.position, from) < range).ToArray();
+            return buyers.Length > 0 ? buyers[UnityEngine.Random.Range(0, buyers.Length)] : null;
+        }
+
+        bool SellFromStorage(Customer buyer)
         {
             var sold = storage.Contents.TakeOneWhere(key => key.Item.Kind == ItemKind.Packed);
             if (sold.IsEmpty) return false;
@@ -209,19 +240,16 @@ namespace MareaBaja.Gameplay
             owner.Wallet.Wallet.Earn(price);
             soldToday++;
             earnedToday += price;
-            Announce(sold.Item, price);
+            Announce(buyer, sold.Item, price);
             return true;
         }
 
-        void Announce(ItemDefinition product, int price)
+        void Announce(Customer buyer, ItemDefinition product, int price)
         {
-            var buyers = town.Neighbors.Where(n => !n.IsIndoors && n.HomeTown == TownMap.PuertoCalma).ToArray();
-            var buyer = buyers.Length > 0 ? buyers[UnityEngine.Random.Range(0, buyers.Length)] : null;
-            var sale = new Sale(employees.First(e => e.job == Job.Dealer && e.IsWorking).name, buyer != null ? buyer.Profile.displayName : string.Empty, product, price, GameClock.Format(processedUntil));
+            var sale = new Sale(Dealer.name, buyer != null ? buyer.Profile.displayName : string.Empty, product, price, GameClock.Format(processedUntil));
             sales.Insert(0, sale);
             if (sales.Count > RememberedSales) sales.RemoveAt(RememberedSales);
-            bool isNow = town.Clock.TotalMinutes - processedUntil < StepMinutes;
-            if (!isNow) return;
+            if (!IsNow) return;
             if (buyer != null) buyer.EnjoyFrom(product);
             Sold?.Invoke(sale);
         }

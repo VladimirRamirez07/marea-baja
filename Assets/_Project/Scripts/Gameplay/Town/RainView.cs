@@ -17,6 +17,9 @@ namespace MareaBaja.Gameplay
         static readonly int Wetness = Shader.PropertyToID("_TownWet");
 
         float wetness;
+        StreetLife[] owners;
+
+        void Awake() => owners = System.Array.ConvertAll(umbrellas, umbrella => umbrella.GetComponentInParent<StreetLife>(true));
 
         public void Configure(TownDirectory directory, Transform camera, ParticleSystem rain, GameObject[] covers)
         {
@@ -36,9 +39,10 @@ namespace MareaBaja.Gameplay
             emission.rateOverTime = DropsPerSecond * rain;
 
             bool cover = rain > 0.25f;
-            foreach (var umbrella in umbrellas)
+            for (int i = 0; i < umbrellas.Length; i++)
             {
-                if (umbrella.activeSelf != cover) umbrella.SetActive(cover);
+                bool open = cover && !owners[i].IsUnderRoof;
+                if (umbrellas[i].activeSelf != open) umbrellas[i].SetActive(open);
             }
 
             wetness = rain > wetness ? rain : Mathf.MoveTowards(wetness, rain, Time.deltaTime / DrySeconds);

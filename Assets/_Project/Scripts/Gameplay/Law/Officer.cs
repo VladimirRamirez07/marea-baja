@@ -48,6 +48,7 @@ namespace MareaBaja.Gameplay
         float waitUntil;
         float stateEndsAt;
         float fleeingFor;
+        float pausesUntil;
         int nextPoint;
         bool talking;
 
@@ -75,6 +76,7 @@ namespace MareaBaja.Gameplay
         {
             agent = GetComponent<NavMeshAgent>();
             animator = GetComponent<CharacterAnimator>();
+            agent.avoidancePriority = 20;
             bodyCollider = GetComponent<Collider>();
             markerColor = new MaterialPropertyBlock();
         }
@@ -162,6 +164,7 @@ namespace MareaBaja.Gameplay
             if (sees && law.Suspicion >= 50f)
             {
                 State = OfficerState.Watching;
+                animator.Gaze = null;
                 return;
             }
             if (talking)
@@ -170,7 +173,19 @@ namespace MareaBaja.Gameplay
                 TurnTo(law.Motor.transform.position);
                 return;
             }
-            if (HasArrived()) nextPoint = (nextPoint + 1) % route.Length;
+            if (HasArrived() && Time.time >= pausesUntil)
+            {
+                nextPoint = (nextPoint + 1) % route.Length;
+                pausesUntil = Time.time + Random.Range(1.5f, 4.5f);
+            }
+            if (Time.time < pausesUntil)
+            {
+                // At every corner the officer stops and looks to both sides.
+                Stop();
+                animator.Gaze = EyePosition + Quaternion.Euler(0f, Mathf.Sin(Time.time * 1.6f) * 65f, 0f) * transform.forward * 5f;
+                return;
+            }
+            animator.Gaze = null;
             MoveTo(route[nextPoint], WalkSpeed);
         }
 
@@ -290,6 +305,7 @@ namespace MareaBaja.Gameplay
         void MoveTo(Vector3 target, float speed)
         {
             agent.isStopped = false;
+            if (!Mathf.Approximately(agent.speed, speed)) Streets.Use(agent, calm: speed <= WalkSpeed);
             agent.speed = speed;
             agent.acceleration = speed * 4f;
             agent.SetDestination(target);

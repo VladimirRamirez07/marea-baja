@@ -146,7 +146,7 @@ namespace MareaBaja.Tests
             GameObject.Find("Rented Room").GetComponentInChildren<StorageBox>().Contents.Add(player.Enterprise.Products[0].packed, 5);
             Sale? heard = null;
             player.Enterprise.Sold += sale => heard = sale;
-            for (int i = 0; i < 1600 && heard == null; i++) yield return null;
+            for (int i = 0; i < 4200 && heard == null; i++) yield return null;
             Assert.IsNotNull(heard);
             Assert.Greater(heard.Value.Price, 0);
             Assert.AreEqual("Toño", heard.Value.Seller);

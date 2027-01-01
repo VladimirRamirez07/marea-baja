@@ -1,0 +1,25 @@
+using UnityEngine.AI;
+
+namespace MareaBaja.Gameplay
+{
+    /// <summary>Kinds of ground for people on foot. They prefer sidewalks and cross where the street is painted.</summary>
+    public static class Streets
+    {
+        public const int Road = 3;
+        public const int Crossing = 4;
+        public const int Rough = 5;
+
+        const float RoadCost = 6f;
+        const float RoughCost = 1.8f;
+
+        /// <summary>Everything except the middle of the street.</summary>
+        public const int SafeMask = NavMesh.AllAreas & ~(1 << Road);
+
+        /// <summary>A calm person takes care of the traffic. Somebody who runs takes the shortest way.</summary>
+        public static void Use(NavMeshAgent agent, bool calm)
+        {
+            agent.SetAreaCost(Road, calm ? RoadCost : 1f);
+            agent.SetAreaCost(Rough, calm ? RoughCost : 1f);
+        }
+    }
+}

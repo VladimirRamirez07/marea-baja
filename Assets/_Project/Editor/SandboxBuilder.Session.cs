@@ -51,6 +51,7 @@ namespace MareaBaja.EditorTools
 
             var hud = Object.FindAnyObjectByType<HudView>().gameObject;
             Assign(hud.AddComponent<MenuView>(), ("input", input), ("saves", saves), ("stage", stage));
+            Assign(hud.AddComponent<SpeechView>(), ("input", input), ("view", player.GetComponentInChildren<Camera>()));
             Assign(hud.AddComponent<SalesFeed>(), ("enterprise", town.GetComponent<Enterprise>()));
         }
     }

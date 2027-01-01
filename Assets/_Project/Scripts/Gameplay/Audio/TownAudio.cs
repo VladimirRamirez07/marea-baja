@@ -22,6 +22,9 @@ namespace MareaBaja.Gameplay
         /// <summary>Tells every short sound that starts.</summary>
         public static event Action<Sound> Played;
 
+        /// <summary>Where the player listens from.</summary>
+        public static Transform Ears => current != null ? current.listener : null;
+
         public void Configure(SoundBank sounds, Transform ears)
         {
             bank = sounds;

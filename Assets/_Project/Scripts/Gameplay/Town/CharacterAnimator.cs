@@ -33,6 +33,22 @@ namespace MareaBaja.Gameplay
         float walked;
         Light halo;
 
+        const float GazeDistance = 4.5f;
+        const float WidestGaze = 62f;
+        const float GazeSpeed = 170f;
+
+        Transform head;
+        Quaternion turnedHead;
+        float gaze;
+        float chattersUntil;
+        float syllableAt;
+
+        /// <summary>Tells what somebody says in the street.</summary>
+        public static event System.Action<CharacterAnimator, string> Said;
+
+        /// <summary>A point to look at. Without one, people look at the player when they are close.</summary>
+        public Vector3? Gaze { get; set; }
+
         public float Speed { get; set; }
         public bool IsUnderEffect => Time.time < effectEndsAt;
 
@@ -52,12 +68,49 @@ namespace MareaBaja.Gameplay
         void Awake()
         {
             if (mouth != null) mouthSize = mouth.localScale;
+            head = System.Array.Find(body.GetComponentsInChildren<Transform>(true), bone => bone.name == "Head");
         }
 
         void Start() => ApplyOffset();
 
         /// <summary>Moves the mouth for as long as it takes to say the line.</summary>
-        public void Speak(string line) => speaksUntil = Time.time + Mathf.Clamp(line.Length * 0.055f, 0.6f, 5f);
+        public void Speak(string line) => speaksUntil = Time.time + SecondsFor(line);
+
+        public static float SecondsFor(string line) => Mathf.Clamp(line.Length * 0.065f, 1.2f, 5f);
+
+        /// <summary>Says something in the street, with voice and a line of text over the head.</summary>
+        public void Say(string line)
+        {
+            Speak(line);
+            chattersUntil = Time.time + Mathf.Min(SecondsFor(line) * 0.7f, 2f);
+            Said?.Invoke(this, line);
+        }
+
+        void Chatter()
+        {
+            if (Time.time >= chattersUntil || Time.time < syllableAt) return;
+            syllableAt = Time.time + Random.Range(0.08f, 0.13f);
+            TownAudio.PlayAt(Sound.Voice, transform.position + Vector3.up * 1.6f, 0.5f, 12f, Voices.PitchOf(name) * Random.Range(0.92f, 1.1f));
+        }
+
+        void LateUpdate() => TurnHead();
+
+        /// <summary>The head follows what matters, after the animation has moved the body.</summary>
+        void TurnHead()
+        {
+            var eyes = TownAudio.Ears;
+            if (head == null || eyes == null || !body.gameObject.activeInHierarchy) return;
+            var target = Gaze ?? eyes.position;
+            var direction = target - head.position;
+            bool interested = Gaze.HasValue || direction.sqrMagnitude < GazeDistance * GazeDistance;
+            float angle = Vector3.SignedAngle(transform.forward, Vector3.ProjectOnPlane(direction, Vector3.up), Vector3.up);
+            float wanted = interested && Mathf.Abs(angle) < WidestGaze + 35f ? Mathf.Clamp(angle, -WidestGaze, WidestGaze) : 0f;
+            gaze = Mathf.MoveTowards(gaze, wanted, GazeSpeed * Time.deltaTime);
+            // When nobody sees the person the animation rests, and the head must not turn twice.
+            if (head.localRotation == turnedHead || Mathf.Abs(gaze) < 0.1f) return;
+            head.rotation = Quaternion.AngleAxis(gaze, Vector3.up) * head.rotation;
+            turnedHead = head.localRotation;
+        }
 
         void MoveMouth()
         {
@@ -168,6 +221,7 @@ namespace MareaBaja.Gameplay
                 animator.speed = Mathf.Lerp(1f, FastPlayback, shake) * (IsStoned && shake <= 0f ? 0.85f : 1f);
             }
             MoveMouth();
+            Chatter();
             Step();
             Smoke();
             body.localRotation = Quaternion.Euler(0f, Mathf.Sin(Time.time * 55f) * 3f * shake, 0f);
