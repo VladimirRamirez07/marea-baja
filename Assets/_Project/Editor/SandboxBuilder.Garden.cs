@@ -110,9 +110,9 @@ namespace MareaBaja.EditorTools
             return new PlantLook { Stages = stages, Materials = materials };
         }
 
-        static Material LeafPaint(string name, Color color, Color own)
+        static Material LeafPaint(string name, Color color, Color own, float shine = 0.3f)
         {
-            var leaf = Mat(name, color.r, color.g, color.b, 0.3f);
+            var leaf = Mat(name, color.r, color.g, color.b, shine);
             leaf.SetFloat("_Cull", 0f);
             // A soft color of its own, so the purple lamps do not wash it out.
             leaf.EnableKeyword("_EMISSION");
@@ -143,8 +143,8 @@ namespace MareaBaja.EditorTools
             }
         },
             LeafPaint("BubbleLeaf", new Color(0.10f, 0.42f, 0.46f), new Color(0.02f, 0.22f, 0.26f)),
-            ArtLibrary.Tube("BubbleVein", new Color(0.55f, 0.95f, 1f), always: 0.14f),
-            ArtLibrary.Tube("BubbleBud", new Color(1f, 0.62f, 0.90f), always: 0.30f));
+            LeafPaint("BubbleEdge", new Color(0.55f, 0.95f, 1f), new Color(0.20f, 0.62f, 0.70f)),
+            LeafPaint("BubbleBall", new Color(1f, 0.56f, 0.84f), new Color(0.52f, 0.12f, 0.36f), 0.92f));
 
         /// <summary>Ember cactus: thick dark blades with burning edges and a coal in the middle.</summary>
         static PlantLook EmberCactus() => DrawPlant("EmberCactus", (stage, leaf, line, bud) =>
@@ -163,8 +163,8 @@ namespace MareaBaja.EditorTools
             for (int i = 0; i < (stage == 2 ? 3 : 12); i++) bud.Ball(Around(i * 137f) * new Vector3(core * 0.75f * (1f - i / 16f), 0f, 0f) + Vector3.up * (tall + i * core * 0.24f), core * (0.62f - i * 0.025f), 1.25f, sides: 7, rings: 5);
         },
             LeafPaint("EmberLeaf", new Color(0.30f, 0.09f, 0.10f), new Color(0.20f, 0.03f, 0.02f)),
-            ArtLibrary.Tube("EmberVein", new Color(1f, 0.42f, 0.10f), always: 0.24f),
-            ArtLibrary.Tube("EmberBud", new Color(1f, 0.55f, 0.14f), always: 0.42f));
+            LeafPaint("EmberEdge", new Color(1f, 0.42f, 0.10f), new Color(0.95f, 0.26f, 0.03f)),
+            LeafPaint("EmberCoal", new Color(1f, 0.45f, 0.10f), new Color(1.5f, 0.42f, 0.04f)));
 
         /// <summary>Balloon pumpkin: big leaves and ribbed fruits that look full of air.</summary>
         static PlantLook BalloonPumpkin() => DrawPlant("BalloonPumpkin", (stage, leaf, line, bud) =>
@@ -204,8 +204,8 @@ namespace MareaBaja.EditorTools
                 Fruit(new Vector3(-0.13f, 0.19f, -0.12f), 0.065f);
             }
         },
-            LeafPaint("BalloonLeaf", new Color(0.18f, 0.40f, 0.14f), new Color(0.05f, 0.20f, 0.03f)),
-            ArtLibrary.Tube("BalloonVein", new Color(1f, 0.82f, 0.25f), always: 0.26f),
+            LeafPaint("BalloonLeaf", new Color(0.16f, 0.44f, 0.12f), new Color(0.04f, 0.30f, 0.04f)),
+            LeafPaint("BalloonStripe", new Color(1f, 0.80f, 0.25f), new Color(0.50f, 0.34f, 0.04f)),
             LeafPaint("BalloonFruit", new Color(0.50f, 0.20f, 0.66f), new Color(0.26f, 0.06f, 0.38f)));
 
         static GameObject PlantObject(string name, Transform parent, Mesh[] parts, Material[] materials)

@@ -372,6 +372,8 @@ namespace MareaBaja.EditorTools
             lights.Add(Spot(site, 0f, 2.6f, -4.7f, new Color(1f, 0.78f, 0.55f), 3.5f, 6f, 150f));
             foreach (float x in new[] { -2.9f, 2.9f }) lights.Add(Spot(site, x, 1.9f, -4.7f, new Color(0.62f, 0.34f, 1f), 3.5f, 6f, 150f));
             site.Detail(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.62f, 0.28f), always: 0.38f), 0f, 2.88f, -4.7f, 0.16f, 0.07f, 0.16f);
+            lights.Add(Spot(site, 1.9f, 2.45f, -1.35f, new Color(1f, 0.78f, 0.55f), 3f, 4.5f, 150f));
+            site.Detail(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.62f, 0.28f), always: 0.38f), 1.9f, 2.88f, -1.35f, 0.16f, 0.07f, 0.16f);
 
             // Seedlings that are always there, on wire shelves at the back
             foreach (float x in new[] { -2.9f, 2.9f })
@@ -402,7 +404,7 @@ namespace MareaBaja.EditorTools
             for (int i = 0; i < 3; i++) site.Detail(Mat("SoilBag", 0.72f, 0.64f, 0.48f), -3.7f, 0.12f + i * 0.19f, -0.85f + i * 0.04f, 0.75f, 0.18f, 0.5f);
             for (int i = 0; i < 3; i++) site.Detail(Mat("TreeLeaf", 0.24f, 0.50f, 0.28f), -3.7f, 0.125f + i * 0.19f, -0.85f + i * 0.04f, 0.4f, 0.185f, 0.505f);
             WateringCan(site, 0.2f, 0.03f, -4.4f);
-            StorageChest(site, 0f, 0.03f, -5.9f, 90f);
+            StorageChest(site, 0f, 0.03f, -5.9f, -90f);
             BuildDryingRack(site, goods, 1.95f, 0.03f, -0.62f, 180f);
             Hum(site.Root, site.At(0f, 2.3f, -depth + 0.4f), Sound.Fan, 0.5f, 9f);
             LightRoom(site, new Vector3(0f, 1f, -depth * 0.5f), lights.ToArray());
