@@ -21,7 +21,7 @@ MonoBehaviour:
   - hour: 6
     placeId: playa
   - hour: 11
-    placeId: pulperia
+    placeId: plaza
   - hour: 14
     placeId: playa
   - hour: 19

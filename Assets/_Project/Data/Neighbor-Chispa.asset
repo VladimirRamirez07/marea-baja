@@ -20,10 +20,10 @@ MonoBehaviour:
   routine:
   - hour: 7
     placeId: callejon
-  - hour: 11
+  - hour: 13
     placeId: pulperia
-  - hour: 14
-    placeId: muelle
+  - hour: 15
+    placeId: esquina
   - hour: 18
     placeId: callejon
   - hour: 21

@@ -21,7 +21,7 @@ MonoBehaviour:
   - hour: 8
     placeId: parada
   - hour: 12
-    placeId: pulperia
+    placeId: mercado
   - hour: 15
     placeId: callejon
   - hour: 19
