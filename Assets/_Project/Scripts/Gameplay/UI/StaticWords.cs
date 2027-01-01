@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 
 namespace MareaBaja.Gameplay
 {
-    /// <summary>Translates the labels that are written in the layout file. It runs before anybody fills the other ones.</summary>
-    [DefaultExecutionOrder(-400)]
+    /// <summary>Translates the labels that are written in the layout file. It runs after the document exists (-100) and before anybody fills the other labels.</summary>
+    [DefaultExecutionOrder(-90)]
     [RequireComponent(typeof(UIDocument))]
     public sealed class StaticWords : MonoBehaviour
     {
