@@ -103,7 +103,10 @@ Si el jugador se queda sin dinero ni mercancía, Doña Mirna le fía un alga.
 - Gustos: un producto y dos rasgos favoritos.
 - Confianza de 0 a 100. Sube con buenas entregas y baja con retrasos o mala calidad.
 - Con confianza alta presentan a otros vecinos.
-- Los turistas pagan más, pero no repiten y llaman la atención.
+- Los turistas pagan más y, desde la Fase 4, llaman la atención.
+- Un desconocido se vuelve contacto con una muestra gratis de calidad, o si un amigo con confianza 40 o más lo presenta.
+- Los pedidos llegan por teléfono entre las 8:00 y las 19:00 y vencen en 5 horas. Pagan 25% más. Cumplir suma 8 de confianza y fallar resta 8.
+- La confianza sube el precio hasta un 20%.
 
 ## 8. Policía
 
@@ -124,7 +127,16 @@ La sospecha sube por vender a la vista, correr cerca de un policía o salir dura
 - **Empleados:** vendedor, productor y vigilante.
 - **Zonas:** se abren al quitarle influencia a Los Cangrejos.
 
-## 10. Alcance
+## 10. Presentación
+
+| Mejora | Fase |
+|---|---|
+| Conversaciones con opciones y confianza | 3 |
+| Historia principal y diálogos de misión | 5 |
+| Modelos propios, texturas, iluminación, agua, vegetación y animaciones | 7 |
+| Cinemáticas con Timeline y Cinemachine: llegada, encuentro con la banda y finales | 7 |
+
+## 11. Alcance
 
 **Prototipo (Fases 1 y 2):** una calle, un cuarto, un producto, cinco clientes y una mejora comprable.
 
@@ -132,7 +144,7 @@ La sospecha sube por vender a la vista, correr cerca de un policía o salir dura
 
 **Fuera de la primera versión:** multijugador, consolas y móviles.
 
-## 11. Técnica
+## 12. Técnica
 
 - Unity 6 con URP, C# e Input System.
 - Datos en ScriptableObjects: productos, clientes y locales.

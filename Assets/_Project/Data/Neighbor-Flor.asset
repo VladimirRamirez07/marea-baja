@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: Neighbor-Flor
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: Flor
+  likedAdditive: {fileID: 11400000, guid: 8979d57bb58dab646bd066688e031112, type: 2}
+  basePrice: 13
+  knownFromStart: 0
+  introduces: {fileID: 11400000, guid: 3e520b76848cf654591d353a9d2e5b95, type: 2}
+  routine:
+  - hour: 7
+    placeId: parada
+  - hour: 9
+    placeId: esquina
+  - hour: 12
+    placeId: pulperia
+  - hour: 16
+    placeId: malecon
+  - hour: 20
+    placeId: casa-flor
+  strangerLine: "No compro nada, no firmo nada y no creo en nada. \xBFQu\xE9 quieres?"
+  greeting: "Ah, eres t\xFA. Habla r\xE1pido, que tengo cosas que hacer."
+  friendGreeting: "Qu\xE9 bueno verte. No se lo digas a nadie, pero me caes bien."
+  smallTalk:
+  - "El bus pasa a las siete. De qu\xE9 d\xEDa, nadie sabe."
+  - Hay un turista que lleva meses en el hotel. Le cobran hasta el saludo.
+  - Lo dulce me calma. Por eso ando siempre con sirope.
+  - "Do\xF1a Mirna sabe todo. Si quieres un secreto, no compres pan."

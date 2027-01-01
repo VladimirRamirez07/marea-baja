@@ -68,6 +68,41 @@ namespace MareaBaja.Tests
             }
         }
 
+        [Test]
+        public void ClockCountsDaysAndTimeLeft()
+        {
+            var clock = new GameClock(8f);
+            Assert.AreEqual("08:00", clock.TimeText);
+            Assert.AreEqual(180d, clock.MinutesUntil(11f), 0.01d);
+            Assert.AreEqual(23d * 60d, clock.MinutesUntil(7f), 0.01d);
+            clock.Advance(clock.MinutesUntil(7f));
+            Assert.AreEqual(2, clock.Day);
+            Assert.AreEqual(7f, clock.Hour, 0.01f);
+        }
+
+        [Test]
+        public void RoutineWrapsAroundMidnight()
+        {
+            var profile = ScriptableObject.CreateInstance<NeighborProfile>();
+            profile.routine = new[] { new RoutineStop { hour = 7, placeId = "a" }, new RoutineStop { hour = 21, placeId = "b" } };
+            Assert.AreEqual("b", profile.PlaceAt(3f));
+            Assert.AreEqual("a", profile.PlaceAt(7f));
+            Assert.AreEqual("a", profile.PlaceAt(20.9f));
+            Assert.AreEqual("b", profile.PlaceAt(21f));
+        }
+
+        [Test]
+        public void TrustStaysBetweenZeroAndMax()
+        {
+            var relationship = new Relationship();
+            relationship.Meet();
+            relationship.Change(-500);
+            Assert.AreEqual(0, relationship.Trust);
+            relationship.Change(500);
+            Assert.AreEqual(Relationship.Max, relationship.Trust);
+            Assert.AreEqual(1.2f, relationship.PriceFactor, 0.001f);
+        }
+
         static void StopAt(MixingSession session, float target)
         {
             while (Math.Abs(session.Needle - target) > 0.02f) session.Advance(0.005f);

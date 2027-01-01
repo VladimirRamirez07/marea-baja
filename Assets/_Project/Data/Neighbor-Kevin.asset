@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: Neighbor-Kevin
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: Kevin
+  likedAdditive: {fileID: 11400000, guid: 8979d57bb58dab646bd066688e031112, type: 2}
+  basePrice: 17
+  knownFromStart: 0
+  introduces: {fileID: 0}
+  routine:
+  - hour: 9
+    placeId: malecon
+  - hour: 13
+    placeId: pulperia
+  - hour: 15
+    placeId: muelle
+  - hour: 19
+    placeId: malecon
+  - hour: 22
+    placeId: hotel
+  strangerLine: "Hello! \xBFD\xF3nde est\xE1 la... c\xF3mo se dice... la diversi\xF3n?"
+  greeting: "\xA1Pura vida, amigo! \xBFAs\xED se dice?"
+  friendGreeting: "\xA1Mi mejor amigo del Caribe! \xBFO es el Pac\xEDfico?"
+  smallTalk:
+  - "El protector solar era factor 2. Compr\xE9 el n\xFAmero equivocado."
+  - "En el hotel me cobraron por la sombra. \xBFEso es normal?"
+  - "Vine por tres d\xEDas. Eso fue en marzo."
+  - Anything with sirope. Yo soy simple.

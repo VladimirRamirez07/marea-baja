@@ -13,16 +13,18 @@ namespace MareaBaja.Gameplay
         [SerializeField] PlayerLook look;
         [SerializeField] Interactor interactor;
         [SerializeField] PlayerInventory inventory;
+        [SerializeField] Phone phone;
         [SerializeField] Light flashlight;
         [SerializeField, Tooltip("Degrees per pixel.")] float mouseSensitivity = 0.09f;
         [SerializeField, Tooltip("Degrees per second.")] float stickSensitivity = 160f;
 
         readonly InputAction[] slots = new InputAction[Hotbar.Size];
         InputActionMap map;
-        InputAction move, lookPointer, lookStick, sprint, jump, crouch, interact, use, drop, toggleLight, pause, next, previous, scroll;
+        InputAction move, lookPointer, lookStick, sprint, jump, crouch, interact, use, drop, toggleLight, pause, next, previous, scroll, togglePhone;
 
         public bool IsPaused { get; private set; }
         public IPlayerModal Modal { get; private set; }
+        public PlayerLook Look => look;
 
         /// <summary>Hands the controls to a screen or activity until it closes.</summary>
         public void OpenModal(IPlayerModal modal)
@@ -58,6 +60,7 @@ namespace MareaBaja.Gameplay
             pause = map.FindAction("Pause", true);
             next = map.FindAction("NextSlot", true);
             previous = map.FindAction("PreviousSlot", true);
+            togglePhone = map.FindAction("Phone", true);
             scroll = map.FindAction("SlotScroll", true);
             for (int i = 0; i < slots.Length; i++) slots[i] = map.FindAction("Slot" + (i + 1), true);
         }
@@ -81,7 +84,8 @@ namespace MareaBaja.Gameplay
         {
             if (Modal != null)
             {
-                if (pause.WasPressedThisFrame()) CloseModal();
+                bool putAwayPhone = togglePhone.WasPressedThisFrame() && ReferenceEquals(Modal, phone);
+                if (pause.WasPressedThisFrame() || putAwayPhone) CloseModal();
                 else Modal.Tick(ReadModalInput());
                 return;
             }
@@ -104,6 +108,11 @@ namespace MareaBaja.Gameplay
             look.Rotate(lookPointer.ReadValue<Vector2>() * mouseSensitivity
                 + lookStick.ReadValue<Vector2>() * (stickSensitivity * Time.deltaTime));
 
+            if (togglePhone.WasPressedThisFrame())
+            {
+                OpenModal(phone);
+                return;
+            }
             if (interact.WasPressedThisFrame()) interactor.TryInteract();
             if (drop.WasPressedThisFrame()) inventory.DropSelected();
             if (toggleLight.WasPressedThisFrame()) flashlight.enabled = !flashlight.enabled;

@@ -7,12 +7,27 @@ namespace MareaBaja.Gameplay
     public sealed class Objective : MonoBehaviour
     {
         [SerializeField] PlayerInventory inventory;
+        [SerializeField] TownDirectory town;
         [SerializeField] ItemDefinition ingredient;
         [SerializeField] ItemDefinition bag;
         [SerializeField] ItemDefinition looseProduct;
         [SerializeField] ItemDefinition packedProduct;
 
         public string Current
+        {
+            get
+            {
+                Customer urgent = null;
+                foreach (var neighbor in town.Neighbors)
+                {
+                    if (neighbor.Order != null && (urgent == null || neighbor.Order.Deadline < urgent.Order.Deadline)) urgent = neighbor;
+                }
+                if (urgent == null) return NextStep;
+                return $"{NextStep}\nPedido de {urgent.Profile.displayName}: {urgent.Order.Summary}, antes de las {GameClock.Format(urgent.Order.Deadline)}";
+            }
+        }
+
+        string NextStep
         {
             get
             {

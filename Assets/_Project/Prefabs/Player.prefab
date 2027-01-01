@@ -127,6 +127,7 @@ GameObject:
   - component: {fileID: 5577014168388181520}
   - component: {fileID: 1037191273886980003}
   - component: {fileID: 4279024861334963249}
+  - component: {fileID: 2128788254377565690}
   - component: {fileID: 752383736463393582}
   m_Layer: 6
   m_Name: Player
@@ -272,6 +273,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e25761a200077c49b9d5f359f0784d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MareaBaja.Gameplay::MareaBaja.Gameplay.PlayerMessages
+--- !u!114 &2128788254377565690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2697489036493696743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b93b7bbd2f3c4854caa327d32d24d75a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MareaBaja.Gameplay::MareaBaja.Gameplay.Phone
+  town: {fileID: 0}
 --- !u!114 &752383736463393582
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -289,6 +303,7 @@ MonoBehaviour:
   look: {fileID: 2828017021533946042}
   interactor: {fileID: 5577014168388181520}
   inventory: {fileID: 467912955386096641}
+  phone: {fileID: 2128788254377565690}
   flashlight: {fileID: 615788068275684034}
   mouseSensitivity: 0.09
   stickSensitivity: 160

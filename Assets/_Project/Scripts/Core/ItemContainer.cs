@@ -1,0 +1,123 @@
+using System;
+
+namespace MareaBaja.Core
+{
+    public readonly struct ItemStack
+    {
+        public readonly ItemKey Key;
+        public readonly int Count;
+
+        public ItemStack(ItemKey key, int count)
+        {
+            Key = count > 0 ? key : default;
+            Count = !key.IsEmpty && count > 0 ? count : 0;
+        }
+
+        public ItemDefinition Item => Key.Item;
+        public bool IsEmpty => Count == 0;
+    }
+
+    /// <summary>Fixed number of slots with stacks. Holds no scene references, so it can be tested alone.</summary>
+    public class ItemContainer
+    {
+        readonly ItemStack[] slots;
+
+        public event Action Changed;
+
+        public ItemContainer(int size) => slots = new ItemStack[size];
+
+        public int Length => slots.Length;
+        public ItemStack this[int index] => slots[index];
+
+        /// <summary>Adds items, filling existing stacks first. Returns how many did not fit.</summary>
+        public int Add(ItemKey key, int count)
+        {
+            if (key.IsEmpty || count <= 0) return 0;
+
+            int remaining = count;
+            remaining = Fill(key, remaining, existingStacks: true);
+            remaining = Fill(key, remaining, existingStacks: false);
+            if (remaining != count) NotifyChanged();
+            return remaining;
+        }
+
+        public bool HasRoomFor(ItemKey key)
+        {
+            foreach (var slot in slots)
+            {
+                if (slot.IsEmpty || (slot.Key.Equals(key) && slot.Count < key.Item.MaxStack)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Total units of an item, whatever their quality.</summary>
+        public int CountOf(ItemDefinition item) => CountWhere(key => key.Item == item);
+
+        public int CountWhere(Predicate<ItemKey> match)
+        {
+            int total = 0;
+            foreach (var slot in slots)
+            {
+                if (!slot.IsEmpty && match(slot.Key)) total += slot.Count;
+            }
+            return total;
+        }
+
+        /// <summary>Takes one unit of an item. Returns an empty key if there is none.</summary>
+        public ItemKey TakeOne(ItemDefinition item) => TakeOneWhere(key => key.Item == item);
+
+        public ItemKey TakeOneWhere(Predicate<ItemKey> match)
+        {
+            int index = IndexOf(match);
+            return index >= 0 ? TakeAt(index) : default;
+        }
+
+        /// <summary>What TakeOne would return, without taking it.</summary>
+        public ItemKey Peek(ItemDefinition item)
+        {
+            int index = IndexOf(key => key.Item == item);
+            return index >= 0 ? slots[index].Key : default;
+        }
+
+        /// <summary>Moves as much of a stack as fits into another container. Returns how many moved.</summary>
+        public int MoveTo(ItemContainer other, int index)
+        {
+            if (index < 0 || index >= slots.Length || slots[index].IsEmpty) return 0;
+
+            var stack = slots[index];
+            int left = other.Add(stack.Key, stack.Count);
+            if (left == stack.Count) return 0;
+            slots[index] = new ItemStack(stack.Key, left);
+            NotifyChanged();
+            return stack.Count - left;
+        }
+
+        protected ItemKey TakeAt(int index)
+        {
+            var stack = slots[index];
+            slots[index] = new ItemStack(stack.Key, stack.Count - 1);
+            NotifyChanged();
+            return stack.Key;
+        }
+
+        protected virtual int IndexOf(Predicate<ItemKey> match) => Array.FindIndex(slots, slot => !slot.IsEmpty && match(slot.Key));
+
+        protected void NotifyChanged() => Changed?.Invoke();
+
+        int Fill(ItemKey key, int remaining, bool existingStacks)
+        {
+            for (int i = 0; i < slots.Length && remaining > 0; i++)
+            {
+                var slot = slots[i];
+                bool matches = existingStacks ? !slot.IsEmpty && slot.Key.Equals(key) : slot.IsEmpty;
+                if (!matches) continue;
+
+                int moved = Math.Min(key.Item.MaxStack - slot.Count, remaining);
+                if (moved <= 0) continue;
+                slots[i] = new ItemStack(key, slot.Count + moved);
+                remaining -= moved;
+            }
+            return remaining;
+        }
+    }
+}

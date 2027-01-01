@@ -3,6 +3,7 @@
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <ui:Label name="objective" class="objective" />
         <ui:Label name="cash" class="cash" />
+        <ui:Label name="clock" class="clock" />
         <ui:Label name="message" class="message hidden" />
         <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
         <ui:VisualElement name="prompt" class="prompt hidden" picking-mode="Ignore">
@@ -33,6 +34,33 @@
             </ui:VisualElement>
             <ui:VisualElement name="shop-list" />
             <ui:Label class="shop__hint" text="Clic o tecla de número para comprar" />
+        </ui:VisualElement>
+        <ui:VisualElement name="dialogue" class="dialogue hidden">
+            <ui:VisualElement class="dialogue__header">
+                <ui:Label name="dialogue-speaker" class="dialogue__speaker" />
+                <ui:VisualElement name="dialogue-trust" class="trust dialogue__trust">
+                    <ui:VisualElement name="dialogue-trust-fill" class="trust__fill" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="dialogue-line" class="dialogue__line" />
+            <ui:VisualElement name="dialogue-options" />
+        </ui:VisualElement>
+        <ui:VisualElement name="phone" class="phone hidden">
+            <ui:Label name="phone-time" class="phone__time" />
+            <ui:Label class="phone__section" text="Pedidos" />
+            <ui:VisualElement name="phone-orders" />
+            <ui:Label class="phone__section" text="Contactos" />
+            <ui:VisualElement name="phone-contacts" />
+        </ui:VisualElement>
+        <ui:VisualElement name="storage" class="storage hidden">
+            <ui:VisualElement class="shop__header">
+                <ui:Label class="shop__title" text="Baúl" />
+                <ui:Button name="storage-close" class="shop__close" text="Cerrar (Esc)" focusable="false" />
+            </ui:VisualElement>
+            <ui:VisualElement name="storage-chest" class="storage__grid" />
+            <ui:Label class="storage__label" text="Lo que llevas" />
+            <ui:VisualElement name="storage-pockets" class="storage__grid" />
+            <ui:Label class="shop__hint" text="Clic para mover. Las teclas 1 a 8 guardan." />
         </ui:VisualElement>
         <ui:VisualElement name="pause" class="pause hidden">
             <ui:Label class="pause__title" text="Pausa" />

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: Neighbor-Nico
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: Nico
+  likedAdditive: {fileID: 11400000, guid: 206150559ab6bd548845f741e70eef56, type: 2}
+  basePrice: 12
+  knownFromStart: 1
+  introduces: {fileID: 11400000, guid: 4b57093caf7a7b146bc66d33cfdef8d2, type: 2}
+  routine:
+  - hour: 6
+    placeId: muelle
+  - hour: 11
+    placeId: pulperia
+  - hour: 13
+    placeId: esquina
+  - hour: 17
+    placeId: malecon
+  - hour: 21
+    placeId: casa-nico
+  strangerLine: "\xBFTe conozco?"
+  greeting: "\xBFQu\xE9 hay, Teo? \xBFTodo tranquilo?"
+  friendGreeting: "\xA1Teo! Justo estaba pensando en ti. Bueno, en lo que vendes."
+  smallTalk:
+  - "Hoy no pic\xF3 ni un pez. Creo que ya me reconocen."
+  - Si la mezclas con menta, respiro hasta por las orejas.
+  - Beto es buena gente. Habla mucho, pero sentado.
+  - El muelle era de todos. Ahora hay que pedir permiso.

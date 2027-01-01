@@ -14,19 +14,13 @@ namespace MareaBaja.Gameplay
         [SerializeField] PlayerWallet wallet;
         [SerializeField] PlayerMessages messages;
         [SerializeField] Objective objective;
+        [SerializeField] TownDirectory town;
 
         const float MessageSeconds = 4f;
 
-        struct SlotView
-        {
-            public VisualElement Root;
-            public VisualElement Swatch;
-            public Label Count;
-        }
-
-        readonly SlotView[] slots = new SlotView[Hotbar.Size];
-        VisualElement crosshair, prompt, pause;
-        Label promptText, itemName, cash, message, objectiveText;
+        readonly SlotElement[] slots = new SlotElement[Hotbar.Size];
+        VisualElement crosshair, prompt, pause, bottom;
+        Label promptText, itemName, cash, message, objectiveText, clockText;
         float messageEndsAt;
 
         void OnEnable()
@@ -40,6 +34,8 @@ namespace MareaBaja.Gameplay
             cash = root.Q<Label>("cash");
             message = root.Q<Label>("message");
             objectiveText = root.Q<Label>("objective");
+            bottom = root.Q(className: "bottom");
+            clockText = root.Q<Label>("clock");
             BuildSlots(root.Q("hotbar"));
             inventory.Hotbar.Changed += RefreshHotbar;
             wallet.Wallet.Changed += RefreshCash;
@@ -65,10 +61,12 @@ namespace MareaBaja.Gameplay
             crosshair.EnableInClassList("crosshair--active", usable);
             if (current != null) promptText.text = current.Prompt;
             crosshair.EnableInClassList("hidden", input.Modal != null);
+            bottom.EnableInClassList("hidden", input.Modal is Conversation || input.Modal is StorageBox);
             pause.EnableInClassList("hidden", !input.IsPaused);
             message.EnableInClassList("hidden", Time.time >= messageEndsAt);
             objectiveText.EnableInClassList("hidden", busy);
             objectiveText.text = objective.Current;
+            clockText.text = $"Día {town.Clock.Day}   {town.Clock.TimeText}";
         }
 
         void RefreshCash() => cash.text = $"${wallet.Wallet.Cash}";
@@ -84,32 +82,15 @@ namespace MareaBaja.Gameplay
             container.Clear();
             for (int i = 0; i < slots.Length; i++)
             {
-                var root = new VisualElement();
-                root.AddToClassList("slot");
-                var number = new Label((i + 1).ToString());
-                number.AddToClassList("slot__number");
-                var swatch = new VisualElement();
-                swatch.AddToClassList("slot__swatch");
-                var count = new Label();
-                count.AddToClassList("slot__count");
-                root.Add(swatch);
-                root.Add(number);
-                root.Add(count);
-                container.Add(root);
-                slots[i] = new SlotView { Root = root, Swatch = swatch, Count = count };
+                slots[i] = new SlotElement(i + 1);
+                container.Add(slots[i]);
             }
         }
 
         void RefreshHotbar()
         {
             var hotbar = inventory.Hotbar;
-            for (int i = 0; i < slots.Length; i++)
-            {
-                var stack = hotbar[i];
-                slots[i].Root.EnableInClassList("slot--selected", i == hotbar.SelectedIndex);
-                slots[i].Swatch.style.backgroundColor = stack.IsEmpty ? Color.clear : stack.Item.Color;
-                slots[i].Count.text = stack.Count > 1 ? stack.Count.ToString() : string.Empty;
-            }
+            for (int i = 0; i < slots.Length; i++) slots[i].Show(hotbar[i], i == hotbar.SelectedIndex);
             itemName.text = hotbar.Selected.IsEmpty ? string.Empty : hotbar.Selected.Key.DisplayName;
         }
     }
