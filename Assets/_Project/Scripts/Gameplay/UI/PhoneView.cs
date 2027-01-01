@@ -112,7 +112,7 @@ namespace MareaBaja.Gameplay
             content.Add(picture);
             foreach (var stop in FindObjectsByType<BusStop>(FindObjectsSortMode.None)) picture.AddPoint(stop.transform.position, BusColor, string.Empty);
             foreach (var shop in FindObjectsByType<Shop>(FindObjectsSortMode.None)) picture.AddPoint(shop.transform.position, ShopColor, string.Empty);
-            picture.AddPoint(FindAnyObjectByType<Bed>().transform.position, HomeColor, "Tu cuarto");
+            picture.AddPoint(FindAnyObjectByType<Bed>().transform.position, HomeColor, string.Empty);
             picture.AddPoint(FindAnyObjectByType<CashMachine>().transform.position, MoneyColor, string.Empty);
             if (phone.Owner.Story.Stage == StoryStage.Posters)
             {
@@ -140,6 +140,7 @@ namespace MareaBaja.Gameplay
                 legend.Add(swatch);
                 legend.Add(Text(text, "map__entry"));
             }
+            Entry(HomeColor, "Tu cuarto");
             Entry(OrderColor, "Pedido");
             Entry(NeighborColor, "Vecino");
             Entry(ShopColor, "Tienda");

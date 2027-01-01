@@ -12,8 +12,8 @@ namespace MareaBaja.Gameplay
         {
             ("Calle Central", new Vector2(0f, 8f)),
             ("Plaza Central", new Vector2(0f, -47f)),
-            ("El Mirador", new Vector2(-41f, 15f)),
-            ("El Astillero", new Vector2(41f, 15f)),
+            ("El Mirador", new Vector2(-45f, 22f)),
+            ("El Astillero", new Vector2(45f, 27f)),
             ("El Malecón", new Vector2(0f, 42f)),
             ("El Muelle", new Vector2(0f, 74f))
         };
