@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: Neighbor-Sami
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: Sami
+  likedAdditive: {fileID: 11400000, guid: 8979d57bb58dab646bd066688e031112, type: 2}
+  basePrice: 20
+  knownFromStart: 0
+  introduces: {fileID: 11400000, guid: 8ccdaa4b071070d43a5dc4257012f217, type: 2}
+  routine:
+  - hour: 7
+    placeId: bodega
+  - hour: 12
+    placeId: tienda24
+  - hour: 14
+    placeId: bodega
+  - hour: 19
+    placeId: billar
+  - hour: 21
+    placeId: casa-sami
+  strangerLine: "Yo no vi nada. \xBFQu\xE9 no vi?"
+  greeting: "\xBFQu\xE9 lo qu\xE9? Habla bajito."
+  friendGreeting: "\xA1Mi hermano! Lo m\xEDo es tuyo. Menos la gorra."
+  smallTalk:
+  - La casa rodante del frente no se mueve, pero de noche se le prende la luz.
+  - "Cargo cajas. No pregunto qu\xE9 tienen. Pesan, eso s\xED."
+  - "Cruz solo sale de noche. Como los murci\xE9lagos, pero con radio."
+  - Algo dulce y cargo el doble de cajas.

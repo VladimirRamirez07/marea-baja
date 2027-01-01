@@ -16,7 +16,7 @@ MonoBehaviour:
   likedAdditive: {fileID: 11400000, guid: 206150559ab6bd548845f741e70eef56, type: 2}
   basePrice: 15
   knownFromStart: 0
-  introduces: {fileID: 0}
+  introduces: {fileID: 11400000, guid: dcda930fe223d3c4a81f989d18b25646, type: 2}
   routine:
   - hour: 7
     placeId: taxis
