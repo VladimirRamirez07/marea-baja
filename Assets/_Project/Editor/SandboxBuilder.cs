@@ -171,7 +171,7 @@ namespace MareaBaja.EditorTools
             (new Vector3(0f, 0f, -20.6f), true), (new Vector3(0f, 0f, 6f), true), (new Vector3(0f, 0f, 35f), true),
             (new Vector3(-5.25f, 0f, -27f), false), (new Vector3(5.25f, 0f, -27f), false), (new Vector3(-31.25f, 0f, -27f), false), (new Vector3(31.25f, 0f, -27f), false),
             (new Vector3(-36f, 0f, -19.6f), true), (new Vector3(36f, 0f, -19.6f), true), (new Vector3(-36f, 0f, 20f), true), (new Vector3(36f, 0f, 16f), true),
-            (new Vector3(106f, 0f, -27f), false), (new Vector3(127.6f, 0f, -27f), false), (new Vector3(163.6f, 0f, -27f), false), (new Vector3(201.6f, 0f, -27f), false),
+            (new Vector3(106f, 0f, -27f), false), (new Vector3(127.6f, 0f, -27f), false), (new Vector3(163.6f, 0f, -27f), false), (new Vector3(175f, 0f, -27f), false), (new Vector3(201.6f, 0f, -27f), false),
             (new Vector3(122f, 0f, -21.6f), true), (new Vector3(158f, 0f, -21.6f), true), (new Vector3(196f, 0f, -21.6f), true),
             (new Vector3(158f, 0f, -32.4f), true), (new Vector3(196f, 0f, -32.4f), true),
             (new Vector3(152.4f, 0f, 7f), false), (new Vector3(190.4f, 0f, 7f), false), (new Vector3(127.6f, 0f, 7f), false),
