@@ -141,7 +141,7 @@ namespace MareaBaja.Gameplay
         {
             for (int i = 0; i < slots.Length; i++)
             {
-                if (slots[i].WasPressedThisFrame()) inventory.Hotbar.Select(i);
+                if (slots[i].WasPressedThisFrame()) inventory.Hotbar.Press(i);
             }
 
             float wheel = scroll.ReadValue<float>();

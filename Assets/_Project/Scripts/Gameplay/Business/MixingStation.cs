@@ -89,7 +89,7 @@ namespace MareaBaja.Gameplay
 
         ItemDefinition SelectedAdditive(Hotbar hotbar)
         {
-            var selected = hotbar.Selected.Item;
+            var selected = hotbar.Held.Item;
             return selected != null && System.Array.IndexOf(additives, selected) >= 0 ? selected : null;
         }
 

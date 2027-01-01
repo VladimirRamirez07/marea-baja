@@ -23,6 +23,7 @@ namespace MareaBaja.Gameplay
 
         float trustedUntil;
         bool wasCurfew;
+        bool explainedHands;
 
         public TownDirectory Town => town;
         public Interactor Player => player;
@@ -78,8 +79,13 @@ namespace MareaBaja.Gameplay
             float rate = -12f;
             if (watcher != null && Time.time >= trustedUntil)
             {
-                var held = player.Inventory.Hotbar.Selected;
-                rate = LawRules.SuspicionRate(town.IsCurfew, !held.IsEmpty && held.Item.IsIllegal, Motor.IsSprinting, Motor.IsCrouching, nearest);
+                bool showsProduct = IsIllegal(player.Inventory.Hotbar.Held.Key);
+                if (showsProduct && !explainedHands)
+                {
+                    explainedHands = true;
+                    player.Messages.Post($"Te ven el producto. Pulsa {player.Inventory.Hotbar.SelectedIndex + 1} para guardarlo");
+                }
+                rate = LawRules.SuspicionRate(town.IsCurfew, showsProduct, Motor.IsSprinting, Motor.IsCrouching, nearest);
             }
             Suspicion = Mathf.Clamp(Suspicion + rate * Time.deltaTime, 0f, MaxSuspicion);
         }

@@ -49,7 +49,7 @@ namespace MareaBaja.Gameplay
 
         void RefreshHand()
         {
-            var item = Hotbar.Selected.Item;
+            var item = Hotbar.Held.Item;
             if (item == heldItem) return;
 
             heldItem = item;

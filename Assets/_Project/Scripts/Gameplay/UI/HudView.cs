@@ -91,8 +91,8 @@ namespace MareaBaja.Gameplay
         void RefreshHotbar()
         {
             var hotbar = inventory.Hotbar;
-            for (int i = 0; i < slots.Length; i++) slots[i].Show(hotbar[i], i == hotbar.SelectedIndex);
-            itemName.text = hotbar.Selected.IsEmpty ? string.Empty : hotbar.Selected.Key.DisplayName;
+            for (int i = 0; i < slots.Length; i++) slots[i].Show(hotbar[i], i == hotbar.SelectedIndex && !hotbar.IsPutAway);
+            itemName.text = hotbar.IsPutAway ? "Manos vacías" : hotbar.Held.Key.DisplayName;
         }
     }
 }

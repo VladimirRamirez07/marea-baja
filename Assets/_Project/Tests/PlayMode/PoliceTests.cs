@@ -146,6 +146,17 @@ namespace MareaBaja.Tests
         }
 
         [UnityTest]
+        public IEnumerator PuttingProductAwayAvoidsSuspicion()
+        {
+            yield return PlaceOfficer(Post, 180f);
+            motor.Teleport(new Vector3(0f, 0.1f, 4f), 0f);
+            hotbar.Add(new ItemKey(product), 3);
+            hotbar.Press(0);
+            yield return Wait(2f);
+            Assert.AreEqual(0f, law.Suspicion);
+        }
+
+        [UnityTest]
         public IEnumerator CurfewBringsSuspicionAndASecondOfficer()
         {
             var rojas = law.Officers.Single(o => o != obando);
