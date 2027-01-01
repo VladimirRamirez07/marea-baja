@@ -117,6 +117,8 @@ namespace MareaBaja.EditorTools
                 sky = new Material(AssetDatabase.LoadAssetAtPath<Shader>(Root + "/Shaders/TownSky.shader"));
                 AssetDatabase.CreateAsset(sky, path);
             }
+            sky.SetTexture("_Noise", ArtLibrary.Noise);
+            EditorUtility.SetDirty(sky);
             return sky;
         }
 
@@ -993,8 +995,8 @@ namespace MareaBaja.EditorTools
             }
             else
             {
-                Cylinder("LampPost", parent, position + Vector3.up * height * 0.5f, new Vector3(0.14f, height * 0.5f, 0.14f), metal);
-                Cylinder("LampBase", parent, position + Vector3.up * 0.25f, new Vector3(0.26f, 0.25f, 0.26f), metal);
+                Cylinder("LampPost", parent, position + Vector3.up * height * 0.5f, new Vector3(0.14f, height, 0.14f), metal);
+                Cylinder("LampBase", parent, position + Vector3.up * 0.25f, new Vector3(0.26f, 0.5f, 0.26f), metal);
             }
             var elbow = position + new Vector3(towardsRoad * 0.55f, height + 0.3f, 0f);
             Strut(parent, position + Vector3.up * (height - 0.25f), elbow, 0.055f, metal);

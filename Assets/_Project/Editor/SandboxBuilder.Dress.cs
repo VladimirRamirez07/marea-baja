@@ -80,7 +80,7 @@ namespace MareaBaja.EditorTools
             Prop("potted_plant_04", new Vector3(-6.15f, Curb, 1.3f), 200f);
 
             // Road
-            foreach (var spot in new[] { new Vector3(1.6f, -0.045f, 6f), new Vector3(-1.5f, -0.045f, 21f), new Vector3(1.4f, -0.045f, -14f) }) Prop("water_manhole_cover", spot, spot.z * 31f, solid: false);
+            foreach (var spot in new[] { new Vector3(1.6f, -0.06f, 6f), new Vector3(-1.5f, -0.06f, 21f), new Vector3(1.4f, -0.06f, -14f) }) Prop("water_manhole_cover", spot, spot.z * 31f, solid: false);
             Prop("covered_car", new Vector3(2.8f, 0f, 28.5f), 180f);
 
             // Shipyard
@@ -261,8 +261,9 @@ namespace MareaBaja.EditorTools
             DressWalls();
             DressRoads(group);
             DressPlants();
+            DressSea();
             SwapMaterials();
-            var noShadow = new HashSet<string> { "Window", "Puddle", "GrassBlade" };
+            var noShadow = new HashSet<string> { "Window", "Puddle", "GrassBlade", "Water" };
             bag.Build(group, Root + "/Scenes/TownMesh-Sandbox.asset", material => !noShadow.Contains(material.name) && !material.name.StartsWith("Neon"));
         }
 
@@ -290,11 +291,14 @@ namespace MareaBaja.EditorTools
             Make("WarehouseRoof", "CorrugatedSteel005", 0.55f, tint: new Color(1.0f, 0.55f, 0.42f), grime: 1f, porous: 0.4f);
             Make("Sand", "Ground080", 0.30f, tint: new Color(1.12f, 1.05f, 0.92f), grime: 0.15f);
             Make("Grass", "Grass004", 0.45f, tint: new Color(1.15f, 1.15f, 0.95f), grime: 0.3f);
+            Make("HillNear", "Grass004", 0.06f, 1.5f, grime: 0.5f);
+            Make("HillFar", "Grass004", 0.05f, 1.5f, grime: 0.5f);
             Make("Wood", "Planks023A", 0.75f, tint: new Color(1.5f, 1.28f, 1.05f), grime: 0.4f);
             Make("DoorBrown", "Planks023A", 1.1f, tint: new Color(1.0f, 0.68f, 0.50f), grime: 0.4f);
 
             var glow = ArtLibrary.Simple("Glow", "Marea Baja/Glow");
-            glow.SetColor("_Color", new Color(1f, 0.74f, 0.44f));
+            glow.SetColor("_Color", new Color(1f, 0.58f, 0.24f));
+            glow.SetFloat("_Power", 3.2f);
             skins["LampGlass"] = glow;
 
             foreach (var renderer in level.GetComponentsInChildren<MeshRenderer>(true))
@@ -311,6 +315,8 @@ namespace MareaBaja.EditorTools
         static void DressWindows()
         {
             var glass = ArtLibrary.Simple("Window", "Marea Baja/Window");
+            glass.SetFloat("_RoomLight", 0.85f);
+            EditorUtility.SetDirty(glass);
             var frame = Mat("Trim", 0.95f, 0.91f, 0.82f);
             var iron = Mat("Iron", 0.07f, 0.07f, 0.075f, 0.4f);
             var names = new HashSet<string> { "Window", "BackWindow", "HighWindow" };
@@ -413,6 +419,7 @@ namespace MareaBaja.EditorTools
         {
             var puddle = ArtLibrary.Simple("Puddle", "Marea Baja/Puddle");
             puddle.SetTexture("_Noise", ArtLibrary.Noise);
+            puddle.SetFloat("_Amount", 0.25f);
             EditorUtility.SetDirty(puddle);
             var curb = Mat("Concrete", 0.56f, 0.56f, 0.54f);
             var paint = Mat("RoadPaint", 0.90f, 0.84f, 0.62f);
@@ -592,6 +599,26 @@ namespace MareaBaja.EditorTools
             }
         }
 
+        static void DressSea()
+        {
+            var water = ArtLibrary.Simple("Water", "Marea Baja/Water");
+            water.SetTexture("_Noise", ArtLibrary.Noise);
+            EditorUtility.SetDirty(water);
+            foreach (var sea in level.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "Sea").ToArray())
+            {
+                var bounds = sea.bounds;
+                sea.enabled = false;
+                for (float x = bounds.min.x; x < bounds.max.x; x += 50f)
+                {
+                    bag.Pane(water, new Vector3(x + 25f, bounds.max.y, bounds.center.z), Vector3.up, 50f, bounds.size.z);
+                }
+            }
+            // The beach goes down into the water, and the bottom gets darker.
+            var sand = Mat("Sand", 0.86f, 0.77f, 0.58f);
+            bag.Box(sand, new Vector3(0f, -1.07f, 55.6f), new Vector3(190f, 0.3f, 11.4f), Quaternion.Euler(9.6f, 0f, 0f));
+            bag.Box(sand, new Vector3(0f, -4.5f, 110f), new Vector3(300f, 0.3f, 110f), Quaternion.identity);
+        }
+
         static void LightCone(Transform lamp, float scale)
         {
             var cone = new GameObject("Cone").transform;
@@ -655,7 +682,7 @@ namespace MareaBaja.EditorTools
             bloom.highQualityFiltering.value = false;
             var color = Add<ColorAdjustments>();
             color.postExposure.value = 0.55f;
-            color.contrast.value = 8f;
+            color.contrast.value = 2f;
             color.saturation.value = 6f;
             var vignette = Add<Vignette>();
             vignette.intensity.value = 0.26f;
