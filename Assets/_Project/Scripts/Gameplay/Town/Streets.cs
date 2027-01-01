@@ -6,9 +6,10 @@ namespace MareaBaja.Gameplay
     /// <summary>Kinds of ground for people on foot. They prefer sidewalks and cross where the street is painted.</summary>
     public static class Streets
     {
-        public const int Road = 3;
+        // Where two kinds of ground touch, Unity keeps the highest number. The road has sand below, so it must win.
+        public const int Rough = 3;
         public const int Crossing = 4;
-        public const int Rough = 5;
+        public const int Road = 5;
 
         const float RoadCost = 6f;
         const float RoughCost = 1.8f;
