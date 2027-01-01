@@ -23,6 +23,7 @@ namespace MareaBaja.Gameplay
         event Action IDialogue.Changed { add { } remove { } }
 
         public bool UsesCursor => true;
+        public bool HasVoice => false;
         public string Speaker => "Arrestado";
         public string Line { get; }
         public IReadOnlyList<DialogueOption> Options => options;

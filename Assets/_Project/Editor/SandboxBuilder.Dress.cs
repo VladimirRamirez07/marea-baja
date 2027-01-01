@@ -160,6 +160,7 @@ namespace MareaBaja.EditorTools
                 light.intensity = 6f;
                 light.gameObject.SetActive(false);
                 lamps.Add(light);
+                Hum(group, position, Sound.NeonBuzz, 0.22f, 9f, withLamps: true);
             }
             Sign("Pulperia", new Vector3(6.3f, 4.05f, 0f), Vector3.left, 3.8f, 0.95f, pink, cyan);
             Sign("Abierto", new Vector3(6.44f, 1.95f, 3.7f), Vector3.left, 1.0f, 0.31f, green, amber);

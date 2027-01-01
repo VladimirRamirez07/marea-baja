@@ -15,6 +15,8 @@ namespace MareaBaja.Gameplay
         IReadOnlyList<DialogueOption> Options { get; }
         /// <summary>From 0 to 100, or negative to hide the bar.</summary>
         int Trust { get; }
+        /// <summary>People have a voice. Signs and machines do not.</summary>
+        bool HasVoice { get; }
         void Choose(int index);
     }
 
@@ -54,6 +56,7 @@ namespace MareaBaja.Gameplay
         public event Action Changed;
 
         public bool UsesCursor => true;
+        public bool HasVoice => true;
         public string Speaker => neighbor.Relationship.IsKnown ? neighbor.Profile.displayName : "Desconocido";
         public int Trust => neighbor.Relationship.IsKnown ? neighbor.Relationship.Trust : -1;
         public string Line { get; private set; }

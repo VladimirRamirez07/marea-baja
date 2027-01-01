@@ -50,6 +50,7 @@ namespace MareaBaja.Gameplay
         {
             if (Time.time < readyAt) return;
             readyAt = Time.time + SecondsPerBag;
+            TownAudio.PlayAt(Sound.Press, press.position, 0.9f);
 
             var hotbar = interactor.Inventory.Hotbar;
             for (int i = 0; i < bagsPerPress && hotbar.CountOf(bag) > 0; i++)

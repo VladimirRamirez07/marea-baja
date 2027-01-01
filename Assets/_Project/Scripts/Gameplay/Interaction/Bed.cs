@@ -22,6 +22,7 @@ namespace MareaBaja.Gameplay
         public void Interact(Interactor interactor)
         {
             bool nap = !IsBedtime;
+            TownAudio.Play(nap ? Sound.Sleep : Sound.Morning, 0.7f);
             town.SkipTime(town.Clock.MinutesUntil(nap ? Dusk : WakeUpHour));
             interactor.Messages.Post(nap ? "Ya anocheció" : $"Día {town.Clock.Day}");
         }

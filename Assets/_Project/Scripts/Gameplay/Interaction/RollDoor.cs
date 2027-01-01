@@ -16,7 +16,11 @@ namespace MareaBaja.Gameplay
 
         public bool CanInteract(Interactor interactor) => true;
 
-        public void Interact(Interactor interactor) => isOpen = !isOpen;
+        public void Interact(Interactor interactor)
+        {
+            isOpen = !isOpen;
+            TownAudio.PlayAt(Sound.Shutter, transform.position, 0.9f, 30f, isOpen ? 1.05f : 0.95f);
+        }
 
         void Update()
         {

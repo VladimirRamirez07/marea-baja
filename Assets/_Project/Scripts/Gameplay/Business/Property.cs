@@ -56,6 +56,7 @@ namespace MareaBaja.Gameplay
                 bool paid = paidByBank ? interactor.Enterprise.Bank.TryPay(price) : interactor.Wallet.Wallet.TrySpend(price);
                 if (!paid) return;
                 GiveTo(interactor);
+                TownAudio.Play(Sound.Owned, 0.7f);
                 interactor.Messages.Post($"{placeName}: ya tienes la llave");
             }
             Door.Interact(interactor);

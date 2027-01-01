@@ -31,6 +31,7 @@ namespace MareaBaja.Gameplay
         public event Action Changed;
 
         public bool UsesCursor => true;
+        public bool HasVoice => true;
         public string Speaker => officer.DisplayName;
         public string Line { get; private set; }
         public IReadOnlyList<DialogueOption> Options => options;

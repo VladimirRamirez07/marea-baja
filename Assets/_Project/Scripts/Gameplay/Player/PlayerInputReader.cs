@@ -78,6 +78,7 @@ namespace MareaBaja.Gameplay
             map.Disable();
             motor.Input = default;
             Time.timeScale = 1f;
+            AudioListener.pause = false;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
@@ -154,6 +155,7 @@ namespace MareaBaja.Gameplay
             IsPaused = paused;
             if (paused) motor.Input = default;
             Time.timeScale = paused ? 0f : 1f;
+            AudioListener.pause = paused;
             UpdateCursor();
         }
 

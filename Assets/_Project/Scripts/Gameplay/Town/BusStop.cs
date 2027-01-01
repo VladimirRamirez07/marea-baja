@@ -44,6 +44,7 @@ namespace MareaBaja.Gameplay
         {
             if (!passenger.Wallet.Wallet.TrySpend(Fare)) return;
             passenger.Input.CloseModal();
+            TownAudio.Play(Sound.Bus, 0.8f);
             var target = stop.transform;
             passenger.Input.Motor.Teleport(target.position + target.forward * 1.2f + Vector3.up * 0.05f, target.eulerAngles.y);
             passenger.Law.Town.Clock.Advance(TripMinutes);

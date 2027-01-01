@@ -25,6 +25,7 @@ namespace MareaBaja.Gameplay
         Renderer[] renderers;
         MaterialPropertyBlock tint;
         bool tinted;
+        float walked;
         Light halo;
 
         public float Speed { get; set; }
@@ -76,6 +77,7 @@ namespace MareaBaja.Gameplay
             ClearColors();
             Effect = effect;
             effectEndsAt = Time.time + EffectSeconds;
+            TownAudio.PlayAt(Sound.Effect, transform.position, 0.8f, 25f);
             Take();
         }
 
@@ -109,6 +111,14 @@ namespace MareaBaja.Gameplay
             tinted = true;
         }
 
+        void Step()
+        {
+            walked += Speed * Time.deltaTime;
+            if (walked < 0.7f + Speed * 0.16f) return;
+            walked = 0f;
+            TownAudio.PlayAt(Sound.StepStone, transform.position, 0.3f, 13f, 0.88f);
+        }
+
         void CycleColors()
         {
             Tint(i => Color.HSVToRGB(Mathf.Repeat(Time.time * 0.6f + i * 0.17f, 1f), 0.65f, 0.95f));
@@ -138,6 +148,7 @@ namespace MareaBaja.Gameplay
                 animator.speed = Mathf.Lerp(1f, FastPlayback, shake) * Mathf.Lerp(1f, 0.45f, lift);
             }
             MoveMouth();
+            Step();
             body.localPosition = Vector3.up * (lift * (0.55f + Mathf.Sin(Time.time * 2.5f) * 0.12f));
             body.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.7f) * 9f * lift, Mathf.Sin(Time.time * 55f) * 3f * shake, Mathf.Cos(Time.time * 1.3f) * 9f * lift);
         }

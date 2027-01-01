@@ -24,6 +24,7 @@ namespace MareaBaja.Gameplay
         public event Action Changed;
 
         public bool UsesCursor => true;
+        public bool HasVoice => face != null;
         public string Speaker { get; }
         public string Line { get; private set; } = string.Empty;
         public IReadOnlyList<DialogueOption> Options => options;
