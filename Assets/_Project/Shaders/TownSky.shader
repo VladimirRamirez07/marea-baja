@@ -9,6 +9,10 @@ Shader "Marea Baja/Town Sky"
         _DiscDirection ("Direction of the disc", Vector) = (0, 1, 0, 0)
         _DiscSize ("Disc size", Range(0.001, 0.1)) = 0.03
         _Stars ("Stars", Range(0, 1)) = 0
+        [NoScaleOffset] _Noise ("Cloud noise", 2D) = "black" {}
+        _Clouds ("Clouds", Range(0, 1)) = 0.5
+        _CloudColor ("Cloud light", Color) = (1, 1, 1, 1)
+        _CloudShade ("Cloud shade", Color) = (0.6, 0.66, 0.74, 1)
     }
     SubShader
     {
@@ -31,7 +35,12 @@ Shader "Marea Baja/Town Sky"
                 float4 _DiscDirection;
                 float _DiscSize;
                 float _Stars;
+                float _Clouds;
+                half4 _CloudColor;
+                half4 _CloudShade;
             CBUFFER_END
+            TEXTURE2D(_Noise);
+            SAMPLER(sampler_Noise);
 
             struct Attributes
             {
@@ -77,6 +86,20 @@ Shader "Marea Baja/Town Sky"
                 float star = Hash(floor(grid));
                 float spot = smoothstep(0.32, 0.08, length(frac(grid) - 0.5));
                 color += step(0.988, star) * spot * _Stars * saturate(height * 4);
+
+                // Two moving layers seen in perspective, thicker towards the bottom.
+                if (height > 0.01)
+                {
+                    float2 flat = direction.xz / (height + 0.12);
+                    float drift = _Time.y * 0.0016;
+                    float shape = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, flat * 0.055 + drift, 0).b * 0.62 + SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, flat * 0.19 - drift * 0.7, 0).r * 0.38;
+                    float limit = 1 - _Clouds;
+                    float cloud = smoothstep(limit, limit + 0.24, shape);
+                    float thick = smoothstep(limit + 0.05, limit + 0.42, shape);
+                    half3 puff = lerp(_CloudColor.rgb, _CloudShade.rgb, thick);
+                    puff += _DiscColor.rgb * pow(saturate(aligned), 10) * 0.25 * (1 - thick);
+                    color = lerp(color, puff, cloud * smoothstep(0.01, 0.16, height) * 0.92);
+                }
                 return half4(color, 1);
             }
             ENDHLSL

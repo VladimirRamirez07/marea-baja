@@ -185,6 +185,12 @@ Espuma queda fuera de la primera versión.
 | Modelos propios, texturas, iluminación, agua, vegetación y animaciones | 7 |
 | Cinemáticas con Timeline y Cinemachine: llegada, encuentro con la banda y finales | 7 |
 
+### Aspecto (Fase 7, parte 1)
+
+- Referencia: calle nocturna con neón, neblina y charcos. Identidad propia: pueblo costero con colores gastados por el sol.
+- Shaders propios: superficies con suciedad y humedad, charcos que reflejan la escena, ventanas con interior simulado, luz con volumen, neón, follaje con viento, mar y nubes.
+- Texturas y modelos CC0. Los créditos están en [CREDITS.md](CREDITS.md).
+
 ## 11. Alcance
 
 **Prototipo (Fases 1 y 2):** una calle, un cuarto, un producto, cinco clientes y una mejora comprable.
@@ -198,4 +204,4 @@ Espuma queda fuera de la primera versión.
 - Unity 6 con URP, C# e Input System.
 - Datos en ScriptableObjects: productos, clientes y locales.
 - Lógica de economía separada de las escenas, con pruebas automáticas.
-- **Equipo objetivo:** gráfica integrada Intel Iris Xe, 1080p a 60 FPS, con luces horneadas, pocas sombras en tiempo real y un máximo inicial de 25 personajes activos.
+- **Equipo objetivo:** gráfica integrada Intel Iris Xe, 1080p a 60 FPS, con pocas sombras en tiempo real y un máximo inicial de 25 personajes activos.
