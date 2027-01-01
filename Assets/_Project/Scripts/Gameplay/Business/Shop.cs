@@ -14,6 +14,7 @@ namespace MareaBaja.Gameplay
 
         [Tooltip("The bigger pot is bought once and is not an item.")]
         public bool isBigPot;
+        public Unlock requires;
 
         public string Label => isBigPot ? "Olla grande: 3 dosis por mezcla" : count > 1 ? $"{item.DisplayName} x{count}" : item.DisplayName;
         public Color Color => isBigPot ? new Color(0.62f, 0.66f, 0.70f) : item.Color;
@@ -22,11 +23,12 @@ namespace MareaBaja.Gameplay
     /// <summary>A counter that sells supplies. The HUD draws the list and number keys buy.</summary>
     public sealed class Shop : MonoBehaviour, IInteractable, IPlayerModal
     {
+        public const int CheapestIngredientPrice = 5;
+
         [SerializeField] string keeper = "Doña Mirna";
         [SerializeField] ShopOffer[] offers = Array.Empty<ShopOffer>();
         [SerializeField] ItemDefinition starterIngredient;
         [SerializeField] ItemDefinition bag;
-        [SerializeField] ItemDefinition[] sellableGoods = Array.Empty<ItemDefinition>();
 
         Interactor client;
 
@@ -37,12 +39,11 @@ namespace MareaBaja.Gameplay
         public bool UsesCursor => true;
         public string Prompt => $"Comprar a {keeper}";
 
-        public void Configure(ShopOffer[] stock, ItemDefinition ingredient, ItemDefinition bagItem, ItemDefinition[] goods)
+        public void Configure(ShopOffer[] stock, ItemDefinition ingredient, ItemDefinition bagItem)
         {
             offers = stock;
             starterIngredient = ingredient;
             bag = bagItem;
-            sellableGoods = goods;
         }
 
         public bool CanInteract(Interactor interactor) => true;
@@ -56,8 +57,10 @@ namespace MareaBaja.Gameplay
 
         public bool IsSoldOut(int index) => offers[index].isBigPot && client != null && client.Wallet.HasBigPot;
 
+        public bool IsLocked(int index) => client == null || !client.Enterprise.IsUnlocked(offers[index].requires);
+
         public bool CanBuy(int index) =>
-            client != null && index >= 0 && index < offers.Length && !IsSoldOut(index)
+            client != null && index >= 0 && index < offers.Length && !IsSoldOut(index) && !IsLocked(index)
             && client.Wallet.Wallet.Cash >= offers[index].price
             && (offers[index].isBigPot || client.Inventory.Hotbar.HasRoomFor(offers[index].item));
 
@@ -86,25 +89,15 @@ namespace MareaBaja.Gameplay
         void HelpIfBroke()
         {
             var hotbar = client.Inventory.Hotbar;
-            if (client.Wallet.Wallet.Cash >= CheapestIngredient() || hotbar.CountOf(starterIngredient) > 0) return;
-            foreach (var goods in sellableGoods)
-            {
-                if (hotbar.CountOf(goods) > 0) return;
-            }
+            if (!IsBroke(client)) return;
 
             client.Inventory.Give(starterIngredient, 1);
             if (hotbar.CountOf(bag) < 2) client.Inventory.Give(bag, 2);
             client.Messages.Post($"{keeper} te fía un poco para que arranques");
         }
 
-        int CheapestIngredient()
-        {
-            int cheapest = int.MaxValue;
-            foreach (var offer in offers)
-            {
-                if (!offer.isBigPot && offer.item == starterIngredient) cheapest = Mathf.Min(cheapest, offer.price);
-            }
-            return cheapest;
-        }
+        /// <summary>No money for the cheapest ingredient and nothing to mix or sell.</summary>
+        public static bool IsBroke(Interactor player) => player.Wallet.Wallet.Cash < CheapestIngredientPrice
+            && player.Inventory.Hotbar.CountWhere(key => key.Item.IsProduct || key.Item.Kind == ItemKind.Ingredient) == 0;
     }
 }

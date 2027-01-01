@@ -40,9 +40,10 @@ namespace MareaBaja.Core
             return rate * (0.6f + 0.7f * closeness);
         }
 
-        public static int SearchFine(int cash) => Math.Min(cash, Math.Max(15, cash / 5));
+        /// <summary>Fines never take more than half of the cash, so a bad day does not end the game.</summary>
+        public static int SearchFine(int cash) => Math.Min(cash / 2, Math.Max(15, cash / 5));
 
-        public static int ArrestFine(int cash) => Math.Min(cash, Math.Max(25, cash * 3 / 10));
+        public static int ArrestFine(int cash) => Math.Min(cash / 2, Math.Max(25, cash * 3 / 10));
 
         public static int Bribe(int illegalItems) => 25 + illegalItems * 5;
     }

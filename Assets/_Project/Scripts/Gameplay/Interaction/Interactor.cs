@@ -11,6 +11,8 @@ namespace MareaBaja.Gameplay
         [SerializeField] PlayerMessages messages;
         [SerializeField] PlayerInputReader input;
         [SerializeField] LawSystem law;
+        [SerializeField] Enterprise enterprise;
+        [SerializeField] StoryDirector story;
         [SerializeField] LayerMask mask = ~0;
         [SerializeField] float range = 2.4f;
         [SerializeField, Tooltip("Forgiveness for small objects.")] float assistRadius = 0.12f;
@@ -21,6 +23,8 @@ namespace MareaBaja.Gameplay
         public PlayerMessages Messages => messages;
         public PlayerInputReader Input => input;
         public LawSystem Law => law;
+        public Enterprise Enterprise => enterprise;
+        public StoryDirector Story => story;
 
         void Update() => Current = Find();
 

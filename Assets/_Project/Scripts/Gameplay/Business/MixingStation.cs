@@ -9,14 +9,13 @@ namespace MareaBaja.Gameplay
         const int SmallPotYield = 2;
         const int BigPotYield = 3;
 
-        [SerializeField] ItemDefinition baseIngredient;
-        [SerializeField] ItemDefinition product;
-        [SerializeField] ItemDefinition[] additives;
+        [SerializeField] ProductLine[] recipes;
         [SerializeField] Transform spoon;
         [SerializeField] Renderer liquid;
         [SerializeField] GameObject bigPot;
 
         Interactor worker;
+        ItemDefinition product;
         ItemDefinition additive;
         string prompt = string.Empty;
 
@@ -25,11 +24,9 @@ namespace MareaBaja.Gameplay
         public string Prompt => prompt;
         public string Title => additive != null ? $"{product.DisplayName} con {additive.DisplayName}" : product.DisplayName;
 
-        public void Configure(ItemDefinition ingredient, ItemDefinition result, ItemDefinition[] extras, Transform stirrer, Renderer contents, GameObject upgradeVisual)
+        public void Configure(ProductLine[] lines, Transform stirrer, Renderer contents, GameObject upgradeVisual)
         {
-            baseIngredient = ingredient;
-            product = result;
-            additives = extras;
+            recipes = lines;
             spoon = stirrer;
             liquid = contents;
             bigPot = upgradeVisual;
@@ -40,14 +37,14 @@ namespace MareaBaja.Gameplay
             if (Session != null) return false;
 
             var hotbar = interactor.Inventory.Hotbar;
-            if (hotbar.CountOf(baseIngredient) == 0)
+            if (!TryFindRecipe(hotbar, out var recipe))
             {
-                prompt = $"Necesitas {baseIngredient.DisplayName}";
+                prompt = $"Necesitas {recipes[0].ingredient.DisplayName}";
                 return false;
             }
 
             var extra = SelectedAdditive(hotbar);
-            prompt = extra != null ? $"Mezclar {product.DisplayName} con {extra.DisplayName}" : $"Mezclar {product.DisplayName}";
+            prompt = extra != null ? $"Mezclar {recipe.loose.DisplayName} con {extra.DisplayName}" : $"Mezclar {recipe.loose.DisplayName}";
             return true;
         }
 
@@ -55,8 +52,10 @@ namespace MareaBaja.Gameplay
         {
             var hotbar = interactor.Inventory.Hotbar;
             worker = interactor;
+            TryFindRecipe(hotbar, out var recipe);
+            product = recipe.loose;
             additive = SelectedAdditive(hotbar);
-            hotbar.TakeOne(baseIngredient);
+            hotbar.TakeOne(recipe.ingredient);
             if (additive != null) hotbar.TakeOne(additive);
 
             Session = new MixingSession(Random.Range(0, int.MaxValue));
@@ -90,7 +89,25 @@ namespace MareaBaja.Gameplay
         ItemDefinition SelectedAdditive(Hotbar hotbar)
         {
             var selected = hotbar.Held.Item;
-            return selected != null && System.Array.IndexOf(additives, selected) >= 0 ? selected : null;
+            return selected != null && selected.Kind == ItemKind.Additive ? selected : null;
+        }
+
+        /// <summary>The ingredient in the hand decides the product. Otherwise, the first one available.</summary>
+        bool TryFindRecipe(Hotbar hotbar, out ProductLine recipe)
+        {
+            var held = hotbar.Held.Item;
+            foreach (var line in recipes)
+            {
+                recipe = line;
+                if (held != null && held == line.ingredient) return true;
+            }
+            foreach (var line in recipes)
+            {
+                recipe = line;
+                if (hotbar.CountOf(line.ingredient) > 0) return true;
+            }
+            recipe = default;
+            return false;
         }
 
         void SetLiquidColor(Color color)

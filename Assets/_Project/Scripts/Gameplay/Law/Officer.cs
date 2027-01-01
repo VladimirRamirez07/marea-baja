@@ -17,7 +17,7 @@ namespace MareaBaja.Gameplay
 
     /// <summary>A police officer on foot: patrols, gets suspicious, stops the player, chases and searches.</summary>
     [RequireComponent(typeof(NavMeshAgent), typeof(CharacterAnimator))]
-    public sealed class Officer : MonoBehaviour
+    public sealed class Officer : MonoBehaviour, IInteractable
     {
         const float WalkSpeed = 1.6f;
         const float ApproachSpeed = 2.9f;
@@ -48,9 +48,12 @@ namespace MareaBaja.Gameplay
         float stateEndsAt;
         float fleeingFor;
         int nextPoint;
+        bool talking;
 
         public OfficerState State { get; private set; } = OfficerState.Patrol;
         public string DisplayName => displayName;
+        public bool IsSergeant => !nightShift;
+        public string Prompt => $"Hablar con {displayName}";
         public bool IsOnDuty => State != OfficerState.OffDuty;
         public bool IsPursuing => State == OfficerState.Approaching || State == OfficerState.Chasing || State == OfficerState.Searching;
         public Vector3 EyePosition => transform.position + Vector3.up * 1.6f;
@@ -111,6 +114,16 @@ namespace MareaBaja.Gameplay
             }
         }
 
+        public bool CanInteract(Interactor interactor) => State == OfficerState.Patrol;
+
+        public void Interact(Interactor interactor)
+        {
+            talking = true;
+            var talk = new SimpleDialogue(displayName, interactor.Input, () => EyePosition, () => talking = false);
+            interactor.Story.TalkToOfficer(talk, this);
+            interactor.Input.OpenModal(talk);
+        }
+
         // Orders
 
         public void StartChase(float headStart = 0f)
@@ -147,6 +160,12 @@ namespace MareaBaja.Gameplay
             if (sees && law.Suspicion >= 50f)
             {
                 State = OfficerState.Watching;
+                return;
+            }
+            if (talking)
+            {
+                Stop();
+                TurnTo(law.Motor.transform.position);
                 return;
             }
             if (HasArrived()) nextPoint = (nextPoint + 1) % route.Length;

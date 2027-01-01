@@ -73,9 +73,11 @@ namespace MareaBaja.Core
         }
 
         /// <summary>What TakeOne would return, without taking it.</summary>
-        public ItemKey Peek(ItemDefinition item)
+        public ItemKey Peek(ItemDefinition item) => PeekWhere(key => key.Item == item);
+
+        public ItemKey PeekWhere(Predicate<ItemKey> match)
         {
-            int index = IndexOf(key => key.Item == item);
+            int index = IndexOf(match);
             return index >= 0 ? slots[index].Key : default;
         }
 

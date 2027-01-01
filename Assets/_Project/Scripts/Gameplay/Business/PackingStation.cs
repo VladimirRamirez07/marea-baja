@@ -8,9 +8,7 @@ namespace MareaBaja.Gameplay
     {
         const float SecondsPerBag = 0.3f;
 
-        [SerializeField] ItemDefinition looseProduct;
         [SerializeField] ItemDefinition bag;
-        [SerializeField] ItemDefinition packedProduct;
         [SerializeField] Transform press;
 
         float readyAt;
@@ -19,11 +17,9 @@ namespace MareaBaja.Gameplay
 
         public string Prompt => prompt;
 
-        public void Configure(ItemDefinition loose, ItemDefinition bagItem, ItemDefinition packed, Transform pressHead)
+        public void Configure(ItemDefinition bagItem, Transform pressHead)
         {
-            looseProduct = loose;
             bag = bagItem;
-            packedProduct = packed;
             press = pressHead;
         }
 
@@ -32,10 +28,10 @@ namespace MareaBaja.Gameplay
         public bool CanInteract(Interactor interactor)
         {
             var hotbar = interactor.Inventory.Hotbar;
-            int loose = hotbar.CountOf(looseProduct);
-            if (loose == 0)
+            var next = hotbar.PeekWhere(IsLoose);
+            if (next.IsEmpty)
             {
-                prompt = $"Necesitas {looseProduct.DisplayName} para empacar";
+                prompt = "Necesitas producto para empacar";
                 return false;
             }
             if (hotbar.CountOf(bag) == 0)
@@ -44,7 +40,7 @@ namespace MareaBaja.Gameplay
                 return false;
             }
 
-            prompt = $"Empacar {looseProduct.DisplayName} ({loose})";
+            prompt = $"Empacar {next.Item.DisplayName} ({hotbar.CountOf(next.Item)})";
             return true;
         }
 
@@ -54,10 +50,12 @@ namespace MareaBaja.Gameplay
             readyAt = Time.time + SecondsPerBag;
 
             var hotbar = interactor.Inventory.Hotbar;
-            var contents = hotbar.TakeOne(looseProduct);
+            var contents = hotbar.TakeOneWhere(IsLoose);
             hotbar.TakeOne(bag);
-            interactor.Inventory.Give(contents.As(packedProduct), 1);
+            interactor.Inventory.Give(contents.As(contents.Item.PackedForm), 1);
         }
+
+        static bool IsLoose(ItemKey key) => key.Item.Kind == ItemKind.Loose;
 
         void Update()
         {

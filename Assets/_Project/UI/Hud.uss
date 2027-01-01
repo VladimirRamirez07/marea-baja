@@ -163,7 +163,9 @@
     border-left-width: 4px;
     border-left-color: rgb(255, 133, 89);
     background-color: rgba(18, 38, 42, 0.72);
-    font-size: 19px;
+    max-width: 620px;
+    white-space: normal;
+    font-size: 18px;
 }
 
 .cash {
@@ -182,7 +184,8 @@
     position: absolute;
     left: 25%;
     right: 25%;
-    top: 92px;
+    top: 150px;
+    white-space: normal;
     font-size: 24px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
@@ -601,4 +604,34 @@
     margin-bottom: 14px;
     font-size: 20px;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 1);
+}
+
+.phone__tabs {
+    flex-direction: row;
+    margin: 12px 0 10px 0;
+}
+
+.phone__tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 36px;
+    margin: 0 2px;
+    padding: 0;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-bottom-color: rgba(0, 0, 0, 0);
+    border-radius: 3px;
+    background-color: rgb(32, 56, 60);
+    color: rgba(247, 239, 222, 0.8);
+    font-size: 16px;
+}
+
+.phone__tab:hover {
+    background-color: rgb(50, 82, 86);
+}
+
+.phone__tab--active {
+    border-bottom-color: rgb(255, 133, 89);
+    color: rgb(247, 239, 222);
+    -unity-font-style: bold;
 }

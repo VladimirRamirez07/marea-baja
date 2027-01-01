@@ -56,10 +56,12 @@
         </ui:VisualElement>
         <ui:VisualElement name="phone" class="phone hidden">
             <ui:Label name="phone-time" class="phone__time" />
-            <ui:Label class="phone__section" text="Pedidos" />
-            <ui:VisualElement name="phone-orders" />
-            <ui:Label class="phone__section" text="Contactos" />
-            <ui:VisualElement name="phone-contacts" />
+            <ui:VisualElement class="phone__tabs">
+                <ui:Button name="tab-orders" class="phone__tab" text="1 Pedidos" focusable="false" />
+                <ui:Button name="tab-contacts" class="phone__tab" text="2 Contactos" focusable="false" />
+                <ui:Button name="tab-business" class="phone__tab" text="3 Negocio" focusable="false" />
+            </ui:VisualElement>
+            <ui:VisualElement name="phone-content" />
         </ui:VisualElement>
         <ui:VisualElement name="storage" class="storage hidden">
             <ui:VisualElement class="shop__header">

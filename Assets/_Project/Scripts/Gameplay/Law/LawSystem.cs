@@ -13,6 +13,8 @@ namespace MareaBaja.Gameplay
         const float GraceSeconds = 40f;
         const float WideAwareness = 2.4f;
         const float HalfViewAngle = 62f;
+        const float LookoutFactor = 0.7f;
+        const float FavorFactor = 0.5f;
 
         [SerializeField] TownDirectory town;
         [SerializeField] Interactor player;
@@ -86,6 +88,8 @@ namespace MareaBaja.Gameplay
                     player.Messages.Post($"Te ven el producto. Pulsa {player.Inventory.Hotbar.SelectedIndex + 1} para guardarlo");
                 }
                 rate = LawRules.SuspicionRate(town.IsCurfew, showsProduct, Motor.IsSprinting, Motor.IsCrouching, nearest);
+                if (rate > 0f && player.Enterprise.HasLookout) rate *= LookoutFactor;
+                if (rate > 0f && player.Story.SidedWithPolice && watcher.IsSergeant) rate *= FavorFactor;
             }
             Suspicion = Mathf.Clamp(Suspicion + rate * Time.deltaTime, 0f, MaxSuspicion);
         }
@@ -144,7 +148,7 @@ namespace MareaBaja.Gameplay
 
         // Consequences
 
-        public bool IsIllegal(ItemKey key) => key.Item != null && key.Item.IsIllegal;
+        public bool IsIllegal(ItemKey key) => key.Item != null && key.Item.IsProduct;
 
         public int CountIllegal() => player.Inventory.Hotbar.CountWhere(IsIllegal);
 

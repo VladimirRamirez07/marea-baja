@@ -30,7 +30,7 @@ namespace MareaBaja.Core
             get
             {
                 if (Item == null) return string.Empty;
-                if (!Item.HasQuality) return Item.DisplayName;
+                if (!Item.IsProduct) return Item.DisplayName;
                 string mix = Additive != null ? $" con {Additive.DisplayName}" : string.Empty;
                 return $"{Item.DisplayName}{mix} ({QualityName(Quality)})";
             }

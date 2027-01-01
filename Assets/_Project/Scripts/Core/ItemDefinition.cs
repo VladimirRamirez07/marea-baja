@@ -2,6 +2,23 @@ using UnityEngine;
 
 namespace MareaBaja.Core
 {
+    public enum ItemKind
+    {
+        Supply,
+        Ingredient,
+        Additive,
+        Loose,
+        Packed
+    }
+
+    /// <summary>What a product does to whoever takes it. Pure comedy.</summary>
+    public enum ProductEffect
+    {
+        Float,
+        Colors,
+        Fast
+    }
+
     /// <summary>Static data of an item: what it is called, how it stacks and how it looks.</summary>
     [CreateAssetMenu(menuName = "Marea Baja/Item", fileName = "Item")]
     public sealed class ItemDefinition : ScriptableObject
@@ -10,24 +27,42 @@ namespace MareaBaja.Core
         [SerializeField, Min(1)] int maxStack = 10;
         [SerializeField] Color color = Color.white;
         [SerializeField] GameObject worldPrefab;
-        [SerializeField, Tooltip("Show quality and additive in the name.")] bool hasQuality;
-        [SerializeField, Tooltip("The police take it away.")] bool illegal;
+        [SerializeField] ItemKind kind;
+
+        [Header("Products only")]
+        [SerializeField] string productName;
+        [SerializeField, Tooltip("Multiplies what customers pay.")] float value = 1f;
+        [SerializeField] ProductEffect effect;
+        [SerializeField, Tooltip("What loose product becomes once bagged.")] ItemDefinition packedForm;
 
         public string DisplayName => displayName;
         public int MaxStack => maxStack;
         public Color Color => color;
         public GameObject WorldPrefab => worldPrefab;
-        public bool HasQuality => hasQuality;
-        public bool IsIllegal => illegal;
+        public ItemKind Kind => kind;
+        public string ProductName => string.IsNullOrEmpty(productName) ? displayName : productName;
+        public float Value => value;
+        public ProductEffect Effect => effect;
+        public ItemDefinition PackedForm => packedForm;
 
-        public void Configure(string itemName, int stackLimit, Color itemColor, GameObject prefab, bool showQuality = false, bool isIllegal = false)
+        /// <summary>Products show quality and additive, and the police take them away.</summary>
+        public bool IsProduct => kind == ItemKind.Loose || kind == ItemKind.Packed;
+
+        public void Configure(string itemName, int stackLimit, Color itemColor, GameObject prefab, ItemKind itemKind = ItemKind.Supply)
         {
             displayName = itemName;
             maxStack = Mathf.Max(1, stackLimit);
             color = itemColor;
             worldPrefab = prefab;
-            hasQuality = showQuality;
-            illegal = isIllegal;
+            kind = itemKind;
+        }
+
+        public void ConfigureProduct(string shortName, float priceFactor, ProductEffect productEffect, ItemDefinition bagged)
+        {
+            productName = shortName;
+            value = priceFactor;
+            effect = productEffect;
+            packedForm = bagged;
         }
     }
 }
