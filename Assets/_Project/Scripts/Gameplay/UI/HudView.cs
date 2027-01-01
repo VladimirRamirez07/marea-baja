@@ -61,12 +61,13 @@ namespace MareaBaja.Gameplay
             crosshair.EnableInClassList("crosshair--active", usable);
             if (current != null) promptText.text = current.Prompt;
             crosshair.EnableInClassList("hidden", input.Modal != null);
-            bottom.EnableInClassList("hidden", input.Modal is Conversation || input.Modal is StorageBox);
+            bottom.EnableInClassList("hidden", input.Modal is IDialogue || input.Modal is StorageBox || input.Modal is HidingSpot);
             pause.EnableInClassList("hidden", !input.IsPaused);
             message.EnableInClassList("hidden", Time.time >= messageEndsAt);
             objectiveText.EnableInClassList("hidden", busy);
             objectiveText.text = objective.Current;
-            clockText.text = $"Día {town.Clock.Day}   {town.Clock.TimeText}";
+            clockText.text = $"{(town.IsCurfew ? "Toque de queda   " : string.Empty)}Día {town.Clock.Day}   {town.Clock.TimeText}";
+            clockText.EnableInClassList("clock--curfew", town.IsCurfew);
         }
 
         void RefreshCash() => cash.text = $"${wallet.Wallet.Cash}";
@@ -90,8 +91,8 @@ namespace MareaBaja.Gameplay
         void RefreshHotbar()
         {
             var hotbar = inventory.Hotbar;
-            for (int i = 0; i < slots.Length; i++) slots[i].Show(hotbar[i], i == hotbar.SelectedIndex);
-            itemName.text = hotbar.Selected.IsEmpty ? string.Empty : hotbar.Selected.Key.DisplayName;
+            for (int i = 0; i < slots.Length; i++) slots[i].Show(hotbar[i], i == hotbar.SelectedIndex && !hotbar.IsPutAway);
+            itemName.text = hotbar.IsPutAway ? "Manos vacías" : hotbar.Held.Key.DisplayName;
         }
     }
 }

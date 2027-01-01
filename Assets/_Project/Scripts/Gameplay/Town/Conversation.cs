@@ -6,6 +6,18 @@ using Random = UnityEngine.Random;
 
 namespace MareaBaja.Gameplay
 {
+    /// <summary>Anything the dialogue panel can draw.</summary>
+    public interface IDialogue : IPlayerModal
+    {
+        event Action Changed;
+        string Speaker { get; }
+        string Line { get; }
+        IReadOnlyList<DialogueOption> Options { get; }
+        /// <summary>From 0 to 100, or negative to hide the bar.</summary>
+        int Trust { get; }
+        void Choose(int index);
+    }
+
     public readonly struct DialogueOption
     {
         public readonly string Label;
@@ -21,7 +33,7 @@ namespace MareaBaja.Gameplay
     }
 
     /// <summary>A talk with a neighbor: one line at a time and a short list of answers.</summary>
-    public sealed class Conversation : IPlayerModal
+    public sealed class Conversation : IDialogue
     {
         readonly Customer neighbor;
         readonly Interactor client;
@@ -40,8 +52,7 @@ namespace MareaBaja.Gameplay
 
         public bool UsesCursor => true;
         public string Speaker => neighbor.Relationship.IsKnown ? neighbor.Profile.displayName : "Desconocido";
-        public int Trust => neighbor.Relationship.Trust;
-        public bool IsKnown => neighbor.Relationship.IsKnown;
+        public int Trust => neighbor.Relationship.IsKnown ? neighbor.Relationship.Trust : -1;
         public string Line { get; private set; }
         public IReadOnlyList<DialogueOption> Options => options;
 
@@ -64,6 +75,7 @@ namespace MareaBaja.Gameplay
         string OpeningLine()
         {
             if (!neighbor.Relationship.IsKnown) return neighbor.Profile.strangerLine;
+            if (neighbor.Town.IsCurfew) return "¿A esta hora? Shhh. De noche pago más, pero rápido.";
             if (neighbor.Order != null) return $"¿Trajiste lo mío? Quedamos en {neighbor.Order.Summary}.";
             return neighbor.Relationship.Trust >= Relationship.TrustToIntroduce ? neighbor.Profile.friendGreeting : neighbor.Profile.greeting;
         }
@@ -104,6 +116,7 @@ namespace MareaBaja.Gameplay
 
         void GiveSample()
         {
+            client.Law.ReportDeal();
             bool liked = neighbor.TrySample(Bag.TakeOne(neighbor.Product));
             if (liked)
             {
@@ -118,6 +131,7 @@ namespace MareaBaja.Gameplay
 
         void Sell()
         {
+            client.Law.ReportDeal();
             var sold = Bag.TakeOne(neighbor.Product);
             int price = neighbor.Buy(sold);
             client.Wallet.Wallet.Earn(price);
@@ -127,6 +141,7 @@ namespace MareaBaja.Gameplay
 
         void DeliverOrder()
         {
+            client.Law.ReportDeal();
             var order = neighbor.Order;
             for (int i = 0; i < order.Count; i++) Bag.TakeOneWhere(order.Accepts);
             int reward = neighbor.CompleteOrder();

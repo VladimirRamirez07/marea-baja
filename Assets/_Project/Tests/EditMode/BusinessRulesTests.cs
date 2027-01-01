@@ -103,6 +103,33 @@ namespace MareaBaja.Tests
             Assert.AreEqual(1.2f, relationship.PriceFactor, 0.001f);
         }
 
+        [Test]
+        public void CurfewCoversMidnight()
+        {
+            Assert.IsTrue(LawRules.IsCurfew(21f));
+            Assert.IsTrue(LawRules.IsCurfew(2f));
+            Assert.IsFalse(LawRules.IsCurfew(5f));
+            Assert.IsFalse(LawRules.IsCurfew(20.9f));
+        }
+
+        [Test]
+        public void SuspicionCoolsDownWithoutAReason()
+        {
+            Assert.Less(LawRules.SuspicionRate(false, false, false, false, 3f), 0f);
+            Assert.Less(LawRules.SuspicionRate(false, false, true, false, 12f), 0f, "Running far away is fine");
+            Assert.Greater(LawRules.SuspicionRate(false, false, true, false, 4f), 0f);
+            Assert.Greater(LawRules.SuspicionRate(true, false, false, false, 4f), LawRules.SuspicionRate(true, false, false, false, 14f));
+        }
+
+        [Test]
+        public void FinesNeverExceedTheCash()
+        {
+            Assert.AreEqual(7, LawRules.ArrestFine(7));
+            Assert.AreEqual(25, LawRules.ArrestFine(50));
+            Assert.AreEqual(300, LawRules.ArrestFine(1000));
+            Assert.AreEqual(0, LawRules.SearchFine(0));
+        }
+
         static void StopAt(MixingSession session, float target)
         {
             while (Math.Abs(session.Needle - target) > 0.02f) session.Advance(0.005f);

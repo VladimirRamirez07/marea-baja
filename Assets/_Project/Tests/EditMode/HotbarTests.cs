@@ -72,6 +72,21 @@ namespace MareaBaja.Tests
         }
 
         [Test]
+        public void PressingTheSameNumberPutsTheItemAway()
+        {
+            var hotbar = new Hotbar();
+            hotbar.Add(Item(5), 1);
+            hotbar.Press(0);
+            Assert.IsTrue(hotbar.Held.IsEmpty);
+            Assert.IsFalse(hotbar.Selected.IsEmpty);
+            hotbar.Press(0);
+            Assert.IsFalse(hotbar.Held.IsEmpty);
+            hotbar.Press(0);
+            hotbar.Press(3);
+            Assert.IsFalse(hotbar.IsPutAway);
+        }
+
+        [Test]
         public void CycleWrapsAroundBothEnds()
         {
             var hotbar = new Hotbar();

@@ -64,7 +64,8 @@ namespace MareaBaja.Gameplay
 
         // Business
 
-        public int OfferFor(ItemKey key) => Pricing.Offer(profile.basePrice, key, profile.likedAdditive, Relationship.PriceFactor);
+        public int OfferFor(ItemKey key) => Pricing.Offer(profile.basePrice, key, profile.likedAdditive,
+            Relationship.PriceFactor * (town.IsCurfew ? LawRules.NightPriceBonus : 1f));
 
         /// <summary>Sells one bag and returns what the neighbor pays.</summary>
         public int Buy(ItemKey sold)
@@ -122,6 +123,9 @@ namespace MareaBaja.Gameplay
             friend.Relationship.Meet();
             return friend;
         }
+
+        /// <summary>Steps outside to answer the door. The routine sends them back in after the talk.</summary>
+        public void AnswerDoor() => SetIndoors(false);
 
         // Routine
 
