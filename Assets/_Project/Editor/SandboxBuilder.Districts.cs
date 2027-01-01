@@ -619,11 +619,13 @@ namespace MareaBaja.EditorTools
             var colors = new[] { Mat("AwningRed", 0.82f, 0.30f, 0.26f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), Mat("WallLilac", 0.68f, 0.58f, 0.74f), Mat("PoliceNavy", 0.16f, 0.22f, 0.36f) };
             var umbrella = Child("Umbrella", body, new Vector3(0.3f, 1.1f, 0.12f));
             Part(umbrella, new Vector3(0f, 0.5f, 0f), new Vector3(0.04f, 1.2f, 0.04f), Mat("Metal", 0.24f, 0.27f, 0.29f));
-            for (int i = 0; i < 2; i++)
-            {
-                Part(umbrella, new Vector3(-0.2f, 1.05f, -0.05f), new Vector3(1.05f, 0.08f, 1.05f), colors[index % colors.Length]).localRotation = Quaternion.Euler(0f, i * 45f, 0f);
-            }
-            Part(umbrella, new Vector3(-0.2f, 1.13f, -0.05f), new Vector3(0.65f, 0.1f, 0.65f), colors[index % colors.Length]).localRotation = Quaternion.Euler(0f, 22f, 0f);
+            var tone = colors[index % colors.Length].GetColor("_BaseColor");
+            var cloth = Mat("Umbrella" + index % colors.Length, tone.r, tone.g, tone.b, 0.45f);
+            cloth.SetFloat("_Cull", 0f);
+            var top = Child("Top", umbrella, new Vector3(-0.1f, 1.0f, -0.03f));
+            top.localRotation = Quaternion.Euler(0f, 22.5f, 5f);
+            top.gameObject.AddComponent<MeshFilter>().sharedMesh = UmbrellaMesh();
+            top.gameObject.AddComponent<MeshRenderer>().sharedMaterial = cloth;
             umbrella.gameObject.SetActive(false);
         }
 

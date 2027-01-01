@@ -47,6 +47,14 @@ Segundo pueblo, al otro lado del Río Viejo. Se llega por un puente de metal al 
 | Comisaría | Patrullas y parque | Base de la policía |
 | Las Casitas | Casas de madera con patio | Cuarto de cultivo |
 
+**Gente:** Memo, Dante, Sami, Lupe, Profe Arce, Ivo, Doña Cuca y Poncho. Pagan entre 19 y 24 de base, más que en Puerto Calma. Wílmer presenta a Memo cuando confía en Teo.
+
+**Policía:** Oficial Brenes y Oficial Solís de día, Cabo Cruz en el toque de queda. Dos patrullas encienden las luces de noche y durante una persecución.
+
+**Tienda 24 horas:** la atiende Yuli. Vende los tres aditivos y paquetes de 30 bolsas.
+
+**Interiores:** solo se entra a los lugares con función (tienda, bodega, cuarto de cultivo, motel). Las demás casas muestran un cuarto simulado detrás de la ventana.
+
 El teléfono muestra el mapa del pueblo donde está el jugador y permite ver el otro.
 
 ## 3. Personajes

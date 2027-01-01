@@ -219,12 +219,13 @@ namespace MareaBaja.EditorTools
 
             if ((extras & Extras.Raincoat) != 0)
             {
-                Garment(root, torso, PonchoMesh(), accent);
-                Garment(root, head, HoodMesh(), accent);
+                float size = Cast[root.name].size;
+                Garment(root, torso, PonchoMesh(), accent, size);
+                Garment(root, head, HoodMesh(), accent, size);
             }
         }
 
-        static void Garment(Transform root, Transform bone, Mesh mesh, Material cloth)
+        static void Garment(Transform root, Transform bone, Mesh mesh, Material cloth, float size)
         {
             cloth.SetFloat("_Cull", 0f);
             cloth.doubleSidedGI = true;
@@ -232,6 +233,7 @@ namespace MareaBaja.EditorTools
             piece.AddComponent<MeshFilter>().sharedMesh = mesh;
             piece.AddComponent<MeshRenderer>().sharedMaterial = cloth;
             piece.transform.SetPositionAndRotation(root.position, root.rotation);
+            piece.transform.localScale = Vector3.one * size;
             piece.transform.SetParent(bone, true);
             piece.SetActive(false);
         }
@@ -240,6 +242,8 @@ namespace MareaBaja.EditorTools
         {
             (1.500f, 0.085f, 0.085f, 0.07f), (1.465f, 0.15f, 0.12f, 0.06f), (1.42f, 0.25f, 0.16f, 0.055f), (1.25f, 0.34f, 0.21f, 0.05f), (1.0f, 0.40f, 0.26f, 0.05f), (0.74f, 0.45f, 0.31f, 0.05f)
         }, angle => 0.03f * Mathf.Sin(angle * 5f));
+
+        static Mesh UmbrellaMesh() => Shell("UmbrellaTop", 8, new[] { (0.20f, 0.012f, 0.012f, 0f), (0.185f, 0.16f, 0.16f, 0f), (0.13f, 0.34f, 0.34f, 0f), (0.03f, 0.50f, 0.50f, 0f), (-0.03f, 0.56f, 0.56f, 0f) }, angle => 0f);
 
         /// <summary>Rings of points from top to bottom: height, half width, half depth and center.</summary>
         static Mesh Shell(string name, int sides, (float y, float x, float z, float center)[] rings, System.Func<float, float> fold)
