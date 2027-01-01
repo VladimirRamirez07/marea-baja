@@ -125,6 +125,8 @@ GameObject:
   - component: {fileID: 2828017021533946042}
   - component: {fileID: 467912955386096641}
   - component: {fileID: 5577014168388181520}
+  - component: {fileID: 1037191273886980003}
+  - component: {fileID: 4279024861334963249}
   - component: {fileID: 752383736463393582}
   m_Layer: 6
   m_Name: Player
@@ -237,11 +239,39 @@ MonoBehaviour:
   m_EditorClassIdentifier: MareaBaja.Gameplay::MareaBaja.Gameplay.Interactor
   view: {fileID: 6832333369970812981}
   inventory: {fileID: 467912955386096641}
+  wallet: {fileID: 1037191273886980003}
+  messages: {fileID: 4279024861334963249}
+  input: {fileID: 752383736463393582}
   mask:
     serializedVersion: 2
     m_Bits: 4294967227
   range: 2.4
   assistRadius: 0.12
+--- !u!114 &1037191273886980003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2697489036493696743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de990b72d652aac4294a39fc948bb014, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MareaBaja.Gameplay::MareaBaja.Gameplay.PlayerWallet
+  startingCash: 20
+--- !u!114 &4279024861334963249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2697489036493696743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e25761a200077c49b9d5f359f0784d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MareaBaja.Gameplay::MareaBaja.Gameplay.PlayerMessages
 --- !u!114 &752383736463393582
 MonoBehaviour:
   m_ObjectHideFlags: 0
