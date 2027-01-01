@@ -159,7 +159,7 @@ namespace MareaBaja.Tests
                 grip.gameObject.SetActive(true);
                 grip.Hold();
                 var hand = grip.transform.parent.GetComponentsInChildren<Transform>().First(t => t.name == "Wrist.R");
-                Assert.Less(Vector3.Distance(hand.position, grip.transform.position), 0.14f, grip.transform.root.name);
+                Assert.Less(Vector3.Distance(hand.position, grip.transform.position), 0.16f, grip.transform.root.name);
                 Assert.Greater(grip.transform.position.y - grip.transform.parent.position.y, 0.95f);
             }
         }

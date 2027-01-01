@@ -631,7 +631,7 @@ namespace MareaBaja.EditorTools
 
             var bones = body.GetComponentsInChildren<Transform>(true).GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
             var fingers = new[] { "Index", "Middle", "Ring", "Pinky" }.SelectMany(finger => Enumerable.Range(2, 3).Select(joint => bones[$"{finger}{joint}.R"])).ToArray();
-            umbrella.gameObject.AddComponent<UmbrellaGrip>().Configure(body, bones["UpperArm.R"], bones["LowerArm.R"], bones["Wrist.R"], bones["Middle1.R"], bones["Thumb1.R"], fingers, 3);
+            umbrella.gameObject.AddComponent<UmbrellaGrip>().Configure(body, bones["UpperArm.R"], bones["LowerArm.R"], bones["Wrist.R"], bones["Middle2.R"], bones["Thumb1.R"], fingers, 3);
             umbrella.gameObject.SetActive(false);
         }
 

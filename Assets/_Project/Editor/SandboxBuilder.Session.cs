@@ -43,7 +43,7 @@ namespace MareaBaja.EditorTools
             stage.Configure(town, input, Object.FindAnyObjectByType<TownClock>(), Object.FindAnyObjectByType<PlayerSounds>(), player.GetComponentInChildren<Camera>(), new[]
             {
                 Shot(-2.2f, 1.5f, 33f, -1.8f, 1.7f, 24f, -2f, 168f),
-                Shot(128f, 1.6f, -25.2f, 138f, 1.9f, -25.2f, -4f, 82f),
+                Shot(127f, 1.5f, -27.8f, 139f, 1.8f, -27.8f, -4f, 78f),
                 Shot(-4f, 2.2f, 40f, 4f, 2.6f, 43f, 0f, 12f),
                 Shot(128f, 1.7f, -37f, 133f, 2.2f, -35f, -2f, 168f),
                 Shot(12f, 2.4f, -33f, 4f, 2.8f, -34f, -2f, 205f)

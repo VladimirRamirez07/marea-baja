@@ -48,7 +48,7 @@ namespace MareaBaja.Gameplay
             TurnHand();
             Close();
             var inward = -body.forward;
-            Palm = wrist.position + (knuckle.position - wrist.position) * 0.85f + inward * 0.022f;
+            Palm = wrist.position + (knuckle.position - wrist.position) * 1.02f + inward * 0.024f;
             transform.SetPositionAndRotation(Palm, body.rotation * Quaternion.Euler(Tilt, 0f, 0f));
         }
 
