@@ -2,7 +2,7 @@ Shader "Marea Baja/Rain"
 {
     Properties
     {
-        _Color ("Color", Color) = (0.75, 0.85, 0.95, 0.35)
+        _Color ("Color", Color) = (0.86, 0.90, 0.94, 0.4)
     }
     SubShader
     {
@@ -40,9 +40,12 @@ Shader "Marea Baja/Rain"
             Varyings Vertex(Attributes input)
             {
                 Varyings output;
-                output.position = TransformObjectToHClip(input.position.xyz);
+                float3 world = TransformObjectToWorld(input.position.xyz);
+                output.position = TransformWorldToHClip(world);
                 output.color = input.color * _Color;
                 output.color.rgb *= saturate(unity_AmbientSky.rgb * 1.3 + 0.25);
+                // Drops right in front of the eyes would look like thick bars.
+                output.color.a *= saturate((distance(world, _WorldSpaceCameraPos) - 1.5) / 2.5);
                 output.uv = input.uv;
                 return output;
             }

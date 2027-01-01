@@ -10,6 +10,7 @@ namespace MareaBaja.Gameplay
     public sealed class PhoneView : MonoBehaviour
     {
         const float RefreshSeconds = 0.5f;
+        const float GroupDistance = 7f;
 
         static readonly Color OrderColor = new Color(1f, 0.52f, 0.35f);
         static readonly Color NeighborColor = new Color(0.97f, 0.94f, 0.87f);
@@ -117,9 +118,14 @@ namespace MareaBaja.Gameplay
             {
                 foreach (var poster in FindObjectsByType<GangPoster>(FindObjectsSortMode.None)) picture.AddPoint(poster.transform.position, GangColor, string.Empty);
             }
-            foreach (var neighbor in phone.Town.Neighbors.Where(n => n.Relationship.IsKnown))
+            var pending = phone.Town.Neighbors.Where(n => n.Relationship.IsKnown).OrderByDescending(n => n.Order != null).ToList();
+            while (pending.Count > 0)
             {
-                picture.AddPoint(neighbor.transform.position, neighbor.Order != null ? OrderColor : NeighborColor, neighbor.Profile.displayName);
+                // People standing together share one point, so the names can be read.
+                var first = pending[0];
+                var group = pending.Where(n => Vector3.Distance(n.transform.position, first.transform.position) < GroupDistance).ToList();
+                picture.AddPoint(first.transform.position, first.Order != null ? OrderColor : NeighborColor, string.Join(", ", group.Select(n => n.Profile.displayName)));
+                pending.RemoveAll(group.Contains);
             }
             var player = phone.Owner.transform;
             picture.AddPlayer(player.position, player.eulerAngles.y);

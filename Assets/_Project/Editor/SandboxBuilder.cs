@@ -720,6 +720,7 @@ namespace MareaBaja.EditorTools
             Box("Body", group, new Vector3(side * 10f, height / 2f, z), new Vector3(7f, height, width), wall);
             Box("Plinth", group, new Vector3(side * 9.97f, 0.35f, z), new Vector3(7.1f, 0.7f, width + 0.1f), plinth);
             Box("Parapet", group, new Vector3(side * 10f, height + 0.15f, z), new Vector3(7.3f, 0.3f, width + 0.3f), trim);
+            Box("RoofTop", group, new Vector3(side * 10f, height + 0.29f, z), new Vector3(6.7f, 0.06f, width - 0.3f), Mat("RoofFlat", 0.55f, 0.50f, 0.46f), solid: false);
 
             int floors = Mathf.Max(1, Mathf.FloorToInt(height / 2.9f));
             int columns = Mathf.FloorToInt(width / 2.6f);

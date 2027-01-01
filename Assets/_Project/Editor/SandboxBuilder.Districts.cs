@@ -113,7 +113,11 @@ namespace MareaBaja.EditorTools
                         Box("Gable", root, new Vector3(s * (width / 2f - 0.1f), height + 0.3f, -depth / 2f), new Vector3(0.2f, 0.6f, depth * 0.62f), wall, solid: false);
                     }
                 }
-                else Box("Parapet", root, new Vector3(0f, height + 0.15f, -depth / 2f), new Vector3(width + 0.3f, 0.3f, depth + 0.3f), trim);
+                else
+                {
+                    Box("Parapet", root, new Vector3(0f, height + 0.15f, -depth / 2f), new Vector3(width + 0.3f, 0.3f, depth + 0.3f), trim);
+                    Box("RoofTop", root, new Vector3(0f, height + 0.29f, -depth / 2f), new Vector3(width - 0.3f, 0.06f, depth - 0.3f), Mat("RoofFlat", 0.55f, 0.50f, 0.46f), solid: false);
+                }
 
                 int floors = Mathf.Max(1, Mathf.FloorToInt(height / 2.9f));
                 int columns = Mathf.Max(2, Mathf.FloorToInt(width / 2.6f));
@@ -183,8 +187,9 @@ namespace MareaBaja.EditorTools
                 Tree(group, new Vector3(x, Curb, -37.5f));
                 Tree(group, new Vector3(x, Curb, -49.5f), 1.2f);
                 Bench(group, new Vector3(x, Curb, -43.5f), x < 0f ? 90f : -90f);
-                LampPost(group, new Vector3(x * 1.3f, Curb, -46.5f), metal, x < 0f ? 1f : -1f);
-                LampPost(group, new Vector3(x * 1.3f, Curb, -35.5f), metal, x < 0f ? 1f : -1f);
+                LampPost(group, new Vector3(x * 0.62f, Curb, -48f), metal, x < 0f ? 1f : -1f);
+                LampPost(group, new Vector3(x * 0.62f, Curb, -38.5f), metal, x < 0f ? 1f : -1f);
+                LampPost(group, new Vector3(x * 1.55f, Curb, -42f), metal, x < 0f ? -1f : 1f);
                 Box("Planter", group, new Vector3(x, Curb + 0.2f, -37.5f), new Vector3(1.4f, 0.45f, 1.4f), trim);
             }
         }
@@ -599,6 +604,8 @@ namespace MareaBaja.EditorTools
                 AssetDatabase.CreateAsset(material, materialPath);
             }
 
+            material.SetColor("_Color", new Color(0.86f, 0.90f, 0.94f, 0.4f));
+
             var rain = new GameObject("Rain").AddComponent<ParticleSystem>();
             rain.transform.SetParent(town.transform);
             var main = rain.main;
@@ -623,7 +630,7 @@ namespace MareaBaja.EditorTools
             collision.enabled = true;
             collision.type = ParticleSystemCollisionType.World;
             collision.mode = ParticleSystemCollisionMode.Collision3D;
-            collision.quality = ParticleSystemCollisionQuality.Medium;
+            collision.quality = ParticleSystemCollisionQuality.High;
             collision.lifetimeLoss = 1f;
             collision.bounce = 0f;
             collision.collidesWith = ~((1 << PlayerLayer) | (1 << 2));
