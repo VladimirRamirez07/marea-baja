@@ -49,7 +49,11 @@ namespace MareaBaja.EditorTools
         {
             var copy = Object.Instantiate(original.gameObject, group);
             copy.name = original.name;
-            foreach (var will in copy.GetComponents<MonoBehaviour>().Reverse().Where(part => !(part is CharacterAnimator))) Object.DestroyImmediate(will);
+            // Some parts need others, so those go first.
+            bool IsNeeded(MonoBehaviour part) => copy.GetComponents<MonoBehaviour>().Any(other => other.GetType().GetCustomAttributes(typeof(RequireComponent), true).Cast<RequireComponent>()
+                .Any(need => new[] { need.m_Type0, need.m_Type1, need.m_Type2 }.Any(type => type != null && type.IsInstanceOfType(part))));
+            MonoBehaviour[] Wills() => copy.GetComponents<MonoBehaviour>().Where(part => !(part is CharacterAnimator)).ToArray();
+            while (Wills().Length > 0) Object.DestroyImmediate(Wills().First(part => !IsNeeded(part)));
             foreach (var agent in copy.GetComponents<NavMeshAgent>()) Object.DestroyImmediate(agent);
             foreach (var collider in copy.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(collider);
             var alert = copy.transform.Find("Alert");
