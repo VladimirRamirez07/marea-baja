@@ -50,6 +50,7 @@ Material:
     - _BumpScale: 1
     - _Cull: 0
     - _Cutout: 1
+    - _Dye: 0.3
     - _Gloss: 1
     - _Grime: 0.5
     - _Joints: 0
