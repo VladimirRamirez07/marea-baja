@@ -33,6 +33,7 @@ namespace MareaBaja.Gameplay
         [SerializeField] TownDirectory town;
         [SerializeField] Interactor player;
         [SerializeField] StoryCharacter collector;
+        [SerializeField] CinemaDirector cinema;
 
         int dueDay = 3;
         int ledgers;
@@ -85,7 +86,10 @@ namespace MareaBaja.Gameplay
 
         void Start()
         {
-            if (Stage == StoryStage.Arrival) player.Messages.Post(Words.Of("Chispa: Teo, ya llegaste. Búscame en el callejón, es urgente"));
+            if (Stage != StoryStage.Arrival) return;
+            void CallTeo() => player.Messages.Post(Words.Of("Chispa: Teo, ya llegaste. Búscame en el callejón, es urgente"));
+            if (GameSession.Mode == SessionMode.NewGame) cinema.Play(CinemaScene.Arrival, CallTeo);
+            else CallTeo();
         }
 
         void Update()
@@ -157,6 +161,7 @@ namespace MareaBaja.Gameplay
                         {
                             player.Wallet.Wallet.TrySpend(Debt);
                             Stage = StoryStage.Posters;
+                            cinema.Queue(CinemaScene.Warning);
                             talk.Say(Words.Of("Cuentas claras. Pero óyeme bien: el malecón es nuestro, y el que venda ahí, paga. La próxima vez no vengo solo."), talk.Close(Words.Of("Eso lo veremos")));
                         }),
                         talk.Close(Words.Of("Todavía no")));
@@ -205,12 +210,12 @@ namespace MareaBaja.Gameplay
                 Influence = 0;
                 player.Enterprise.Open(Unlock.FishShop);
                 collector.Leave();
-                player.Messages.Post(Words.Of("El muelle es libre. Nuevo producto: Trueno"));
+                cinema.Queue(CinemaScene.PoliceEnding, () => player.Messages.Post(Words.Of("El muelle es libre. Nuevo producto: Trueno")));
             }
             else
             {
                 player.Wallet.Wallet.Receive(GangOffer);
-                player.Messages.Post(Words.Of("Tregua con Los Cangrejos. Nuevo producto: Trueno"));
+                cinema.Queue(CinemaScene.PartnersEnding, () => player.Messages.Post(Words.Of("Tregua con Los Cangrejos. Nuevo producto: Trueno")));
             }
         }
 
@@ -246,7 +251,7 @@ namespace MareaBaja.Gameplay
                 return;
             }
             Stage = StoryStage.Decision;
-            player.Messages.Post(Words.Of("Tienes los tres cuadernos. Ahora, ¿a quién se los das?"));
+            cinema.Queue(CinemaScene.Ledgers, () => player.Messages.Post(Words.Of("Tienes los tres cuadernos. Ahora, ¿a quién se los das?")));
         }
 
         public void CaughtOnPier()

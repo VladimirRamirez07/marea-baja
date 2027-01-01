@@ -51,6 +51,9 @@ namespace MareaBaja.Gameplay
         /// <summary>Tells what somebody says in the street.</summary>
         public static event System.Action<CharacterAnimator, string> Said;
 
+        /// <summary>During a cinematic people do not look at the camera.</summary>
+        public static bool IgnoresPlayer { get; set; }
+
         /// <summary>A point to look at. Without one, people look at the player when they are close.</summary>
         public Vector3? Gaze { get; set; }
 
@@ -149,7 +152,7 @@ namespace MareaBaja.Gameplay
             if (head == null || eyes == null || !body.gameObject.activeInHierarchy) return;
             var target = Gaze ?? eyes.position;
             var direction = target - head.position;
-            bool interested = Gaze.HasValue || direction.sqrMagnitude < GazeDistance * GazeDistance;
+            bool interested = Gaze.HasValue || (!IgnoresPlayer && direction.sqrMagnitude < GazeDistance * GazeDistance);
             float angle = Vector3.SignedAngle(transform.forward, Vector3.ProjectOnPlane(direction, Vector3.up), Vector3.up);
             float wanted = interested && Mathf.Abs(angle) < WidestGaze + 35f ? Mathf.Clamp(angle, -WidestGaze, WidestGaze) : 0f;
             gaze = Mathf.MoveTowards(gaze, wanted, GazeSpeed * Time.deltaTime);

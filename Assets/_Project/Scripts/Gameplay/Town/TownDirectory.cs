@@ -14,10 +14,15 @@ namespace MareaBaja.Gameplay
         [SerializeField] Place[] places;
         [SerializeField] Customer[] neighbors;
 
+        float? stagedHour, stagedRain;
+
         public GameClock Clock => clock.Clock;
         public Transform Player => player;
         public bool IsCurfew => LawRules.IsCurfew(Clock.Hour);
-        public float Rain => WeatherRules.RainAt(Clock.TotalMinutes);
+        public float Rain => stagedRain ?? WeatherRules.RainAt(Clock.TotalMinutes);
+
+        /// <summary>Hour that the sky shows. A cinematic can have another one than the clock.</summary>
+        public float SkyHour => stagedHour ?? Clock.Hour;
         public bool IsRaining => Rain > 0.25f;
         public PlayerMessages Messages => messages;
         public IReadOnlyList<Customer> Neighbors => neighbors;
@@ -29,6 +34,13 @@ namespace MareaBaja.Gameplay
             messages = playerMessages;
             places = allPlaces;
             neighbors = allNeighbors;
+        }
+
+        /// <summary>Changes the light and the weather without moving the time. Null goes back to the real ones.</summary>
+        public void StageSky(float? hour, float? rain)
+        {
+            stagedHour = hour;
+            stagedRain = rain;
         }
 
         public Place FindPlace(string id) => System.Array.Find(places, place => place.Id == id);

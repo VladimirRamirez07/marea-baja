@@ -100,6 +100,21 @@
         </ui:VisualElement>
         <ui:VisualElement name="feed" class="feed" picking-mode="Ignore" />
     </ui:VisualElement>
+    <ui:VisualElement name="cinema" class="cinema hidden" picking-mode="Ignore">
+        <ui:VisualElement name="cinema-black" class="cinema__black" picking-mode="Ignore" />
+        <ui:VisualElement name="cinema-top" class="cinema__bar cinema__bar--top" picking-mode="Ignore" />
+        <ui:VisualElement name="cinema-bottom" class="cinema__bar cinema__bar--bottom" picking-mode="Ignore" />
+        <ui:VisualElement class="cinema__center" picking-mode="Ignore">
+            <ui:VisualElement name="cinema-logo" class="cinema__logo hidden" />
+            <ui:Label name="cinema-title" class="cinema__title" />
+            <ui:Label name="cinema-subtitle" class="cinema__subtitle" />
+        </ui:VisualElement>
+        <ui:VisualElement class="cinema__speech" picking-mode="Ignore">
+            <ui:Label name="cinema-speaker" class="cinema__speaker" />
+            <ui:Label name="cinema-text" class="cinema__text" />
+        </ui:VisualElement>
+        <ui:Label name="cinema-hint" class="cinema__hint" text="Esc para saltar" />
+    </ui:VisualElement>
     <ui:VisualElement name="menu" class="menu hidden">
         <ui:VisualElement class="menu__side">
             <ui:VisualElement name="menu-logo" class="menu__logo" />

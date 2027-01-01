@@ -42,6 +42,8 @@ namespace MareaBaja.EditorTools
             ["Cadete Rojas"] = ("Woman_Soldier", "Woman_Soldier", 1f),
             ["Oficial Mena"] = ("Man_Swat", "Man_Suit", 1.02f),
             ["Tenaza"] = ("Man_Punk", "Man_Beach", 1.12f),
+            ["Teo"] = ("Man_Casual_Hoodie", "Man_Casual", 1f),
+            ["La Patrona"] = ("Woman_Suit", "Woman_Formal", 1f),
             ["Guard A"] = ("Man_Casual_Hoodie", "Man_Suit", 1.05f),
             ["Guard B"] = ("Man_Punk", "Man_Punk", 1.04f),
             ["Tono"] = ("Man_Casual", "Man_Beach", 1f),

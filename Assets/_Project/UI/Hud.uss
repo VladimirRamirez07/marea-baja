@@ -1060,3 +1060,93 @@
     white-space: normal;
     -unity-text-align: middle-center;
 }
+
+.cinema, .cinema__black, .cinema__center {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.cinema {
+    color: rgb(247, 239, 222);
+}
+
+.cinema__black {
+    background-color: rgb(4, 8, 10);
+}
+
+.cinema__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background-color: rgb(4, 8, 10);
+}
+
+.cinema__bar--top {
+    top: 0;
+}
+
+.cinema__bar--bottom {
+    bottom: 0;
+}
+
+.cinema__center {
+    align-items: center;
+    justify-content: center;
+}
+
+.cinema__logo {
+    width: 640px;
+    height: 480px;
+    background-image: url("Logo.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.cinema__title {
+    margin: 0;
+    font-size: 84px;
+    letter-spacing: 6px;
+    -unity-font-style: bold;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.75);
+}
+
+.cinema__subtitle {
+    margin: 4px 0 0 0;
+    font-size: 28px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+.cinema__speech {
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: 14%;
+    align-items: center;
+}
+
+.cinema__speaker {
+    margin: 0;
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(255, 158, 120);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+
+.cinema__text {
+    margin: 2px 0 0 0;
+    font-size: 34px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+
+.cinema__hint {
+    position: absolute;
+    right: 40px;
+    bottom: 34px;
+    margin: 0;
+    font-size: 20px;
+    color: rgba(247, 239, 222, 0.7);
+}

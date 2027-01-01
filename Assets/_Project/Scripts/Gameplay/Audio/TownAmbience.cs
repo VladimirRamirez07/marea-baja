@@ -56,7 +56,7 @@ namespace MareaBaja.Gameplay
             }
             indoors = Mathf.MoveTowards(indoors, covered, Time.deltaTime * 2.5f);
 
-            float hour = town.Clock.Hour, pouring = town.Rain, outside = 1f - 0.62f * indoors;
+            float hour = town.SkyHour, pouring = town.Rain, outside = 1f - 0.62f * indoors;
             float day = Mathf.Clamp01(Mathf.Min(hour - 5f, 18.6f - hour));
             sea.volume = 0.5f * outside * SeaAt(ears);
             river.volume = 0.42f * outside * Mathf.InverseLerp(52f, 14f, Mathf.Abs(ears.x - RiverMiddle));
