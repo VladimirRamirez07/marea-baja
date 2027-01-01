@@ -35,7 +35,7 @@ namespace MareaBaja.Tests
         [UnityTest]
         public IEnumerator BuyMixPackAndSellEarnsMoney()
         {
-            var shop = Object.FindAnyObjectByType<Shop>();
+            var shop = Object.FindObjectsByType<Shop>(FindObjectsSortMode.None).Single(s => s.Keeper == "Doña Mirna");
             yield return Face(new Vector3(8.2f, 0.2f, 0f), shop.transform.position + Vector3.up * 1.2f);
             Assert.AreSame(shop, interactor.Current);
             Assert.IsTrue(interactor.TryInteract());
@@ -91,7 +91,7 @@ namespace MareaBaja.Tests
         [UnityTest]
         public IEnumerator BigPotIsBoughtOnceAndYieldsMore()
         {
-            var shop = Object.FindAnyObjectByType<Shop>();
+            var shop = Object.FindObjectsByType<Shop>(FindObjectsSortMode.None).Single(s => s.Keeper == "Doña Mirna");
             wallet.Earn(300);
             shop.Interact(interactor);
             Assert.IsTrue(shop.Buy(4));
@@ -110,7 +110,7 @@ namespace MareaBaja.Tests
         [UnityTest]
         public IEnumerator ShopHelpsAPlayerWithNothing()
         {
-            var shop = Object.FindAnyObjectByType<Shop>();
+            var shop = Object.FindObjectsByType<Shop>(FindObjectsSortMode.None).Single(s => s.Keeper == "Doña Mirna");
             wallet.TrySpend(wallet.Cash);
             shop.Interact(interactor);
             shop.Close();

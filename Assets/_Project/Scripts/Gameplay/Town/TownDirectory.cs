@@ -17,6 +17,8 @@ namespace MareaBaja.Gameplay
         public GameClock Clock => clock.Clock;
         public Transform Player => player;
         public bool IsCurfew => LawRules.IsCurfew(Clock.Hour);
+        public float Rain => WeatherRules.RainAt(Clock.TotalMinutes);
+        public bool IsRaining => Rain > 0.25f;
         public PlayerMessages Messages => messages;
         public IReadOnlyList<Customer> Neighbors => neighbors;
 

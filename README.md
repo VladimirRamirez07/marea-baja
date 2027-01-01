@@ -2,7 +2,7 @@
 
 Open-world 3D tycoon and stealth game set in a fictional tropical coastal neighborhood. Start with one rented room and no money, build an underground business, learn the routines of your neighbors, and stay ahead of the police.
 
-**Status:** Phase 5, business growth and story
+**Status:** Phase 6, full town, map, bus and rain
 
 **Engine:** Unity 6.3 LTS (6000.3.31f1), URP, C#
 
@@ -30,16 +30,18 @@ The design document (in Spanish) is in [docs/GDD.md](docs/GDD.md).
 
 ## How to play
 
-1. Pick up the algae and bags in your room, or buy them from Dona Mirna across the street.
+1. Pick up the algae and bags in your room, or buy them from Doña Mirna across the street.
 2. Mix at the pot: stop the needle inside the light band three times. Hold mint or syrup to add it.
 3. Bag the result at the press.
 4. Talk to the neighbors to sell. Each one prefers a different additive and pays more for it.
 5. Win over strangers with a free sample, check orders on the phone and deliver on time to build trust.
 6. Watch out for the police: do not deal or show product in front of them, do not run close by, and hide if they chase you.
-7. From 21:00 there is a curfew. Neighbors pay 50% more if you knock on their door, but two officers patrol.
+7. From 21:00 there is a curfew. Neighbors pay 50% more if you knock on their door, but a second street officer patrols.
 8. Deposit cash at the machine, buy fronts with bank money and hire people through Chispa.
 9. Follow the story: pay the debt, take the seafront back from Los Cangrejos and decide what to do with their books.
-10. Keep spare goods in the chest and sleep from 20:00 to skip the night.
+10. Explore: the phone has a map, the bus crosses town for $2 and Don Chepe sells cheaper at the plaza market.
+11. When it rains, officers see less and neighbors pay 20% more.
+12. Keep spare goods in the chest and sleep from 20:00 to skip the night.
 
 ## Controls
 

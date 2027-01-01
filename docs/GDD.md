@@ -18,15 +18,22 @@ Juego de gestión y sigilo en primera persona, con tono de sátira. El jugador l
 
 ## 2. Escenario: Puerto Calma
 
-Barrio costero ficticio, pequeño y denso. Se cruza a pie en unos tres minutos.
+Pueblo costero ficticio, pequeño y denso. Mide unos 117 por 110 metros más el muelle.
 
 | Zona | Carácter | Lugares clave |
 |---|---|---|
-| La Cuadra | Zona inicial, humilde y tranquila | Cuarto alquilado, pulpería, cancha |
-| El Mercado | Mucha gente, mucha vigilancia | Puestos, soda, parada de bus |
-| Los Callejones | Atajos, azoteas y escondites | Lavandería, taller, bodega |
-| El Malecón | Turistas que pagan más | Hotel, bar, paseo |
-| El Muelle | Territorio de la banda rival | Bodegas, lanchas, pescadería |
+| Calle Central | Zona inicial, humilde y tranquila | Cuarto alquilado, pulpería, cajero, lavandería |
+| Plaza Central | Mucha gente y mucha vigilancia | Mercado de Don Chepe, comisaría, iglesia, taxis |
+| El Mirador | Loma con gradas y vista al pueblo | Casas altas, balcón, patios traseros |
+| El Astillero | Trabajo pesado y escondites | Bodega, contenedores, grúa |
+| El Malecón | Turistas que pagan más | Soda, playa, paseo |
+| El Muelle | Territorio de la banda rival | Pescadería, cuadernos |
+
+**Moverse:** el bus une cuatro paradas por $2 y diez minutos. No pasa en toque de queda ni si la policía persigue al jugador. El teléfono tiene mapa con pedidos, vecinos, tiendas y carteles.
+
+**Lluvia:** llega en bloques de tres horas, cerca de una cuarta parte del tiempo. La policía ve 35% menos lejos y los vecinos pagan 20% más. La primera tarde siempre llueve.
+
+**Segunda tienda:** Don Chepe vende más barato que Doña Mirna y es el único con coco rallado.
 
 ## 3. Personajes
 
@@ -49,7 +56,7 @@ Ninguno corresponde a una sustancia real. Las recetas son fantasía.
 | Espuma | Burbuja de marea | Habla con voz aguda y suelta burbujas |
 | Trueno | Sal de tormenta | Camina en cámara rápida |
 
-Los **aditivos** (sirope, chile, menta, café) suman un rasgo al producto. Cada cliente prefiere ciertos rasgos y paga más por ellos.
+Los **aditivos** (sirope, menta, coco) suman un rasgo al producto. Cada cliente prefiere ciertos rasgos y paga más por ellos.
 
 ## 5. Ciclo de juego
 

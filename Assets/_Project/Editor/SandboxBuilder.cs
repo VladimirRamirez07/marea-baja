@@ -12,8 +12,8 @@ using UnityEngine.UIElements;
 
 namespace MareaBaja.EditorTools
 {
-    /// <summary>Rebuilds the blockout street from code. Manual edits to the Sandbox scene are lost when it runs.</summary>
-    public static class SandboxBuilder
+    /// <summary>Rebuilds the blockout town from code. Manual edits to the Sandbox scene are lost when it runs.</summary>
+    public static partial class SandboxBuilder
     {
         const string Root = "Assets/_Project";
         const float Curb = 0.15f;
@@ -21,7 +21,7 @@ namespace MareaBaja.EditorTools
 
         struct Goods
         {
-            public ItemDefinition Syrup, Mint, Bags;
+            public ItemDefinition Syrup, Mint, Coconut, Bags;
             public ProductLine Brisa, Coral, Trueno;
 
             public ProductLine[] Lines => new[] { Brisa, Coral, Trueno };
@@ -43,6 +43,7 @@ namespace MareaBaja.EditorTools
             {
                 Syrup = BuildItem("Sirope", "Sirope", new Color(0.85f, 0.25f, 0.30f), 10, BottleVisual, ItemKind.Additive),
                 Mint = BuildItem("Menta", "Menta", new Color(0.55f, 0.85f, 0.45f), 10, LeafVisual, ItemKind.Additive),
+                Coconut = BuildItem("Coco", "Coco rallado", new Color(0.96f, 0.93f, 0.86f), 10, CoconutVisual, ItemKind.Additive),
                 Bags = BuildItem("Bolsas", "Bolsas vacías", new Color(0.80f, 0.88f, 0.92f), 50, BagsVisual, ItemKind.Supply),
                 Brisa = BuildProduct("Brisa", 1f, ProductEffect.Float, Unlock.None, new Color(0.38f, 0.78f, 0.95f), new Color(0.20f, 0.55f, 0.90f),
                     BuildItem("Alga", "Alga luminosa", new Color(0.30f, 0.80f, 0.55f), 20, AlgaeVisual, ItemKind.Ingredient)),
@@ -61,6 +62,7 @@ namespace MareaBaja.EditorTools
             BuildBlocks();
             BuildProps();
             BuildBusinesses();
+            BuildDistricts(goods);
             BuildBounds();
             BakeNavigation();
 
@@ -69,6 +71,7 @@ namespace MareaBaja.EditorTools
             var town = BuildTown(goods, player, sun, moon);
             BuildPolice(town, player);
             BuildStory(town, player);
+            BuildRain(town, player);
             BuildHud(player, town);
 
             string path = Root + "/Scenes/" + SceneNames.Sandbox + ".unity";
@@ -95,6 +98,8 @@ namespace MareaBaja.EditorTools
             RenderSettings.sun = sun;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.skybox = SkyMaterial();
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
         }
 
         static Material SkyMaterial()
@@ -128,11 +133,11 @@ namespace MareaBaja.EditorTools
             var walk = Mat("Sidewalk", 0.66f, 0.63f, 0.58f);
             var paint = Mat("RoadPaint", 0.90f, 0.84f, 0.62f);
 
-            Box("Sand", group, new Vector3(0f, -0.55f, 15f), new Vector3(60f, 1f, 80f), sand);
-            Box("Road", group, new Vector3(0f, -0.25f, 14f), new Vector3(8f, 0.5f, 72f), asphalt);
+            Box("Sand", group, new Vector3(0f, -0.55f, -20f), new Vector3(170f, 1f, 142f), sand);
+            Box("Road", group, new Vector3(0f, -0.25f, 13.25f), new Vector3(8f, 0.5f, 73.5f), asphalt);
             for (int s = -1; s <= 1; s += 2)
             {
-                Box("Sidewalk", group, new Vector3(s * 5.25f, Curb - 0.25f, 14f), new Vector3(2.5f, 0.5f, 72f), walk);
+                Box("Sidewalk", group, new Vector3(s * 5.25f, Curb - 0.25f, 13.25f), new Vector3(2.5f, 0.5f, 73.5f), walk);
             }
             for (float z = -18f; z < 48f; z += 5f)
             {
@@ -329,7 +334,7 @@ namespace MareaBaja.EditorTools
             Box("Register", keeper, new Vector3(9.45f, Curb + 1.2f, 1.1f), new Vector3(0.45f, 0.3f, 0.5f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f), isStatic: false);
             Box("RegisterScreen", keeper, new Vector3(9.55f, Curb + 1.42f, 1.1f), new Vector3(0.1f, 0.18f, 0.36f), Mat("Metal", 0.24f, 0.27f, 0.29f), isStatic: false);
 
-            keeper.gameObject.AddComponent<Shop>().Configure(new[]
+            keeper.gameObject.AddComponent<Shop>().Configure("Doña Mirna", new[]
             {
                 new ShopOffer { item = stock.Brisa.ingredient, count = 1, price = 5 },
                 new ShopOffer { item = stock.Bags, count = 10, price = 3 },
@@ -346,7 +351,7 @@ namespace MareaBaja.EditorTools
             var townObject = new GameObject("Town");
             var clock = townObject.AddComponent<TownClock>();
             var town = townObject.AddComponent<TownDirectory>();
-            townObject.AddComponent<DayLight>().Configure(clock, sun, moon, lamps.ToArray(), SkyMaterial());
+            townObject.AddComponent<DayLight>().Configure(town, player.GetComponentInChildren<Camera>().transform, sun, moon, lamps.ToArray(), SkyMaterial());
             var enterprise = townObject.AddComponent<Enterprise>();
             Assign(townObject.AddComponent<OrderBook>(), ("town", town), ("enterprise", enterprise));
 
@@ -358,7 +363,7 @@ namespace MareaBaja.EditorTools
             Assign(interactor, ("enterprise", enterprise));
             Assign(player.GetComponent<Phone>(), ("town", town), ("owner", interactor));
             Assign(Object.FindAnyObjectByType<Bed>(), ("town", town));
-            townObject.GetComponent<DayLight>().Apply(8f);
+            townObject.GetComponent<DayLight>().Apply(8f, 0f);
             return town;
         }
 
@@ -366,11 +371,11 @@ namespace MareaBaja.EditorTools
         {
             var group = Group("Places");
             var places = new List<Place>();
-            void Add(string id, string label, float x, float z, float yaw, bool indoors = false)
+            void Add(string id, string label, float x, float z, float yaw, bool indoors = false, float height = Curb)
             {
                 var place = new GameObject(id).AddComponent<Place>();
                 place.transform.SetParent(group);
-                place.transform.SetPositionAndRotation(new Vector3(x, Curb, z), Quaternion.Euler(0f, yaw, 0f));
+                place.transform.SetPositionAndRotation(new Vector3(x, height, z), Quaternion.Euler(0f, yaw, 0f));
                 place.Configure(id, label, indoors);
                 places.Add(place);
             }
@@ -386,6 +391,17 @@ namespace MareaBaja.EditorTools
             Add("casa-flor", "su casa", -5.9f, 31.3f, 90f, true);
             Add("casa-beto", "su casa", 5.9f, -13f, -90f, true);
             Add("hotel", "el hotel", 5.9f, 31.3f, -90f, true);
+            Add("mercado", "el mercado", -12.6f, -42f, 90f);
+            Add("plaza", "la plaza", 0f, -37.5f, 0f);
+            Add("taxis", "la parada de taxis", 9f, -32f, 0f);
+            Add("mirador", "el mirador", -49.5f, 28f, 90f, height: TerraceHeight);
+            Add("astillero", "el astillero", 41f, 12f, -90f);
+            Add("playa", "la playa", 24f, 41.5f, 0f);
+            Add("casa-nato", "su casa", 30.6f, 28f, 90f, true);
+            Add("casa-wilmer", "su casa", 33f, -32.4f, 0f, true);
+            Add("casa-turi", "su casa", -30.6f, 28f, -90f, true);
+            Add("casa-gigi", "su casa", -30.6f, -14f, -90f, true);
+            Add("casa-nena", "su casa", -49.8f, 5.5f, 90f, true, TerraceHeight);
             return places.ToArray();
         }
 
@@ -401,7 +417,37 @@ namespace MareaBaja.EditorTools
             var teal = Mat("DoorTeal", 0.16f, 0.48f, 0.48f);
             var red = Mat("AwningRed", 0.82f, 0.30f, 0.26f);
 
-            var kevin = Profile("Kevin", goods.Syrup, 17, false, null,
+            var nena = Profile("Abuela Nena", goods.Coconut, 16, false, null,
+                "Ay, mi amor, ¿tú eres de quién?",
+                "Pasa, pasa. ¿Ya comiste?",
+                "¡Mi nieto favorito! No le digas a los otros.",
+                new[] { "Desde aquí arriba lo veo todo. Todo.", "Subo esas gradas tres veces al día. Las rodillas protestan, yo no.", "El coco rallado le va bien a cualquier cosa. A cualquiera.", "En mis tiempos esto se llamaba remedio y nadie preguntaba." },
+                (7, "mirador"), (11, "mercado"), (15, "mirador"), (20, "casa-nena"));
+            var gigi = Profile("Gigi", goods.Syrup, 15, false, nena,
+                "Ese corte te lo hicieron con rencor, ¿verdad?",
+                "¡Hola, guapo! Cuéntame un chisme o véndeme algo.",
+                "¡Mi proveedor de alegría! Ven, que te cuento todo.",
+                new[] { "En la peluquería me entero de todo. De lo demás me entero en el mercado.", "Obando se tiñe el bigote. Eso no lo sabes por mí.", "La Abuela Nena sube esas gradas más rápido que yo.", "Algo dulce y me pongo a cantar. Avisado estás." },
+                (8, "mercado"), (12, "plaza"), (15, "playa"), (18, "plaza"), (21, "casa-gigi"));
+            var turi = Profile("Turi", goods.Coconut, 14, false, gigi,
+                "Shhh. Estoy escuchando la ola.",
+                "Buenas vibras, hermano. ¿Qué traes?",
+                "¡Hermano de mar! Contigo el agua está más tibia.",
+                new[] { "La ola perfecta pasó ayer. Yo estaba durmiendo.", "Kevin quiso surfear. El mar dijo que no.", "Con coco sabe a vacaciones. Y yo vivo de vacaciones.", "Cuando llueve hay que meterse al mar. Ya estás mojado, entonces no pierdes nada." },
+                (6, "playa"), (11, "pulperia"), (14, "playa"), (19, "malecon"), (21, "casa-turi"));
+            var wilmer = Profile("Wílmer", goods.Mint, 15, false, null,
+                "¿Taxi? ¿No? Entonces no me tape el parabrisas.",
+                "¿A dónde lo llevo? Broma. El carro no arranca.",
+                "¡Jefe! Para usted la carrera es gratis, cuando el carro prenda.",
+                new[] { "Diez años de taxista. Ocho esperando un repuesto.", "El bus me roba los clientes. Bueno, los dos que tenía.", "La menta me mantiene despierto. El taxi, en vela.", "Mena patrulla la plaza todo el día. Yo lo saludo de lejos." },
+                (7, "taxis"), (12, "mercado"), (14, "taxis"), (18, "plaza"), (21, "casa-wilmer"));
+            var nato = Profile("Ñato", goods.Mint, 14, false, wilmer,
+                "Aquí se trabaja. ¿Vienes a cargar o a estorbar?",
+                "Habla rápido, que tengo un barco al revés.",
+                "¡Ese es mi compa! Oigan, a este no le cobren.",
+                new[] { "Arreglo barcos. Los barcos no me arreglan a mí.", "Beto trabajó aquí. Lo encontramos dormido en tres lanchas distintas.", "Los Cangrejos quieren el astillero también. Que vengan.", "Esa grúa no se mueve desde 2009. Le tenemos cariño." },
+                (7, "astillero"), (12, "taxis"), (14, "astillero"), (18, "esquina"), (21, "casa-nato"));
+            var kevin = Profile("Kevin", goods.Syrup, 17, false, turi,
                 "Hello! ¿Dónde está la... cómo se dice... la diversión?",
                 "¡Pura vida, amigo! ¿Así se dice?",
                 "¡Mi mejor amigo del Caribe! ¿O es el Pacífico?",
@@ -413,7 +459,7 @@ namespace MareaBaja.EditorTools
                 "Qué bueno verte. No se lo digas a nadie, pero me caes bien.",
                 new[] { "El bus pasa a las siete. De qué día, nadie sabe.", "Hay un turista que lleva meses en el hotel. Le cobran hasta el saludo.", "Lo dulce me calma. Por eso ando siempre con sirope.", "Doña Mirna sabe todo. Si quieres un secreto, no compres pan." },
                 (7, "parada"), (9, "esquina"), (12, "pulperia"), (16, "malecon"), (20, "casa-flor"));
-            var beto = Profile("Beto", goods.Mint, 13, false, null,
+            var beto = Profile("Beto", goods.Mint, 13, false, nato,
                 "Estás tapando el sol, joven.",
                 "Buenas. ¿Traes algo o solo vienes a saludar?",
                 "¡Campeón! Siéntate, que de pie gastas energía.",
@@ -448,6 +494,7 @@ namespace MareaBaja.EditorTools
                 agent.stoppingDistance = 0.1f;
                 var customer = root.gameObject.AddComponent<Customer>();
                 customer.Configure(profile, goods.Brisa.packed, town, neighbors.Count);
+                Umbrella(root.Find("Body"), neighbors.Count);
                 neighbors.Add(customer);
             }
 
@@ -456,6 +503,11 @@ namespace MareaBaja.EditorTools
             Add(flor, new Look { Skin = light, Shirt = Mat("WallLilac", 0.68f, 0.58f, 0.74f), Legs = teal, Hair = Mat("HairRed", 0.70f, 0.28f, 0.14f), Style = HairStyle.Bun, Width = 0.95f });
             Add(beto, new Look { Skin = tan, Shirt = Mat("WallBlue", 0.45f, 0.62f, 0.74f), Legs = jeans, Hair = black, Style = HairStyle.Bald, Width = 1.35f });
             Add(kevin, new Look { Skin = Mat("SkinSunburn", 0.94f, 0.56f, 0.46f), Shirt = Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), Legs = khaki, Hair = Mat("HairBlond", 0.90f, 0.74f, 0.40f), Style = HairStyle.StrawHat, Width = 1.1f });
+            Add(nato, new Look { Skin = tan, Shirt = Mat("ContainerOrange", 0.88f, 0.48f, 0.20f), Legs = jeans, Hair = black, Style = HairStyle.Cap, Width = 1.3f });
+            Add(wilmer, new Look { Skin = dark, Shirt = light, Legs = khaki, Hair = Mat("HairGray", 0.72f, 0.72f, 0.74f), Style = HairStyle.Bald, Width = 1.15f });
+            Add(turi, new Look { Skin = dark, Shirt = Mat("WallBlue", 0.45f, 0.62f, 0.74f), Legs = red, Hair = Mat("HairBlond", 0.90f, 0.74f, 0.40f), Style = HairStyle.Spikes, Width = 0.9f });
+            Add(gigi, new Look { Skin = tan, Shirt = Mat("Magenta", 0.82f, 0.30f, 0.52f), Legs = black, Hair = Mat("HairPurple", 0.48f, 0.26f, 0.62f), Style = HairStyle.Bun, Width = 1f });
+            Add(nena, new Look { Skin = light, Shirt = Mat("WallMint", 0.55f, 0.78f, 0.68f), Legs = Mat("WallLilac", 0.68f, 0.58f, 0.74f), Hair = Mat("HairGray", 0.72f, 0.72f, 0.74f), Style = HairStyle.Bun, Width = 1.1f });
             return neighbors.ToArray();
         }
 
@@ -510,7 +562,7 @@ namespace MareaBaja.EditorTools
                     Part(marker, Vector3.zero, new Vector3(0.1f, 0.1f, 0.1f), glow).GetComponent<Renderer>()
                 };
                 var officer = root.gameObject.AddComponent<Officer>();
-                officer.Configure(name, law, route, night, marker.gameObject, parts);
+                officer.Configure(name, law, route, night, name.StartsWith("Sargento"), marker.gameObject, parts);
                 return officer;
             }
 
@@ -521,17 +573,25 @@ namespace MareaBaja.EditorTools
                 new Look { Skin = Mat("SkinLight", 0.93f, 0.74f, 0.58f), Shirt = navy, Legs = navy, Hair = Mat("HairRed", 0.70f, 0.28f, 0.14f), Style = HairStyle.PoliceCap, Width = 0.9f },
                 new Vector3(-5.2f, Curb, -14f), new Vector3(-5.2f, Curb, 26f), new Vector3(0f, Curb, 46f), new Vector3(5.2f, Curb, 26f), new Vector3(5.2f, Curb, -14f));
 
+            var mena = Add("Oficial Mena", false,
+                new Look { Skin = Mat("SkinDark", 0.42f, 0.27f, 0.20f), Shirt = navy, Legs = navy, Hair = Mat("HairBlack", 0.12f, 0.10f, 0.10f), Style = HairStyle.PoliceCap, Width = 1.05f },
+                new Vector3(12f, Curb, -32f), new Vector3(0f, Curb, -36.5f), new Vector3(-12f, Curb, -32f), new Vector3(-31.2f, Curb, -19f), new Vector3(-31.2f, Curb, 33f), new Vector3(-31.2f, Curb, -19f),
+                new Vector3(0f, 0f, -27f), new Vector3(31.2f, Curb, -19f), new Vector3(31.2f, Curb, 33f), new Vector3(31.2f, Curb, -19f));
+
             var home = new Bounds(new Vector3(-10f, 1.7f, 0f), new Vector3(6.9f, 3.6f, 7f));
-            law.Configure(town, interactor, new[] { obando, rojas }, home, new Vector3(-9.5f, Curb + 0.05f, 0f), ~((1 << PlayerLayer) | (1 << 2)));
+            law.Configure(town, interactor, new[] { obando, rojas, mena }, home, new Vector3(-9.5f, Curb + 0.05f, 0f), ~((1 << PlayerLayer) | (1 << 2)));
             Assign(interactor, ("law", law));
 
-            var homes = new (string place, string resident)[] { ("casa-chispa", "Chispa"), ("casa-nico", "Nico"), ("casa-flor", "Flor"), ("casa-beto", "Beto"), ("hotel", "Kevin") };
+            var homes = new (string place, string resident)[] { ("casa-chispa", "Chispa"), ("casa-nico", "Nico"), ("casa-flor", "Flor"), ("casa-beto", "Beto"), ("hotel", "Kevin"),
+                ("casa-nato", "Ñato"), ("casa-wilmer", "Wílmer"), ("casa-turi", "Turi"), ("casa-gigi", "Gigi"), ("casa-nena", "Abuela Nena") };
             foreach (var (placeId, resident) in homes)
             {
                 var place = town.FindPlace(placeId).transform;
-                float side = Mathf.Sign(place.position.x);
-                var door = Box("HomeDoor", place, new Vector3(side * 6.38f, Curb + 1.05f, place.position.z), new Vector3(0.04f, 2.05f, 0.92f), Mat("DoorBrown", 0.40f, 0.26f, 0.20f), isStatic: false);
-                Box("Knocker", door.transform, new Vector3(side * 6.34f, Curb + 1.35f, place.position.z), new Vector3(0.05f, 0.12f, 0.12f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), solid: false, isStatic: false);
+                var center = place.position - place.forward * 0.48f + Vector3.up * 1.05f;
+                var door = Box("HomeDoor", place, center, new Vector3(0.92f, 2.05f, 0.04f), Mat("DoorBrown", 0.40f, 0.26f, 0.20f), isStatic: false);
+                door.transform.rotation = place.rotation;
+                var knocker = Box("Knocker", place, center + place.forward * 0.04f + Vector3.up * 0.3f, new Vector3(0.12f, 0.12f, 0.05f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), solid: false, isStatic: false);
+                knocker.transform.rotation = place.rotation;
                 door.AddComponent<HomeDoor>().Configure(System.Linq.Enumerable.First(town.Neighbors, n => n.Profile.displayName == resident));
             }
         }
@@ -660,6 +720,7 @@ namespace MareaBaja.EditorTools
             Box("Body", group, new Vector3(side * 10f, height / 2f, z), new Vector3(7f, height, width), wall);
             Box("Plinth", group, new Vector3(side * 9.97f, 0.35f, z), new Vector3(7.1f, 0.7f, width + 0.1f), plinth);
             Box("Parapet", group, new Vector3(side * 10f, height + 0.15f, z), new Vector3(7.3f, 0.3f, width + 0.3f), trim);
+            Box("RoofTop", group, new Vector3(side * 10f, height + 0.29f, z), new Vector3(6.7f, 0.06f, width - 0.3f), Mat("RoofFlat", 0.55f, 0.50f, 0.46f), solid: false);
 
             int floors = Mathf.Max(1, Mathf.FloorToInt(height / 2.9f));
             int columns = Mathf.FloorToInt(width / 2.6f);
@@ -675,6 +736,7 @@ namespace MareaBaja.EditorTools
                         continue;
                     }
                     float wy = 1.75f + f * 2.7f;
+                    Box("BackWindow", group, new Vector3(side * 13.5f, wy, wz), new Vector3(0.1f, 1.1f, 1.1f), glass, solid: false);
                     Box("WindowFrame", group, new Vector3(face, wy, wz), new Vector3(0.14f, 1.3f, 1.3f), trim, solid: false);
                     Box("Window", group, new Vector3(face, wy, wz), new Vector3(0.18f, 1.1f, 1.1f), glass, solid: false);
                 }
@@ -730,13 +792,6 @@ namespace MareaBaja.EditorTools
                 lamps.Add(glow);
             }
 
-            // Bus stop
-            Box("BenchSeat", group, new Vector3(-6.1f, Curb + 0.45f, -6f), new Vector3(0.5f, 0.08f, 2f), wood);
-            Box("BenchLeg", group, new Vector3(-6.1f, Curb + 0.2f, -6.8f), new Vector3(0.4f, 0.42f, 0.1f), metal);
-            Box("BenchLeg", group, new Vector3(-6.1f, Curb + 0.2f, -5.2f), new Vector3(0.4f, 0.42f, 0.1f), metal);
-            Box("StopPole", group, new Vector3(-4.5f, Curb + 1.3f, -7.3f), new Vector3(0.08f, 2.6f, 0.08f), metal);
-            Box("StopSign", group, new Vector3(-4.5f, Curb + 2.5f, -7.3f), new Vector3(0.06f, 0.5f, 0.6f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f), solid: false);
-
             foreach (float z in new[] { -18f, 7f, 22.5f, 40f }) Palm(group, new Vector3(5.4f, Curb, z));
             Palm(group, new Vector3(-9f, 0f, 44f));
             Palm(group, new Vector3(11f, 0f, 45f));
@@ -744,9 +799,8 @@ namespace MareaBaja.EditorTools
             var wall = Mat("WallSand", 0.84f, 0.72f, 0.58f);
             for (int s = -1; s <= 1; s += 2)
             {
-                Box("SeaWall", group, new Vector3(s * 10f, 0.45f, 49.7f), new Vector3(15f, 0.9f, 0.5f), wall);
+                Box("SeaWall", group, new Vector3(s * 30.5f, 0.45f, 49.7f), new Vector3(56f, 0.9f, 0.5f), wall);
             }
-            Box("EndWall", group, new Vector3(0f, 1.4f, -21f), new Vector3(30f, 2.8f, 0.5f), wall);
         }
 
         static void Dumpster(Transform parent, Vector3 position, Material body, Material lid)
@@ -879,10 +933,10 @@ namespace MareaBaja.EditorTools
                 }
                 poster.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             }
-            Poster(new Vector3(2.5f, 1.6f, -20.72f), 0f);
+            Poster(new Vector3(-35.83f, 1.75f, -32.96f), 0f);
             Poster(new Vector3(9f, 1.7f, 4.54f), 0f);
-            Poster(new Vector3(-7.6f, 1.8f, 9.46f), 180f);
-            Poster(new Vector3(6.46f, 1.8f, 27.4f), -90f);
+            Poster(new Vector3(-29.97f, 1.8f, 14.3f), -90f);
+            Poster(new Vector3(46.96f, 1.8f, -17f), -90f);
             Poster(new Vector3(-3.6f, 0.5f, 49.41f), 180f, 0.7f);
 
             var ledgerSpots = new[] { new Vector3(1.5f, 0f, 58.2f), new Vector3(-1.5f, 0f, 65.2f), new Vector3(1.2f, 0f, 80.8f) };
@@ -966,11 +1020,11 @@ namespace MareaBaja.EditorTools
                 go.transform.position = center;
                 go.AddComponent<BoxCollider>().size = size;
             }
-            Wall(new Vector3(-15f, 6f, 14f), new Vector3(1f, 14f, 74f));
-            Wall(new Vector3(15f, 6f, 14f), new Vector3(1f, 14f, 74f));
-            Wall(new Vector3(0f, 6f, -21f), new Vector3(32f, 14f, 1f));
-            Wall(new Vector3(-9.3f, 6f, 50.3f), new Vector3(13f, 14f, 0.5f));
-            Wall(new Vector3(9.3f, 6f, 50.3f), new Vector3(13f, 14f, 0.5f));
+            Wall(new Vector3(-58.8f, 8f, -5f), new Vector3(1f, 20f, 114f));
+            Wall(new Vector3(58.8f, 8f, -5f), new Vector3(1f, 20f, 114f));
+            Wall(new Vector3(0f, 8f, -60.5f), new Vector3(120f, 20f, 1f));
+            Wall(new Vector3(-30.7f, 8f, 50.3f), new Vector3(56f, 20f, 0.5f));
+            Wall(new Vector3(30.7f, 8f, 50.3f), new Vector3(56f, 20f, 0.5f));
             Wall(new Vector3(-2.75f, 6f, 66f), new Vector3(0.4f, 14f, 32f));
             Wall(new Vector3(2.75f, 6f, 66f), new Vector3(0.4f, 14f, 32f));
             Wall(new Vector3(0f, 6f, 82.2f), new Vector3(6f, 14f, 0.5f));
@@ -1004,7 +1058,7 @@ namespace MareaBaja.EditorTools
             var camera = cameraObject.AddComponent<Camera>();
             camera.fieldOfView = 70f;
             camera.nearClipPlane = 0.05f;
-            camera.farClipPlane = 250f;
+            camera.farClipPlane = 320f;
             cameraObject.AddComponent<AudioListener>();
             var hand = Child("Hand", cameraObject.transform, new Vector3(0.3f, -0.26f, 0.55f));
             hand.localRotation = Quaternion.Euler(0f, -15f, 0f);
@@ -1071,7 +1125,7 @@ namespace MareaBaja.EditorTools
             Assign(hud.AddComponent<MixingView>(), ("input", input));
             Assign(hud.AddComponent<ShopView>(), ("input", input));
             Assign(hud.AddComponent<DialogueView>(), ("input", input));
-            Assign(hud.AddComponent<PhoneView>(), ("input", input));
+            Assign(hud.AddComponent<PhoneView>(), ("input", input), ("map", DrawMap()));
             Assign(hud.AddComponent<StorageView>(), ("input", input));
             Assign(hud.AddComponent<AlertView>(), ("law", town.GetComponent<LawSystem>()));
         }
@@ -1138,6 +1192,15 @@ namespace MareaBaja.EditorTools
                 leaf.localRotation = Quaternion.Euler(0f, i * 90f, 0f) * Quaternion.Euler(-35f, 0f, 0f);
             }
             Part(parent, new Vector3(0f, -0.05f, 0f), new Vector3(0.02f, 0.13f, 0.02f), material);
+        }
+
+        static void CoconutVisual(Transform parent, Material material)
+        {
+            var shell = Mat("PalmTrunk", 0.58f, 0.44f, 0.30f);
+            Part(parent, new Vector3(0f, -0.05f, 0f), new Vector3(0.18f, 0.1f, 0.18f), shell);
+            Part(parent, new Vector3(0f, -0.05f, 0f), new Vector3(0.18f, 0.1f, 0.18f), shell).localRotation = Quaternion.Euler(0f, 45f, 0f);
+            Part(parent, new Vector3(0f, 0.005f, 0f), new Vector3(0.15f, 0.03f, 0.15f), material).localRotation = Quaternion.Euler(0f, 22f, 0f);
+            Part(parent, new Vector3(0.01f, 0.03f, 0f), new Vector3(0.09f, 0.03f, 0.08f), material).localRotation = Quaternion.Euler(0f, 60f, 0f);
         }
 
         static void BagsVisual(Transform parent, Material material)

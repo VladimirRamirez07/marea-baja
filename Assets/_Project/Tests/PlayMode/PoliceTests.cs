@@ -159,7 +159,7 @@ namespace MareaBaja.Tests
         [UnityTest]
         public IEnumerator CurfewBringsSuspicionAndASecondOfficer()
         {
-            var rojas = law.Officers.Single(o => o != obando);
+            var rojas = law.Officers.Single(o => o.DisplayName.Contains("Rojas"));
             Assert.IsFalse(rojas.IsOnDuty);
             law.Town.SkipTime(law.Town.Clock.MinutesUntil(22f));
             yield return Wait(0.2f);

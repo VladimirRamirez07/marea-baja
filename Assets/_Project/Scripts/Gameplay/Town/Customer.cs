@@ -11,6 +11,7 @@ namespace MareaBaja.Gameplay
         const double RestockMinutes = 90d;
         const float PersonalSpace = 1.7f;
         const float SpotSpacing = 0.9f;
+        const int SpotsPerRow = 5;
         const float WalkSpeed = 1.5f;
         const float FastSpeed = 5f;
 
@@ -69,7 +70,7 @@ namespace MareaBaja.Gameplay
         // Business
 
         public int OfferFor(ItemKey key) => Pricing.Offer(profile.basePrice, key, profile.likedAdditive,
-            Relationship.PriceFactor * (town.IsCurfew ? LawRules.NightPriceBonus : 1f));
+            Relationship.PriceFactor * (town.IsCurfew ? LawRules.NightPriceBonus : 1f) * (town.IsRaining ? WeatherRules.PriceBonus : 1f));
 
         /// <summary>Sells one bag and returns what the neighbor pays.</summary>
         public int Buy(ItemKey sold)
@@ -171,7 +172,7 @@ namespace MareaBaja.Gameplay
 
         Vector3 SpotIn(Place place)
         {
-            var target = place.IsIndoors ? place.transform.position : place.transform.position + place.transform.right * ((spotIndex - 2) * SpotSpacing);
+            var target = place.IsIndoors ? place.transform.position : place.transform.position + place.transform.right * ((spotIndex % SpotsPerRow - 2) * SpotSpacing) + place.transform.forward * (spotIndex / SpotsPerRow);
             return NavMesh.SamplePosition(target, out var hit, 2f, NavMesh.AllAreas) ? hit.position : place.transform.position;
         }
 

@@ -66,7 +66,7 @@ namespace MareaBaja.Gameplay
             message.EnableInClassList("hidden", Time.time >= messageEndsAt);
             objectiveText.EnableInClassList("hidden", busy);
             objectiveText.text = objective.Current;
-            clockText.text = $"{(town.IsCurfew ? "Toque de queda   " : string.Empty)}Día {town.Clock.Day}   {town.Clock.TimeText}";
+            clockText.text = $"{(town.IsCurfew ? "Toque de queda   " : string.Empty)}{TownMap.DistrictAt(interactor.transform.position)}   Día {town.Clock.Day}   {town.Clock.TimeText}";
             clockText.EnableInClassList("clock--curfew", town.IsCurfew);
         }
 

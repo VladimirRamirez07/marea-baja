@@ -108,7 +108,7 @@ namespace MareaBaja.Gameplay
             {
                 float hour = town.Clock.Hour;
                 bool dark = hour < 6f || hour > 18.5f;
-                if (distance > LawRules.VisibleRange(crouching, dark, player.Input.IsFlashlightOn)) return false;
+                if (distance > LawRules.VisibleRange(crouching, dark, player.Input.IsFlashlightOn, town.Rain)) return false;
                 offset.y = 0f;
                 if (Vector3.Angle(officer.transform.forward, offset) > HalfViewAngle) return false;
             }

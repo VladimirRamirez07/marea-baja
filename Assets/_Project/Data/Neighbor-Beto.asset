@@ -16,7 +16,7 @@ MonoBehaviour:
   likedAdditive: {fileID: 11400000, guid: 206150559ab6bd548845f741e70eef56, type: 2}
   basePrice: 13
   knownFromStart: 0
-  introduces: {fileID: 0}
+  introduces: {fileID: 11400000, guid: 5fc61bb53fdfc7e44bb7cf665fc7632e, type: 2}
   routine:
   - hour: 8
     placeId: parada

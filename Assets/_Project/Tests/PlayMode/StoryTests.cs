@@ -74,6 +74,8 @@ namespace MareaBaja.Tests
             Assert.IsFalse(((IDialogue)player.Input.Modal).Options[0].Enabled, "Not enough money yet");
             player.Input.CloseModal();
             wallet.Earn(1000);
+            story.RegisterSale(new Vector3(0f, 0f, 46f));
+            Assert.AreEqual(100, story.Influence, "Nothing counts before paying the debt");
             tenaza.Interact(player);
             Choose("Pagar");
             Assert.AreEqual(StoryStage.Posters, story.Stage);

@@ -96,7 +96,7 @@ namespace MareaBaja.Gameplay
                     break;
                 case StoryStage.Posters:
                     yield return new DialogueOption("¿Cómo saco a Los Cangrejos?", true, () =>
-                        talk.Say("Que la gente vea que no mandan. Arranca sus carteles rojos, hay cinco por el barrio, y vende cerca del malecón."));
+                        talk.Say("Que la gente vea que no mandan. Arranca sus carteles rojos, hay cinco por el pueblo y te los marqué en el mapa. Y vende cerca del mar."));
                     break;
                 case StoryStage.Growth when HasGrown:
                     yield return new DialogueOption("Ya tenemos negocio. ¿Qué sigue?", true, () =>
@@ -213,9 +213,9 @@ namespace MareaBaja.Gameplay
 
         void LowerInfluence(int amount)
         {
-            if (Stage > StoryStage.Posters) return;
+            if (Stage != StoryStage.Posters) return;
             Influence = Mathf.Max(0, Influence - amount);
-            if (Stage != StoryStage.Posters || Influence > InfluenceGoal) return;
+            if (Influence > InfluenceGoal) return;
             Stage = StoryStage.Growth;
             player.Enterprise.Open(Unlock.Coral);
             player.Messages.Post("El malecón respira. Nuevo producto: Coral, pídele cristal a Doña Mirna");

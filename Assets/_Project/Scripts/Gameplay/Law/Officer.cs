@@ -31,6 +31,7 @@ namespace MareaBaja.Gameplay
         [SerializeField] LawSystem law;
         [SerializeField] Vector3[] route;
         [SerializeField, Tooltip("Only works during the curfew.")] bool nightShift;
+        [SerializeField] bool isSergeant;
         [SerializeField] GameObject marker;
         [SerializeField] Renderer[] markerParts;
 
@@ -52,19 +53,20 @@ namespace MareaBaja.Gameplay
 
         public OfficerState State { get; private set; } = OfficerState.Patrol;
         public string DisplayName => displayName;
-        public bool IsSergeant => !nightShift;
+        public bool IsSergeant => isSergeant;
         public string Prompt => $"Hablar con {displayName}";
         public bool IsOnDuty => State != OfficerState.OffDuty;
         public bool IsPursuing => State == OfficerState.Approaching || State == OfficerState.Chasing || State == OfficerState.Searching;
         public Vector3 EyePosition => transform.position + Vector3.up * 1.6f;
         public float SecondsSinceSeen => Time.time - lastSeenAt;
 
-        public void Configure(string officerName, LawSystem system, Vector3[] patrolRoute, bool worksAtNightOnly, GameObject alert, Renderer[] alertParts)
+        public void Configure(string officerName, LawSystem system, Vector3[] patrolRoute, bool worksAtNightOnly, bool sergeant, GameObject alert, Renderer[] alertParts)
         {
             displayName = officerName;
             law = system;
             route = patrolRoute;
             nightShift = worksAtNightOnly;
+            isSergeant = sergeant;
             marker = alert;
             markerParts = alertParts;
         }

@@ -39,8 +39,9 @@ namespace MareaBaja.Gameplay
         public bool UsesCursor => true;
         public string Prompt => $"Comprar a {keeper}";
 
-        public void Configure(ShopOffer[] stock, ItemDefinition ingredient, ItemDefinition bagItem)
+        public void Configure(string keeperName, ShopOffer[] stock, ItemDefinition ingredient, ItemDefinition bagItem)
         {
+            keeper = keeperName;
             offers = stock;
             starterIngredient = ingredient;
             bag = bagItem;

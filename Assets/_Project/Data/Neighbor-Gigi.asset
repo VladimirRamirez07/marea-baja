@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: Neighbor-Gigi
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: Gigi
+  likedAdditive: {fileID: 11400000, guid: 8979d57bb58dab646bd066688e031112, type: 2}
+  basePrice: 15
+  knownFromStart: 0
+  introduces: {fileID: 11400000, guid: 0d88841adeedebd41a46f9195bc12a99, type: 2}
+  routine:
+  - hour: 8
+    placeId: mercado
+  - hour: 12
+    placeId: plaza
+  - hour: 15
+    placeId: playa
+  - hour: 18
+    placeId: plaza
+  - hour: 21
+    placeId: casa-gigi
+  strangerLine: "Ese corte te lo hicieron con rencor, \xBFverdad?"
+  greeting: "\xA1Hola, guapo! Cu\xE9ntame un chisme o v\xE9ndeme algo."
+  friendGreeting: "\xA1Mi proveedor de alegr\xEDa! Ven, que te cuento todo."
+  smallTalk:
+  - "En la peluquer\xEDa me entero de todo. De lo dem\xE1s me entero en el mercado."
+  - "Obando se ti\xF1e el bigote. Eso no lo sabes por m\xED."
+  - "La Abuela Nena sube esas gradas m\xE1s r\xE1pido que yo."
+  - "Algo dulce y me pongo a cantar. Avisado est\xE1s."

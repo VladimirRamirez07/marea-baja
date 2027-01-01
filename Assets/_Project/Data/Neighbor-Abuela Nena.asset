@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: Neighbor-Abuela Nena
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: Abuela Nena
+  likedAdditive: {fileID: 11400000, guid: 3ac5bde9f4fb00341a93e76ff7c2ddae, type: 2}
+  basePrice: 16
+  knownFromStart: 0
+  introduces: {fileID: 0}
+  routine:
+  - hour: 7
+    placeId: mirador
+  - hour: 11
+    placeId: mercado
+  - hour: 15
+    placeId: mirador
+  - hour: 20
+    placeId: casa-nena
+  strangerLine: "Ay, mi amor, \xBFt\xFA eres de qui\xE9n?"
+  greeting: "Pasa, pasa. \xBFYa comiste?"
+  friendGreeting: "\xA1Mi nieto favorito! No le digas a los otros."
+  smallTalk:
+  - "Desde aqu\xED arriba lo veo todo. Todo."
+  - "Subo esas gradas tres veces al d\xEDa. Las rodillas protestan, yo no."
+  - El coco rallado le va bien a cualquier cosa. A cualquiera.
+  - En mis tiempos esto se llamaba remedio y nadie preguntaba.

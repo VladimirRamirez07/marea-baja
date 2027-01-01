@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: "Neighbor-W\xEDlmer"
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: "W\xEDlmer"
+  likedAdditive: {fileID: 11400000, guid: 206150559ab6bd548845f741e70eef56, type: 2}
+  basePrice: 15
+  knownFromStart: 0
+  introduces: {fileID: 0}
+  routine:
+  - hour: 7
+    placeId: taxis
+  - hour: 12
+    placeId: mercado
+  - hour: 14
+    placeId: taxis
+  - hour: 18
+    placeId: plaza
+  - hour: 21
+    placeId: casa-wilmer
+  strangerLine: "\xBFTaxi? \xBFNo? Entonces no me tape el parabrisas."
+  greeting: "\xBFA d\xF3nde lo llevo? Broma. El carro no arranca."
+  friendGreeting: "\xA1Jefe! Para usted la carrera es gratis, cuando el carro prenda."
+  smallTalk:
+  - "Diez a\xF1os de taxista. Ocho esperando un repuesto."
+  - "El bus me roba los clientes. Bueno, los dos que ten\xEDa."
+  - La menta me mantiene despierto. El taxi, en vela.
+  - "Mena patrulla la plaza todo el d\xEDa. Yo lo saludo de lejos."
