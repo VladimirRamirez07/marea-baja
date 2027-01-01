@@ -89,6 +89,8 @@ namespace MareaBaja.Gameplay
             {
                 int amount = Plant.Collect();
                 interactor.Inventory.Give(leaf, amount);
+                // From the first harvest on, the neighbors ask for it.
+                interactor.Enterprise.Open(Unlock.Bruma);
                 interactor.Messages.Post($"+{amount} {leaf.DisplayName}");
             }
             else

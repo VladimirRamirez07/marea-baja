@@ -60,9 +60,13 @@ namespace MareaBaja.EditorTools
             var light = new GameObject("RoomLight").AddComponent<Light>();
             light.transform.SetParent(site.Root);
             light.transform.SetPositionAndRotation(site.At(x, y, z), Quaternion.Euler(90f, 0f, 0f));
-            light.type = LightType.Spot;
-            light.spotAngle = angle;
-            light.innerSpotAngle = angle * 0.5f;
+            // A very wide lamp also lights the ceiling.
+            light.type = angle >= 150f ? LightType.Point : LightType.Spot;
+            if (light.type == LightType.Spot)
+            {
+                light.spotAngle = angle;
+                light.innerSpotAngle = angle * 0.5f;
+            }
             light.color = color;
             light.intensity = intensity;
             light.range = range;
@@ -224,7 +228,7 @@ namespace MareaBaja.EditorTools
             }
 
             // Fluorescent lamps
-            var tube = ArtLibrary.Tube("StorePanel", new Color(0.92f, 1f, 0.97f), always: 0.9f);
+            var tube = ArtLibrary.Tube("StorePanel", new Color(0.92f, 1f, 0.97f), always: 0.4f);
             var lights = new List<GameObject>();
             foreach (float x in new[] { -6.6f, -2.6f, 2.6f, 6.6f })
             {
@@ -234,7 +238,7 @@ namespace MareaBaja.EditorTools
                     for (int s = -1; s <= 1; s += 2) site.Detail(tube, x + s * 0.07f, 3.89f, z, 0.05f, 0.05f, 1.8f);
                     for (int s = -1; s <= 1; s += 2) site.Detail(dark, x, 4.25f, z + s * 0.8f, 0.015f, 0.6f, 0.015f);
                 }
-                lights.Add(Spot(site, x, 4.3f, -5.7f, new Color(0.86f, 1f, 0.95f), 46f, 9f, 150f));
+                foreach (float z in new[] { -3.2f, -8.3f }) lights.Add(Spot(site, x, 3.3f, z, new Color(0.88f, 1f, 0.95f), 9f, 9f, 150f));
             }
 
             // Shelves in the middle, as an island
@@ -262,7 +266,7 @@ namespace MareaBaja.EditorTools
             site.Detail(dark, -0.9f, 0.94f, -10.8f, 0.18f, 0.03f, 0.18f);
             site.Beam(dark, new Vector3(-0.9f, 0.94f, -10.8f), new Vector3(-1.05f, 1.35f, -10.75f), 0.025f);
             site.Beam(dark, new Vector3(-1.05f, 1.35f, -10.75f), new Vector3(-0.85f, 1.45f, -10.5f), 0.025f);
-            site.Detail(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.68f, 0.34f), always: 0.8f), -0.84f, 1.41f, -10.47f, 0.13f, 0.04f, 0.13f);
+            site.Detail(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.62f, 0.28f), always: 0.38f), -0.84f, 1.41f, -10.47f, 0.13f, 0.04f, 0.13f);
             lights.Add(Spot(site, -0.84f, 1.45f, -10.45f, new Color(1f, 0.70f, 0.38f), 7f, 3f, 120f));
 
             // Industrial pot: three mixes at once
@@ -349,7 +353,7 @@ namespace MareaBaja.EditorTools
             Describe(property, "Cuarto de cultivo", "Comprar", GrowRoomPrice, true, Unlock.Garden, Area(site, new Vector3(-4.25f, -0.2f, -0.3f), new Vector3(4.25f, height, -depth + thick)));
 
             // Two benches with pots under purple lamps
-            var lamp = ArtLibrary.Tube("GrowLamp", new Color(0.86f, 0.36f, 1f), always: 1f);
+            var lamp = ArtLibrary.Tube("GrowLamp", new Color(0.62f, 0.16f, 1f), always: 0.42f);
             var lights = new List<GameObject>();
             var stages = HerbMeshes();
             foreach (float x in new[] { -2.2f, 2.2f })
@@ -359,11 +363,12 @@ namespace MareaBaja.EditorTools
                 site.Detail(dark, x, 2.28f, -2.9f, 2.9f, 0.13f, 0.62f);
                 for (int i = 0; i < 2; i++) site.Detail(lamp, x - 0.7f + i * 1.4f, 2.2f, -2.9f, 1.25f, 0.03f, 0.48f);
                 foreach (float end in new[] { -1.2f, 1.2f }) for (int s = -1; s <= 1; s += 2) site.Beam(steel, new Vector3(x + end, 2.34f, -2.9f + s * 0.2f), new Vector3(x + end, height - 0.1f, -2.9f), 0.015f);
-                lights.Add(Spot(site, x - 0.8f, 2.15f, -2.9f, new Color(0.84f, 0.42f, 1f), 20f, 5f, 140f));
-                lights.Add(Spot(site, x + 0.8f, 2.15f, -2.9f, new Color(0.84f, 0.42f, 1f), 20f, 5f, 140f));
+                lights.Add(Spot(site, x - 0.8f, 2.15f, -2.9f, new Color(0.72f, 0.40f, 1f), 4.5f, 4f, 140f));
+                lights.Add(Spot(site, x + 0.8f, 2.15f, -2.9f, new Color(0.72f, 0.40f, 1f), 4.5f, 4f, 140f));
             }
-            lights.Add(Spot(site, 0f, 2.85f, -4.7f, new Color(1f, 0.80f, 0.55f), 14f, 6f, 140f));
-            site.Detail(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.68f, 0.34f), always: 0.8f), 0f, 2.88f, -4.7f, 0.16f, 0.07f, 0.16f);
+            lights.Add(Spot(site, 0f, 2.6f, -4.7f, new Color(1f, 0.78f, 0.55f), 3.5f, 6f, 150f));
+            foreach (float x in new[] { -2.9f, 2.9f }) lights.Add(Spot(site, x, 1.9f, -4.7f, new Color(0.62f, 0.34f, 1f), 3.5f, 6f, 150f));
+            site.Detail(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.62f, 0.28f), always: 0.38f), 0f, 2.88f, -4.7f, 0.16f, 0.07f, 0.16f);
 
             // Seedlings that are always there, on wire shelves at the back
             foreach (float x in new[] { -2.9f, 2.9f })
@@ -399,7 +404,7 @@ namespace MareaBaja.EditorTools
 
             // Stepping stones from the street, between two gardens
             for (int i = 0; i < 11; i++) bag.Box(stone, new Vector3(140f + (i % 2) * 0.16f - 0.08f, 0.05f, 13.6f + i * 1.28f), new Vector3(0.95f, 0.06f, 0.8f), Quaternion.Euler(0f, i * 17f % 14f - 7f, 0f));
-            var wallLamp = ArtLibrary.Tube("DeskLamp", new Color(1f, 0.68f, 0.34f), always: 0.8f);
+            var wallLamp = ArtLibrary.Tube("DeskLamp", new Color(1f, 0.62f, 0.28f), always: 0.38f);
             site.Detail(dark, 0.95f, 2.15f, 0.08f, 0.14f, 0.2f, 0.16f);
             site.Detail(wallLamp, 0.95f, 2.03f, 0.1f, 0.1f, 0.05f, 0.1f);
         }
@@ -457,10 +462,13 @@ namespace MareaBaja.EditorTools
 
         static GameObject HerbObject(string name, Transform parent, Mesh[] parts)
         {
-            var leaf = Mat("HerbLeaf", 0.14f, 0.42f, 0.30f, 0.35f);
+            var leaf = Mat("HerbLeaf", 0.07f, 0.34f, 0.17f, 0.25f);
             leaf.SetFloat("_Cull", 0f);
-            var vein = ArtLibrary.Tube("HerbVein", new Color(0.30f, 1f, 0.78f), always: 0.35f);
-            var bud = ArtLibrary.Tube("HerbBud", new Color(0.70f, 0.62f, 1f), always: 0.9f);
+            // A soft green of its own, so the purple lamps do not wash it out.
+            leaf.EnableKeyword("_EMISSION");
+            leaf.SetColor("_EmissionColor", new Color(0.01f, 0.13f, 0.07f));
+            var vein = ArtLibrary.Tube("HerbVein", new Color(0.10f, 0.85f, 0.55f), always: 0.16f);
+            var bud = ArtLibrary.Tube("HerbBud", new Color(0.40f, 0.95f, 1f), always: 0.35f);
             var herb = new GameObject(name);
             herb.transform.SetParent(parent, false);
             for (int i = 0; i < parts.Length; i++)
@@ -598,13 +606,13 @@ namespace MareaBaja.EditorTools
                 site.Solid("Nightstand", x, floor + 0.27f, -6.0f, 0.5f, 0.54f, 0.45f, wood);
                 var foot = site.At(x, floor + 0.54f, -6.0f);
                 bag.Tube(dark, new[] { foot, foot + Vector3.up * 0.2f }, 0.06f, 10, 0.02f);
-                bag.Tube(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.68f, 0.34f), always: 0.8f), new[] { foot + Vector3.up * 0.2f, foot + Vector3.up * 0.4f }, 0.15f, 14, 0.09f);
+                bag.Tube(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.62f, 0.28f), always: 0.38f), new[] { foot + Vector3.up * 0.2f, foot + Vector3.up * 0.4f }, 0.15f, 14, 0.09f);
             }
             // Dresser with an old television
             site.Solid("Dresser", 3.9f, floor + 0.38f, -3.6f, 0.5f, 0.76f, 1.5f, wood);
             for (int i = 0; i < 4; i++) site.Detail(Mat("Wood", 0.52f, 0.37f, 0.25f), 4.16f, floor + 0.22f + i / 2 * 0.33f, -3.97f + i % 2 * 0.74f, 0.02f, 0.28f, 0.68f);
             site.Solid("Television", 3.9f, floor + 1.02f, -3.6f, 0.45f, 0.5f, 0.68f, dark);
-            site.Detail(ArtLibrary.Tube("TvScreen", new Color(0.35f, 0.62f, 0.95f), always: 0.25f), 4.13f, floor + 1.04f, -3.65f, 0.02f, 0.38f, 0.48f);
+            site.Detail(ArtLibrary.Tube("TvScreen", new Color(0.14f, 0.34f, 0.72f), always: 0.12f), 4.13f, floor + 1.04f, -3.65f, 0.02f, 0.38f, 0.48f);
             StorageChest(site, 3.95f, floor, -1.75f, 0f);
             // Bathroom door, picture, air conditioning and a table by the window
             site.Detail(trim, 4.2f, floor + 1.03f, -depth + thick + 0.03f, 0.85f, 2.06f, 0.05f);
@@ -614,8 +622,8 @@ namespace MareaBaja.EditorTools
             site.Detail(Mat("Sand", 0.86f, 0.77f, 0.58f), 6.45f, 1.67f, -depth + thick + 0.055f, 0.98f, 0.18f, 0.01f);
             site.Solid("RoomTable", 6.85f, floor + 0.36f, -0.95f, 0.7f, 0.72f, 0.7f, wood);
             ArtLibrary.Spawn("plastic_monobloc_chair_01", site.Root, site.At(6.1f, floor, -1.5f), 130f);
-            LightRoom(site, new Vector3(5.5f, 1f, -3f), Spot(site, 5.5f, 2.9f, -2.3f, new Color(1f, 0.80f, 0.56f), 11f, 5f, 150f), Spot(site, 5.5f, 2.9f, -5.2f, new Color(1f, 0.72f, 0.46f), 11f, 5f, 150f));
-            site.Detail(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.68f, 0.34f), always: 0.8f), 5.5f, ceiling - 0.05f, -3.4f, 0.34f, 0.06f, 0.34f);
+            LightRoom(site, new Vector3(5.5f, 1f, -3f), Spot(site, 5.5f, 2.3f, -2.3f, new Color(1f, 0.80f, 0.56f), 3.2f, 6f, 150f), Spot(site, 5.5f, 1.8f, -5.2f, new Color(1f, 0.72f, 0.46f), 2.6f, 6f, 150f));
+            site.Detail(ArtLibrary.Tube("DeskLamp", new Color(1f, 0.62f, 0.28f), always: 0.38f), 5.5f, ceiling - 0.05f, -3.4f, 0.34f, 0.06f, 0.34f);
         }
     }
 }

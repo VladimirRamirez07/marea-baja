@@ -53,7 +53,7 @@ namespace MareaBaja.EditorTools
                 Trueno = BuildProduct("Trueno", 2.3f, ProductEffect.Fast, Unlock.Trueno, new Color(1f, 0.86f, 0.35f), new Color(0.95f, 0.70f, 0.15f),
                     BuildItem("SalTormenta", "Sal de tormenta", new Color(0.62f, 0.60f, 0.80f), 20, CrystalVisual, ItemKind.Ingredient)),
                 Seed = BuildItem("SemillaLunar", "Semilla lunar", new Color(0.72f, 0.70f, 0.92f), 20, SeedVisual, ItemKind.Seed),
-                Bruma = BuildProduct("Bruma", 2f, ProductEffect.Glow, Unlock.Garden, new Color(0.42f, 0.95f, 0.72f), new Color(0.22f, 0.72f, 0.52f),
+                Bruma = BuildProduct("Bruma", 2f, ProductEffect.Glow, Unlock.Bruma, new Color(0.42f, 0.95f, 0.72f), new Color(0.22f, 0.72f, 0.52f),
                     BuildItem("HojaLunar", "Hoja lunar", new Color(0.24f, 0.72f, 0.50f), 20, LeafVisual, ItemKind.Ingredient))
             };
 
