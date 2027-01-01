@@ -42,6 +42,7 @@ Third-party textures and models are CC0 and listed in [docs/CREDITS.md](docs/CRE
 10. Explore: the phone has a map, the bus crosses town for $2 and Don Chepe sells cheaper at the plaza market.
 11. When it rains, officers see less and neighbors pay 20% more.
 12. Keep spare goods in the chest and sleep from 20:00 to skip the night.
+13. Buy the grow room in Ladrillal and visit Vilma at the hardware store: four invented plants, fertilizer, sprinklers, a drying rack and bigger chests.
 
 ## Controls
 

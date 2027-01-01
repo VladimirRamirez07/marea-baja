@@ -21,6 +21,7 @@ namespace MareaBaja.Gameplay
         [SerializeField] Animator animator;
         [SerializeField, Tooltip("Moves while the person talks.")] Transform mouth;
         [SerializeField, Tooltip("Red eyes, shown after smoking.")] GameObject redEyes;
+        [SerializeField] Color skinColor;
 
         float effectEndsAt;
         float stonedUntil;
@@ -28,6 +29,7 @@ namespace MareaBaja.Gameplay
         float speaksUntil;
         Vector3 mouthSize;
         Renderer[] renderers;
+        System.Collections.Generic.List<(Renderer part, int slot)> skinParts;
         MaterialPropertyBlock tint;
         bool tinted;
         float walked;
@@ -60,12 +62,13 @@ namespace MareaBaja.Gameplay
         public ProductEffect Effect { get; private set; }
         public Transform Body => body;
 
-        public void Configure(Transform bodyRoot, Animator modelAnimator, Transform modelMouth = null, GameObject eyes = null)
+        public void Configure(Transform bodyRoot, Animator modelAnimator, Transform modelMouth = null, GameObject eyes = null, Color skin = default)
         {
             body = bodyRoot;
             animator = modelAnimator;
             mouth = modelMouth;
             redEyes = eyes;
+            skinColor = skin;
         }
 
         void Awake()
@@ -132,7 +135,7 @@ namespace MareaBaja.Gameplay
         void Burn(float strength)
         {
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 7f);
-            if (strength > 0.05f) Tint(_ => Color.Lerp(new Color(0.92f, 0.46f, 0.32f), new Color(1f, 0.26f, 0.16f), pulse));
+            Blush(Color.Lerp(skinColor, new Color(1f, 0.16f, 0.08f), strength * Mathf.Lerp(0.55f, 0.85f, pulse)));
             if (Time.time < effectStepAt || head == null) return;
             effectStepAt = Time.time + 0.22f;
             for (int s = -1; s <= 1; s += 2) SmokePuffs.Blow(head.position + Vector3.up * 0.12f + transform.right * s * 0.13f, (transform.right * s + Vector3.up * 0.5f).normalized, 3);
@@ -206,6 +209,35 @@ namespace MareaBaja.Gameplay
             Tint(_ => Color.Lerp(new Color(0.35f, 0.75f, 0.55f), new Color(0.62f, 1f, 0.82f), pulse));
         }
 
+        /// <summary>Only the skin changes its color, not the clothes.</summary>
+        void Blush(Color color)
+        {
+            tint ??= new MaterialPropertyBlock();
+            renderers ??= body.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            tint.SetColor(BaseColor, color);
+            if (skinParts == null)
+            {
+                skinParts = new System.Collections.Generic.List<(Renderer, int)>();
+                foreach (var part in renderers)
+                {
+                    var paints = part.sharedMaterials;
+                    for (int i = 0; i < paints.Length; i++)
+                    {
+                        if (paints[i] != null && IsSkin(paints[i].GetColor(BaseColor))) skinParts.Add((part, i));
+                    }
+                }
+            }
+            foreach (var (part, slot) in skinParts) part.SetPropertyBlock(tint, slot);
+            tinted = true;
+        }
+
+        /// <summary>Some parts of the models use the same skin a little darker.</summary>
+        bool IsSkin(Color color)
+        {
+            bool Near(float shade) => Mathf.Abs(color.r - skinColor.r * shade) + Mathf.Abs(color.g - skinColor.g * shade) + Mathf.Abs(color.b - skinColor.b * shade) < 0.04f;
+            return Near(1f) || Near(0.88f);
+        }
+
         void Tint(System.Func<int, Color> colorOf)
         {
             tint ??= new MaterialPropertyBlock();
@@ -245,6 +277,7 @@ namespace MareaBaja.Gameplay
         {
             if (!tinted) return;
             foreach (var part in renderers) part.SetPropertyBlock(null);
+            if (skinParts != null) foreach (var (part, slot) in skinParts) part.SetPropertyBlock(null, slot);
             tinted = false;
         }
 
