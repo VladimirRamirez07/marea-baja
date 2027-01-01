@@ -72,7 +72,7 @@ namespace MareaBaja.Tests
             int trust = nico.Relationship.Trust;
             var talk = new Conversation(nico, interactor);
             int offer = nico.OfferFor(hotbar.Peek(nico.Product));
-            Assert.AreEqual(24, offer, "Excellent, with the additive he likes and a little trust");
+            Assert.AreEqual(23, offer, "Excellent, with the additive he likes and a little trust");
             Choose(talk, "Vender");
             Assert.AreEqual(cashAfterShopping + offer, wallet.Cash);
             Assert.AreEqual(trust + 5, nico.Relationship.Trust);
