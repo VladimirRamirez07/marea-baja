@@ -576,7 +576,7 @@ namespace MareaBaja.EditorTools
                 float x = Range(-170f, 170f), z = Range(-165f, 46f), ground = HillHeight(x, z);
                 if (ground < 1.2f) continue;
                 float spread = Range(1.8f, 3.6f);
-                var center = new Vector3(x, ground + spread * 0.75f, z);
+                var center = new Vector3(x, ground + spread * 0.3f, z);
                 for (int k = 0; k < 28; k++)
                 {
                     float height = Range(-0.5f, 1f), angle = Range(0f, Mathf.PI * 2f), flat = Mathf.Sqrt(1f - height * height);

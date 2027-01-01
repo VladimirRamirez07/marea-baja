@@ -33,7 +33,7 @@ namespace MareaBaja.EditorTools
             ["Wílmer"] = ("Man_Casual", "Man_Suit", 0.98f),
             ["Turi"] = ("Man_Beach", "Man_Punk", 1.02f),
             ["Gigi"] = ("Woman_Punk", "Woman_Punk", 1f),
-            ["Abuela Nena"] = ("Woman_Formal", "Woman_Formal", 0.88f),
+            ["Abuela Nena"] = ("Woman_Suit", "Woman_Formal", 0.88f),
             ["Dona Mirna"] = ("Woman_Suit", "Woman_Suit", 0.94f),
             ["Don Chepe"] = ("Man_Farmer", "Man_Farmer", 0.96f),
             ["Sargento Obando"] = ("Man_Swat", "Man_Worker", 1.03f),
@@ -152,8 +152,8 @@ namespace MareaBaja.EditorTools
             if (straw)
             {
                 Ring(0.175f, 0.46f, 0.018f, cloth);
-                Ring(0.225f, 0.215f, 0.1f, cloth);
-                Ring(0.195f, 0.222f, 0.035f, look.Hair);
+                Ring(0.235f, 0.262f, 0.12f, cloth);
+                Ring(0.195f, 0.268f, 0.035f, Mat("Wood", 0.52f, 0.37f, 0.25f));
             }
             else
             {
