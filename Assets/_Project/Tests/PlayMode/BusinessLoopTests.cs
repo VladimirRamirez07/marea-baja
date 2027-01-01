@@ -47,7 +47,7 @@ namespace MareaBaja.Tests
             int cashAfterShopping = wallet.Cash;
             Assert.AreEqual(10, cashAfterShopping);
 
-            var mixing = Object.FindAnyObjectByType<MixingStation>();
+            var mixing = GameObject.Find("Rented Room").GetComponentInChildren<MixingStation>();
             hotbar.Select(2);
             yield return Face(new Vector3(-9.5f, 0.2f, -1.6f), mixing.transform.position + Vector3.up * 1.1f);
             Assert.AreSame(mixing, interactor.Current);
@@ -59,7 +59,7 @@ namespace MareaBaja.Tests
                 yield return null;
             }
 
-            var packing = Object.FindAnyObjectByType<PackingStation>();
+            var packing = GameObject.Find("Rented Room").GetComponentInChildren<PackingStation>();
             yield return Face(new Vector3(-9.5f, 0.2f, 1.6f), packing.transform.position + Vector3.up * 1.1f);
             Assert.AreSame(packing, interactor.Current);
             Assert.IsTrue(interactor.TryInteract());
@@ -99,7 +99,7 @@ namespace MareaBaja.Tests
             Assert.IsTrue(shop.Buy(0));
             shop.Close();
 
-            var mixing = Object.FindAnyObjectByType<MixingStation>();
+            var mixing = GameObject.Find("Rented Room").GetComponentInChildren<MixingStation>();
             Assert.IsTrue(mixing.CanInteract(interactor));
             mixing.Interact(interactor);
             interactor.Input.CloseModal();

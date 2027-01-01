@@ -34,7 +34,14 @@ namespace MareaBaja.Gameplay
         public HidingSpot HiddenIn { get; private set; }
         public bool WasSeenHiding { get; private set; }
         public bool IsBusy { get; private set; }
-        public bool IsHome => home.Contains(Motor.transform.position);
+        /// <summary>At home or in any other place that belongs to the player.</summary>
+        public bool IsHome => home.Contains(Motor.transform.position) || safePlaces.Exists(place => place.Contains(Motor.transform.position));
+
+        readonly System.Collections.Generic.List<Bounds> safePlaces = new System.Collections.Generic.List<Bounds>();
+
+        public Vector3 HomePosition => home.center;
+
+        public void AddSafePlace(Bounds inside) => safePlaces.Add(inside);
         public System.Collections.Generic.IReadOnlyList<Officer> Officers => officers;
 
         public void Configure(TownDirectory directory, Interactor interactor, Officer[] patrol, Bounds homeBounds, Vector3 release, LayerMask blockers)

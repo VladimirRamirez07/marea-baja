@@ -71,7 +71,7 @@ namespace MareaBaja.Tests
             yield return null;
             Assert.IsTrue(town.Neighbors.All(n => n.IsIndoors), "Everyone is home at night");
 
-            var bed = Object.FindAnyObjectByType<Bed>();
+            var bed = GameObject.Find("Rented Room").GetComponentInChildren<Bed>();
             Assert.IsTrue(bed.CanInteract(interactor));
             bed.Interact(interactor);
             yield return null;
@@ -84,7 +84,7 @@ namespace MareaBaja.Tests
         [UnityTest]
         public IEnumerator RestingDuringTheDaySkipsToTheEvening()
         {
-            var bed = Object.FindAnyObjectByType<Bed>();
+            var bed = GameObject.Find("Rented Room").GetComponentInChildren<Bed>();
             Assert.IsTrue(bed.CanInteract(interactor));
             bed.Interact(interactor);
             yield return null;
@@ -177,7 +177,7 @@ namespace MareaBaja.Tests
         [UnityTest]
         public IEnumerator ChestKeepsWhatIsStored()
         {
-            var box = Object.FindAnyObjectByType<StorageBox>();
+            var box = GameObject.Find("Rented Room").GetComponentInChildren<StorageBox>();
             var product = Find("Nico").Product;
             hotbar.Add(new ItemKey(product), 5);
             box.Interact(interactor);

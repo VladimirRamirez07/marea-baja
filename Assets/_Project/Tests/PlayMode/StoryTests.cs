@@ -29,7 +29,7 @@ namespace MareaBaja.Tests
             enterprise = player.Enterprise;
             town = player.Law.Town;
             wallet = player.Wallet.Wallet;
-            chest = Object.FindAnyObjectByType<StorageBox>();
+            chest = GameObject.Find("Rented Room").GetComponentInChildren<StorageBox>();
             yield return null;
             yield return null;
         }

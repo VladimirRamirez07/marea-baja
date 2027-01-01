@@ -705,7 +705,7 @@ namespace MareaBaja.EditorTools
                 ("Plaza", new Color(0.90f, 0.74f, 0.60f)), ("Terrace", new Color(0.62f, 0.72f, 0.48f)), ("TerracePath", new Color(0.97f, 0.94f, 0.87f)),
                 ("Step", new Color(0.97f, 0.94f, 0.87f)), ("Boardwalk", new Color(0.78f, 0.62f, 0.46f)), ("Pier", new Color(0.70f, 0.53f, 0.38f)),
                 ("Sidewalk", new Color(0.97f, 0.94f, 0.87f)), ("Road", new Color(0.62f, 0.64f, 0.66f)), ("Body", new Color(0.80f, 0.55f, 0.42f)),
-                ("Roof", new Color(0.80f, 0.55f, 0.42f)), ("Brick", new Color(0.72f, 0.38f, 0.30f)), ("Pool", new Color(0.35f, 0.76f, 0.84f)), ("Base", new Color(0.97f, 0.94f, 0.87f))
+                ("Roof", new Color(0.80f, 0.55f, 0.42f)), ("Brick", new Color(0.72f, 0.38f, 0.30f)), ("LabFloor", new Color(0.72f, 0.38f, 0.30f)), ("ShedFloor", new Color(0.72f, 0.38f, 0.30f)), ("Pool", new Color(0.35f, 0.76f, 0.84f)), ("Base", new Color(0.97f, 0.94f, 0.87f))
             };
             var boxes = level.GetComponentsInChildren<Renderer>().ToLookup(r => r.name);
             foreach (var (name, color) in layers)

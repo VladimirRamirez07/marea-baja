@@ -25,6 +25,7 @@ namespace MareaBaja.Gameplay
         Renderer[] renderers;
         MaterialPropertyBlock tint;
         bool tinted;
+        Light halo;
 
         public float Speed { get; set; }
         public bool IsUnderEffect => Time.time < effectEndsAt;
@@ -78,16 +79,39 @@ namespace MareaBaja.Gameplay
             Take();
         }
 
-        void CycleColors()
+        /// <summary>The whole person shines like a moon herb.</summary>
+        void Shine(float strength)
+        {
+            if (halo == null)
+            {
+                halo = new GameObject("Halo").AddComponent<Light>();
+                halo.transform.SetParent(body, false);
+                halo.transform.localPosition = new Vector3(0f, 1.1f, 0.5f);
+                halo.color = new Color(0.35f, 1f, 0.72f);
+                halo.range = 4.5f;
+            }
+            halo.enabled = strength > 0.01f;
+            if (!halo.enabled) return;
+            float pulse = 0.8f + 0.2f * Mathf.Sin(Time.time * 4f);
+            halo.intensity = 7f * strength * pulse;
+            Tint(_ => Color.Lerp(new Color(0.35f, 0.75f, 0.55f), new Color(0.62f, 1f, 0.82f), pulse));
+        }
+
+        void Tint(System.Func<int, Color> colorOf)
         {
             tint ??= new MaterialPropertyBlock();
             renderers ??= body.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             for (int i = 0; i < renderers.Length; i++)
             {
-                tint.SetColor(BaseColor, Color.HSVToRGB(Mathf.Repeat(Time.time * 0.6f + i * 0.17f, 1f), 0.65f, 0.95f));
+                tint.SetColor(BaseColor, colorOf(i));
                 renderers[i].SetPropertyBlock(tint);
             }
             tinted = true;
+        }
+
+        void CycleColors()
+        {
+            Tint(i => Color.HSVToRGB(Mathf.Repeat(Time.time * 0.6f + i * 0.17f, 1f), 0.65f, 0.95f));
         }
 
         void ClearColors()
@@ -104,7 +128,9 @@ namespace MareaBaja.Gameplay
             float lift = Effect == ProductEffect.Float ? strength : 0f;
             float shake = Effect == ProductEffect.Fast ? strength : 0f;
             if (Effect == ProductEffect.Colors && left > 0f) CycleColors();
+            else if (Effect == ProductEffect.Glow && left > 0f) Shine(strength);
             else ClearColors();
+            if (halo != null && (Effect != ProductEffect.Glow || left <= 0f)) halo.enabled = false;
 
             if (animator.isActiveAndEnabled)
             {

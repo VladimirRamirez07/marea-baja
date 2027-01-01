@@ -329,6 +329,7 @@ namespace MareaBaja.EditorTools
             Make("BrickRed", "Bricks059", 0.55f, tint: new Color(1.0f, 0.78f, 0.72f), grime: 0.55f);
             Make("BrickDark", "Bricks097", 0.5f, tint: new Color(1.12f, 0.80f, 0.74f), grime: 0.5f);
             Make("BrickPale", "Bricks085", 0.5f, tint: new Color(1.15f, 1.02f, 0.92f), grime: 0.5f);
+            Make("MotelWall", "PaintedPlaster017", 0.5f, 1.15f, grime: 0.35f);
             Make("StorePlaster", "PaintedPlaster017", 0.45f, 1.2f, grime: 0.8f);
             Make("RoofShingle", "RoofingTiles013A", 0.5f, tint: new Color(2.1f, 1.95f, 1.85f), grime: 0.6f, porous: 0.5f);
             foreach (var siding in new[] { "Cream", "Sage", "Blue", "Gray", "Rose" }) Make("WallSiding" + siding, "WoodSiding009", 0.72f, 1.15f, grime: 0.55f);

@@ -14,10 +14,12 @@ namespace MareaBaja.Gameplay
         [SerializeField] Transform spoon;
         [SerializeField] Renderer liquid;
         [SerializeField] GameObject bigPot;
+        [SerializeField, Min(1), Tooltip("How many ingredients fit at once.")] int batches = 1;
 
         Interactor worker;
         ItemDefinition product;
         ItemDefinition additive;
+        int doses = 1;
         string prompt = string.Empty;
 
         public MixingSession Session { get; private set; }
@@ -25,12 +27,13 @@ namespace MareaBaja.Gameplay
         public string Prompt => prompt;
         public string Title => additive != null ? $"{product.DisplayName} con {additive.DisplayName}" : product.DisplayName;
 
-        public void Configure(ProductLine[] lines, Transform stirrer, Renderer contents, GameObject upgradeVisual)
+        public void Configure(ProductLine[] lines, Transform stirrer, Renderer contents, GameObject upgradeVisual, int capacity = 1)
         {
             recipes = lines;
             spoon = stirrer;
             liquid = contents;
             bigPot = upgradeVisual;
+            batches = capacity;
         }
 
         public bool CanInteract(Interactor interactor)
@@ -74,8 +77,13 @@ namespace MareaBaja.Gameplay
             worker = interactor;
             product = recipe.loose;
             additive = SelectedAdditive(hotbar);
-            hotbar.TakeOne(recipe.ingredient);
-            if (additive != null) hotbar.TakeOne(additive);
+            doses = Mathf.Min(batches, hotbar.CountOf(recipe.ingredient));
+            if (additive != null) doses = Mathf.Min(doses, hotbar.CountOf(additive));
+            for (int i = 0; i < doses; i++)
+            {
+                hotbar.TakeOne(recipe.ingredient);
+                if (additive != null) hotbar.TakeOne(additive);
+            }
 
             Session = new MixingSession(Random.Range(0, int.MaxValue));
             SetLiquidColor(additive != null ? Color.Lerp(product.Color, additive.Color, 0.55f) : product.Color);
@@ -93,7 +101,7 @@ namespace MareaBaja.Gameplay
         public void OnClosed()
         {
             Session.Abandon();
-            int amount = worker.Wallet.HasBigPot ? BigPotYield : SmallPotYield;
+            int amount = doses * (worker.Wallet.HasBigPot ? BigPotYield : SmallPotYield);
             var result = new ItemKey(product, Session.Quality, additive);
             worker.Inventory.Give(result, amount);
             worker.Messages.Post($"+{amount} {result.DisplayName}");

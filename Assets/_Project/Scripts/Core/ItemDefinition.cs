@@ -8,7 +8,8 @@ namespace MareaBaja.Core
         Ingredient,
         Additive,
         Loose,
-        Packed
+        Packed,
+        Seed
     }
 
     /// <summary>What a product does to whoever takes it. Pure comedy.</summary>
@@ -16,7 +17,8 @@ namespace MareaBaja.Core
     {
         Float,
         Colors,
-        Fast
+        Fast,
+        Glow
     }
 
     /// <summary>Static data of an item: what it is called, how it stacks and how it looks.</summary>

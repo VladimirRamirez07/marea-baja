@@ -60,9 +60,10 @@ namespace MareaBaja.EditorTools
             BuildBrickStreets();
             BuildBridge();
             BuildDowntown(goods);
-            BuildWarehouseYard();
+            BuildWarehouseYard(goods);
             BuildMotel();
             BuildCottages();
+            BuildGrowRoom(goods);
         }
 
         // Streets
@@ -622,6 +623,7 @@ namespace MareaBaja.EditorTools
                 new ShopOffer { item = goods.Mint, count = 1, price = 2 },
                 new ShopOffer { item = goods.Coconut, count = 1, price = 2 },
                 new ShopOffer { item = goods.Coral.ingredient, count = 1, price = 12, requires = Unlock.Coral },
+                new ShopOffer { item = goods.Seed, count = 1, price = 6, requires = Unlock.Garden },
                 new ShopOffer { item = goods.Trueno.ingredient, count = 1, price = 19, requires = Unlock.Trueno }
             }, goods.Brisa.ingredient, goods.Bags);
         }
@@ -684,7 +686,7 @@ namespace MareaBaja.EditorTools
 
         // Warehouse and yard
 
-        static void BuildWarehouseYard()
+        static void BuildWarehouseYard(Goods goods)
         {
             var group = Group("Ladrillal Warehouse");
             var site = new Site(group, "Brick Warehouse", new Vector3(115.6f, Curb, -11f), 90f);
@@ -692,8 +694,21 @@ namespace MareaBaja.EditorTools
             var stone = Mat("Concrete", 0.56f, 0.56f, 0.54f);
             var brick = RedBrick;
             const float wide = 9.4f, depth = 11.5f, wall = 4.6f, rise = 2.3f;
-            site.Solid("Brick", 0f, wall * 0.5f - 0.1f, -depth * 0.5f, wide * 2f, wall + 0.2f, depth, brick);
-            site.Detail(stone, 0f, 0.2f, -depth * 0.5f, wide * 2f + 0.14f, 0.6f, depth + 0.14f);
+            const float thick = 0.3f, doorHalf = 1.9f, doorHeight = 3.4f;
+            void Wall(float x0, float x1, float y0, float y1, float z0, float z1) => site.Solid("Brick", (x0 + x1) * 0.5f, (y0 + y1) * 0.5f, (z0 + z1) * 0.5f, x1 - x0, y1 - y0, z1 - z0, brick);
+            site.Solid("LabFloor", 0f, -0.06f, -depth * 0.5f, wide * 2f - 0.1f, 0.12f, depth - 0.1f, stone);
+            Wall(-wide, wide, -0.2f, wall, -depth, -depth + thick);
+            Wall(-wide, -wide + thick, -0.2f, wall, -depth + thick, 0f);
+            Wall(wide - thick, wide, -0.2f, wall, -depth + thick, 0f);
+            Wall(-wide + thick, wide - thick, doorHeight, wall, -thick, 0f);
+            Wall(-wide + thick, -wide * 0.5f - doorHalf, -0.2f, doorHeight, -thick, 0f);
+            Wall(-wide * 0.5f + doorHalf, wide * 0.5f - doorHalf, -0.2f, doorHeight, -thick, 0f);
+            Wall(wide * 0.5f + doorHalf, wide - thick, -0.2f, doorHeight, -thick, 0f);
+            // The base follows the walls and leaves the entrances free.
+            site.Detail(stone, 0f, 0.2f, -depth, wide * 2f + 0.14f, 0.6f, 0.14f);
+            for (int s = -1; s <= 1; s += 2) site.Detail(stone, s * wide, 0.2f, -depth * 0.5f, 0.14f, 0.6f, depth + 0.14f);
+            foreach (var (from, to) in new[] { (-wide, -wide * 0.5f - doorHalf), (-wide * 0.5f + doorHalf, wide * 0.5f - doorHalf), (wide * 0.5f + doorHalf, wide) }) site.Detail(stone, (from + to) * 0.5f, 0.2f, 0f, to - from, 0.6f, 0.14f);
+            Property entrance = null;
             for (int s = -1; s <= 1; s += 2)
             {
                 float cx = s * wide * 0.5f;
@@ -701,11 +716,18 @@ namespace MareaBaja.EditorTools
                 {
                     var inside = site.At(cx, wall, -depth * 0.5f);
                     bag.Sheet(zinc, site.At(cx - wide * 0.5f, wall, z), site.At(cx + wide * 0.5f, wall, z), site.At(cx + 0.01f, wall + rise, z), site.At(cx - 0.01f, wall + rise, z), inside);
+                    float back = z + (z < 0f ? 0.05f : -0.05f);
+                    bag.Sheet(zinc, site.At(cx - wide * 0.5f, wall, back), site.At(cx + wide * 0.5f, wall, back), site.At(cx + 0.01f, wall + rise, back), site.At(cx - 0.01f, wall + rise, back), site.At(cx, wall, z * 2f + (z < 0f ? 0f : 1f)));
                 }
                 float slope = Mathf.Atan2(rise, wide * 0.5f) * Mathf.Rad2Deg, run = Mathf.Sqrt(rise * rise + wide * wide * 0.25f) + 0.35f;
                 for (int k = -1; k <= 1; k += 2)
                 {
                     site.Detail(Mat("WarehouseRoof", 0.62f, 0.36f, 0.28f), cx + k * wide * 0.25f, wall + rise * 0.5f + 0.06f, -depth * 0.5f, run, 0.12f, depth + 0.7f, roll: -k * slope);
+                    // Keeps the rain out
+                    var cover = new GameObject("RoofBody").AddComponent<BoxCollider>();
+                    cover.transform.SetParent(site.Root);
+                    cover.transform.SetPositionAndRotation(site.At(cx + k * wide * 0.25f, wall + rise * 0.5f + 0.06f, -depth * 0.5f), site.Turn * Quaternion.Euler(0f, 0f, -k * slope));
+                    cover.size = new Vector3(run, 0.12f, depth + 0.7f);
                 }
                 // Raised windows on the ridge
                 site.Solid("Monitor", cx, wall + rise + 0.45f, -depth * 0.5f, 2.2f, 1.1f, 6f, zinc);
@@ -715,13 +737,29 @@ namespace MareaBaja.EditorTools
                     for (int i = 0; i < 3; i++) bag.Box(Mat("CarGlass", 0.05f, 0.07f, 0.08f, 0.92f), site.At(cx + k * 1.11f, wall + rise + 0.45f, -depth * 0.5f - 1.9f + i * 1.9f), new Vector3(0.05f, 0.7f, 1.6f), site.Turn);
                 }
                 site.Detail(stone, cx, 3.55f, 0.06f, 4.4f, 0.3f, 0.26f);
-                site.Solid("Shutter", cx, 1.7f, 0.02f, 3.8f, 3.4f, 0.14f, Mat("RoofZinc", 0.56f, 0.60f, 0.62f));
+                var shutter = Mat("Shutter", 0.50f, 0.54f, 0.56f, 0.4f);
+                if (s > 0) site.Solid("Shutter", cx, doorHeight * 0.5f, -0.12f, doorHalf * 2f, doorHeight, 0.1f, zinc);
+                else
+                {
+                    // This one rolls up.
+                    var roll = new GameObject("Roll Door").transform;
+                    roll.SetParent(site.Root);
+                    roll.SetPositionAndRotation(site.At(cx, doorHeight, -0.12f), site.Turn);
+                    roll.gameObject.AddComponent<RollDoor>();
+                    var curtain = Part(roll, new Vector3(0f, -doorHeight * 0.5f, 0f), new Vector3(doorHalf * 2f, doorHeight, 0.08f), shutter);
+                    curtain.gameObject.AddComponent<BoxCollider>();
+                    for (int i = 0; i < 16; i++) Part(roll, new Vector3(0f, -0.1f - i * 0.21f, 0f), new Vector3(doorHalf * 2f, 0.07f, 0.13f), shutter);
+                    Part(roll, new Vector3(0f, -doorHeight + 0.12f, 0.08f), new Vector3(0.5f, 0.05f, 0.06f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f));
+                    entrance = curtain.gameObject.AddComponent<Property>();
+                    site.Detail(stone, cx, doorHeight - 0.02f, -0.34f, doorHalf * 2f + 0.3f, 0.4f, 0.36f);
+                }
                 for (int k = -1; k <= 1; k += 2)
                 {
                     var foot = site.At(cx + k * 2.4f, 0f, 0.55f);
                     bag.Tube(Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), new[] { foot, foot + Vector3.up * 0.95f }, 0.09f, 10);
                 }
             }
+            BuildLaboratory(site, goods, wide, depth, wall, rise, entrance);
             for (int i = 0; i <= 2; i++) site.Detail(brick, -wide + i * wide, wall * 0.5f, 0.05f, 0.5f, wall, 0.24f);
             // Side and back windows with small panes
             foreach (float x in new[] { -7.2f, -2.4f, 2.4f, 7.2f }) site.Window("SteelWindow", x, 3.1f, -depth, 2.6f, 1.3f);
@@ -749,10 +787,10 @@ namespace MareaBaja.EditorTools
             }
             Fence(new Vector3(115.7f, 0.04f, 10.2f), 90f, 4);
             Fence(new Vector3(115.7f, 0.04f, 33.6f), 90f, 9);
-            Container(group, new Vector3(107.5f, 0.04f, 8f), 0f, Mat("DoorTeal", 0.16f, 0.48f, 0.48f));
-            Container(group, new Vector3(107.5f, 0.04f, 11.2f), 0f, Mat("ContainerOrange", 0.88f, 0.48f, 0.20f));
-            Container(group, new Vector3(107.5f, 2.58f, 9.4f), 4f, Mat("TaxiRed", 0.80f, 0.20f, 0.16f));
-            Container(group, new Vector3(106.5f, 0.04f, 27f), 90f, Mat("PoliceNavy", 0.16f, 0.22f, 0.36f));
+            Container(group, new Vector3(106.3f, 0.04f, 7f), 0f, Mat("DoorTeal", 0.16f, 0.48f, 0.48f));
+            Container(group, new Vector3(109.1f, 0.04f, 7.5f), 0f, Mat("ContainerOrange", 0.88f, 0.48f, 0.20f));
+            Container(group, new Vector3(107.3f, 2.56f, 7.2f), 5f, Mat("TaxiRed", 0.80f, 0.20f, 0.16f));
+            Container(group, new Vector3(108.2f, 0.04f, 27f), 90f, Mat("PoliceNavy", 0.16f, 0.22f, 0.36f));
             foreach (var spot in new[] { new Vector3(112.5f, 0.04f, 24.5f), new Vector3(113.2f, 0.04f, 25f), new Vector3(112.9f, 0.04f, 23.8f) }) ArtLibrary.Spawn("barrel_03", group, spot, spot.x * 50f);
             for (int i = 0; i < 3; i++) ArtLibrary.Spawn("old_tyre", group, new Vector3(111f, 0.04f + i * 0.19f, 30.5f), i * 40f);
             Dumpster(group, new Vector3(114f, 0.04f, 4.5f), -90f);
@@ -826,7 +864,8 @@ namespace MareaBaja.EditorTools
             var site = new Site(group, "Motel Rooms", new Vector3(138.4f, 0.04f, -51f), 0f);
             const float width = 24f, height = 6.2f, depth = 6.5f;
             Box("Yard", group, new Vector3(139.5f, -0.40f, -42f), new Vector3(25f, 0.93f, 17.9f), stone);
-            site.Solid("Body", 0f, height * 0.5f - 0.1f, -depth * 0.5f, width, height + 0.2f, depth, wall);
+            site.Solid("Body", 0f, (height + 3.05f) * 0.5f, -depth * 0.5f, width, height - 2.95f, depth, wall);
+            BuildMotelRoom(site, width, depth, wall);
             site.Solid("Parapet", 0f, height + 0.15f, -depth * 0.5f + 0.7f, width + 0.3f, 0.3f, depth + 1.8f, trim);
             site.Solid("Gallery", 0f, 3.05f, 0.8f, width, 0.2f, 1.6f, stone);
             for (int i = 0; i < 7; i++)
@@ -840,6 +879,7 @@ namespace MareaBaja.EditorTools
             {
                 for (int room = 0; room < 6; room++)
                 {
+                    if (floor == 0 && room == 4) continue;
                     float x = -width * 0.5f + 1.9f + room * 3.95f, y = floor * 3.15f;
                     site.Solid("Door", x - 0.9f, y + 1.05f, 0f, 0.96f, 2.1f, 0.2f, teal);
                     site.Window("Window", x + 0.75f, y + 1.55f, 0f, 1.5f, 1.2f);
@@ -903,7 +943,7 @@ namespace MareaBaja.EditorTools
             for (int i = 0; i < homes.Length; i++) Cottage(group, homes[i].Item1, homes[i].Item2, paints[i % paints.Length], i);
             foreach (var spot in new[]
             {
-                new Vector3(140f, 0.04f, 30f), new Vector3(150f, 0.04f, 31f), new Vector3(130f, 0.04f, 32f), new Vector3(177f, 0.04f, 30f), new Vector3(167f, 0.04f, 32f), new Vector3(188f, 0.04f, 31f),
+                new Vector3(150f, 0.04f, 31f), new Vector3(130f, 0.04f, 32f), new Vector3(177f, 0.04f, 30f), new Vector3(167f, 0.04f, 32f), new Vector3(188f, 0.04f, 31f),
                 new Vector3(203.8f, 0.04f, 31f), new Vector3(216f, 0.04f, 32f), new Vector3(228f, 0.04f, 30f), new Vector3(204.5f, 0.04f, -14f), new Vector3(227.5f, 0.04f, -15f),
                 new Vector3(218f, 0.04f, -50f), new Vector3(226f, 0.04f, -55f), new Vector3(215.5f, 0.04f, -42f)
             }) Tree(group, spot, 1.15f + Mathf.Repeat(spot.x * 0.31f, 0.5f));

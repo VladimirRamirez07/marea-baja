@@ -9,7 +9,8 @@ namespace MareaBaja.Core
         None = 0,
         Coral = 1,
         Trueno = 2,
-        FishShop = 4
+        FishShop = 4,
+        Garden = 8
     }
 
     /// <summary>One product from ingredient to bag.</summary>

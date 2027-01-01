@@ -21,10 +21,10 @@ namespace MareaBaja.EditorTools
 
         struct Goods
         {
-            public ItemDefinition Syrup, Mint, Coconut, Bags;
-            public ProductLine Brisa, Coral, Trueno;
+            public ItemDefinition Syrup, Mint, Coconut, Bags, Seed;
+            public ProductLine Brisa, Coral, Trueno, Bruma;
 
-            public ProductLine[] Lines => new[] { Brisa, Coral, Trueno };
+            public ProductLine[] Lines => new[] { Brisa, Coral, Trueno, Bruma };
         }
 
         static Transform level;
@@ -51,7 +51,10 @@ namespace MareaBaja.EditorTools
                 Coral = BuildProduct("Coral", 1.6f, ProductEffect.Colors, Unlock.Coral, new Color(1f, 0.55f, 0.62f), new Color(0.92f, 0.34f, 0.48f),
                     BuildItem("Cristal", "Cristal de arrecife", new Color(0.98f, 0.70f, 0.78f), 20, CrystalVisual, ItemKind.Ingredient)),
                 Trueno = BuildProduct("Trueno", 2.3f, ProductEffect.Fast, Unlock.Trueno, new Color(1f, 0.86f, 0.35f), new Color(0.95f, 0.70f, 0.15f),
-                    BuildItem("SalTormenta", "Sal de tormenta", new Color(0.62f, 0.60f, 0.80f), 20, CrystalVisual, ItemKind.Ingredient))
+                    BuildItem("SalTormenta", "Sal de tormenta", new Color(0.62f, 0.60f, 0.80f), 20, CrystalVisual, ItemKind.Ingredient)),
+                Seed = BuildItem("SemillaLunar", "Semilla lunar", new Color(0.72f, 0.70f, 0.92f), 20, SeedVisual, ItemKind.Seed),
+                Bruma = BuildProduct("Bruma", 2f, ProductEffect.Glow, Unlock.Garden, new Color(0.42f, 0.95f, 0.72f), new Color(0.22f, 0.72f, 0.52f),
+                    BuildItem("HojaLunar", "Hoja lunar", new Color(0.24f, 0.72f, 0.50f), 20, LeafVisual, ItemKind.Ingredient))
             };
 
             ArtLibrary.Import();
@@ -222,8 +225,8 @@ namespace MareaBaja.EditorTools
 
             Place(goods.Brisa.ingredient, new Vector3(-12.3f, 1.14f, -2.6f), 3);
             Place(goods.Bags, new Vector3(-12.3f, 1.14f, -1.8f), 10);
-            BuildMixingStation(group, goods);
-            BuildPackingStation(group, goods);
+            BuildMixingStation(group, goods, new Vector3(-9.5f, Curb, -2.85f));
+            BuildPackingStation(group, goods, new Vector3(-9.5f, Curb, 2.85f));
 
             var chest = Child("Chest", group, new Vector3(-12.95f, Curb, -0.1f));
             chest.localPosition = new Vector3(-12.95f, Curb, -0.1f);
@@ -234,9 +237,10 @@ namespace MareaBaja.EditorTools
             Assign(chest.gameObject.AddComponent<StorageBox>(), ("lid", lid));
         }
 
-        static void BuildMixingStation(Transform room, Goods goods)
+        static void BuildMixingStation(Transform room, Goods goods, Vector3 place, int batches = 1)
         {
-            var station = Child("Mixing Station", room, new Vector3(-9.5f, Curb, -2.85f));
+            var station = Child("Mixing Station", room, Vector3.zero);
+            station.position = place;
             var wood = Mat("Wood", 0.52f, 0.37f, 0.25f);
             var metal = Mat("Metal", 0.24f, 0.27f, 0.29f);
             var steel = Mat("Steel", 0.62f, 0.66f, 0.70f, 0.45f);
@@ -258,12 +262,13 @@ namespace MareaBaja.EditorTools
             Cylinder("Cap", bigPot.transform, bigPot.transform.position + Vector3.up * 0.39f, new Vector3(0.3f, 0.06f, 0.3f), metal);
             bigPot.SetActive(false);
 
-            station.gameObject.AddComponent<MixingStation>().Configure(goods.Lines, spoon, liquid.GetComponent<Renderer>(), bigPot);
+            station.gameObject.AddComponent<MixingStation>().Configure(goods.Lines, spoon, liquid.GetComponent<Renderer>(), bigPot, batches);
         }
 
-        static void BuildPackingStation(Transform room, Goods goods)
+        static void BuildPackingStation(Transform room, Goods goods, Vector3 place, int bags = 1)
         {
-            var station = Child("Packing Station", room, new Vector3(-9.5f, Curb, 2.85f));
+            var station = Child("Packing Station", room, Vector3.zero);
+            station.position = place;
             var wood = Mat("Wood", 0.52f, 0.37f, 0.25f);
             var red = Mat("AwningRed", 0.82f, 0.30f, 0.26f);
             var metal = Mat("Metal", 0.24f, 0.27f, 0.29f);
@@ -279,7 +284,7 @@ namespace MareaBaja.EditorTools
             Part(press, Vector3.zero, new Vector3(0.56f, 0.12f, 0.34f), red);
             Part(press, new Vector3(0f, 0.1f, -0.2f), new Vector3(0.08f, 0.06f, 0.4f), metal);
 
-            station.gameObject.AddComponent<PackingStation>().Configure(goods.Bags, press);
+            station.gameObject.AddComponent<PackingStation>().Configure(goods.Bags, press, bags);
         }
 
         static void BuildShop(Goods stock)
@@ -368,10 +373,11 @@ namespace MareaBaja.EditorTools
             var neighbors = BuildNeighbors(goods, town);
             town.Configure(clock, player.transform, player.GetComponent<PlayerMessages>(), places, neighbors);
             var interactor = player.GetComponent<Interactor>();
-            enterprise.Configure(town, interactor, Object.FindAnyObjectByType<StorageBox>(), goods.Lines, goods.Bags, BuildEmployees());
+            enterprise.Configure(town, interactor, level.Find("Rented Room").GetComponentInChildren<StorageBox>(), goods.Lines, goods.Bags, BuildEmployees());
             Assign(interactor, ("enterprise", enterprise));
             Assign(player.GetComponent<Phone>(), ("town", town), ("owner", interactor));
-            Assign(Object.FindAnyObjectByType<Bed>(), ("town", town));
+            foreach (var bed in Object.FindObjectsByType<Bed>(FindObjectsSortMode.None)) Assign(bed, ("town", town));
+            foreach (var planter in Object.FindObjectsByType<Planter>(FindObjectsSortMode.None)) Assign(planter, ("town", town));
             townObject.GetComponent<DayLight>().Apply(8f, 0f);
             return town;
         }
@@ -1229,6 +1235,15 @@ namespace MareaBaja.EditorTools
             {
                 var bag = Part(parent, new Vector3(0f, -0.09f + i * 0.025f, 0f), new Vector3(0.2f, 0.018f, 0.16f), material);
                 bag.localRotation = Quaternion.Euler(0f, i * 11f, 0f);
+            }
+        }
+
+        static void SeedVisual(Transform parent, Material material)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                var seed = Part(parent, new Vector3((i % 3 - 1) * 0.05f, -0.03f + i / 3 * 0.03f, (i / 3 - 0.5f) * 0.06f), new Vector3(0.035f, 0.025f, 0.05f), material);
+                seed.localRotation = Quaternion.Euler(i * 13f, i * 61f, 0f);
             }
         }
 
