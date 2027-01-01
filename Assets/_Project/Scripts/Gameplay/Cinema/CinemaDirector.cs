@@ -16,7 +16,8 @@ namespace MareaBaja.Gameplay
         const float TooClose = 1.5f;
         const float SyllableSeconds = 0.13f;
         const float VoiceShare = 0.75f;
-        const float FillDistance = 1.7f;
+        const float CloseFill = 1.7f;
+        const float WideFill = 3.4f;
         const float Sunrise = 5.8f;
         const float Sunset = 18f;
 
@@ -256,7 +257,7 @@ namespace MareaBaja.Gameplay
             if (blur != null) blur.focusDistance.value = Vector3.Distance(position, look);
 
             fill.enabled = town.SkyHour > Sunset || town.SkyHour < Sunrise;
-            var towards = Vector3.ClampMagnitude(position - look, FillDistance);
+            var towards = Vector3.ClampMagnitude(position - look, shot.IsClose ? CloseFill : WideFill);
             fill.transform.position = look + towards + view.transform.right * 0.7f + Vector3.up * 0.5f;
 
             foreach (var extra in crowd)

@@ -338,7 +338,7 @@ namespace MareaBaja.Gameplay
             {
                 new CinemaShot
                 {
-                    From = new Vector3(-1.4f, 1.8f, 68.6f), To = new Vector3(-1.2f, 1.75f, 69.8f),
+                    From = new Vector3(-2.2f, 1.9f, 69.6f), To = new Vector3(-2.05f, 1.85f, 70.7f),
                     LookFrom = new Vector3(0.2f, 1.3f, 76f), LookTo = new Vector3(0.2f, 1.4f, 76f),
                     FieldOfView = 42f, ShortestSeconds = 5f, FadesIn = true, Stage = PierEnd, StageRadius = 24f,
                     Lines = new[] { Patrona(Words.Of("Tu tío nunca quiso sentarse a hablar conmigo.")) },
