@@ -64,6 +64,8 @@ namespace MareaBaja.Gameplay
             RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.12f, 0.15f, 0.25f), new Color(0.50f, 0.50f, 0.47f), strength);
             RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.07f, 0.08f, 0.13f), new Color(0.30f, 0.26f, 0.22f), strength);
 
+            RenderSettings.reflectionIntensity = Mathf.Lerp(0.12f, 1f, strength);
+
             ApplySky(runtimeSky != null ? runtimeSky : sky, isDay, strength, Mathf.Clamp01(height * 1.6f));
 
             bool lampsOn = hour > 17.8f || hour < 6.2f;

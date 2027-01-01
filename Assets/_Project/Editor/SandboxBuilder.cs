@@ -624,7 +624,8 @@ namespace MareaBaja.EditorTools
             Box("Crate", group, new Vector3(7.6f, 0.35f, 7.8f), new Vector3(0.8f, 0.8f, 0.8f), wood);
             Box("Crate", group, new Vector3(8.5f, 0.45f, 8.6f), new Vector3(1f, 1f, 1f), wood);
 
-            foreach (float z in new[] { -14f, -5f, 7f, 23f, 38f }) LampPost(group, new Vector3(-4.4f, Curb, z), metal);
+            foreach (float z in new[] { -14f, -5f, 7f, 23f, 38f }) LampPost(group, new Vector3(-4.4f, Curb, z), metal, 1f);
+            foreach (float z in new[] { -10f, 4.6f, 14.5f, 30f }) LampPost(group, new Vector3(4.4f, Curb, z), metal, -1f);
             // Bus stop
             Box("BenchSeat", group, new Vector3(-6.1f, Curb + 0.45f, -6f), new Vector3(0.5f, 0.08f, 2f), wood);
             Box("BenchLeg", group, new Vector3(-6.1f, Curb + 0.2f, -6.8f), new Vector3(0.4f, 0.42f, 0.1f), metal);
@@ -644,13 +645,13 @@ namespace MareaBaja.EditorTools
             Box("EndWall", group, new Vector3(0f, 1.4f, -21f), new Vector3(30f, 2.8f, 0.5f), wall);
         }
 
-        static void LampPost(Transform parent, Vector3 position, Material metal)
+        static void LampPost(Transform parent, Vector3 position, Material metal, float towardsRoad)
         {
             Box("LampPost", parent, position + Vector3.up * 2f, new Vector3(0.14f, 4f, 0.14f), metal);
-            Box("LampArm", parent, position + new Vector3(0.5f, 3.95f, 0f), new Vector3(1.1f, 0.1f, 0.1f), metal, solid: false);
-            Box("LampHead", parent, position + new Vector3(1f, 3.85f, 0f), new Vector3(0.45f, 0.14f, 0.25f), Mat("LampGlass", 1f, 0.90f, 0.68f), solid: false);
+            Box("LampArm", parent, position + new Vector3(towardsRoad * 0.5f, 3.95f, 0f), new Vector3(1.1f, 0.1f, 0.1f), metal, solid: false);
+            Box("LampHead", parent, position + new Vector3(towardsRoad, 3.85f, 0f), new Vector3(0.45f, 0.14f, 0.25f), Mat("LampGlass", 1f, 0.90f, 0.68f), solid: false);
 
-            var lamp = Child("LampLight", parent, position + new Vector3(1f, 3.7f, 0f)).gameObject.AddComponent<Light>();
+            var lamp = Child("LampLight", parent, position + new Vector3(towardsRoad, 3.7f, 0f)).gameObject.AddComponent<Light>();
             lamp.type = LightType.Spot;
             lamp.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             lamp.spotAngle = 125f;
