@@ -11,6 +11,8 @@ namespace MareaBaja.Gameplay
         const double RestockMinutes = 90d;
         const float PersonalSpace = 1.7f;
         const float SpotSpacing = 0.9f;
+        const float WalkSpeed = 1.5f;
+        const float FastSpeed = 5f;
 
         [SerializeField] NeighborProfile profile;
         [SerializeField] ItemDefinition product;
@@ -32,7 +34,9 @@ namespace MareaBaja.Gameplay
         public bool KnowsTaste { get; private set; }
         public bool IsTalking { get; set; }
         public bool IsIndoors { get; private set; }
-        public bool IsFloating => animator.IsFloating;
+        public bool IsUnderEffect => animator.IsUnderEffect;
+
+        public static bool IsForSale(ItemKey key) => key.Item != null && key.Item.Kind == ItemKind.Packed;
         public bool WantsToBuy => town.Clock.TotalMinutes >= wantsAt;
         public Vector3 FacePosition => animator.Body.position + Vector3.up * 1.45f;
         public string Whereabouts => IsIndoors ? "En casa" : destination == null ? string.Empty : IsWalking ? $"Va hacia {destination.Label}" : $"En {destination.Label}";
@@ -74,14 +78,14 @@ namespace MareaBaja.Gameplay
             Relationship.Change(Relationship.TrustFromSale(sold, profile.likedAdditive));
             wantsAt = town.Clock.TotalMinutes + RestockMinutes;
             KnowsTaste = true;
-            animator.StartFloating();
+            animator.StartEffect(sold.Item.Effect);
             return price;
         }
 
         /// <summary>A stranger tries a free bag. They only become a contact if it is decent.</summary>
         public bool TrySample(ItemKey sample)
         {
-            animator.StartFloating();
+            animator.StartEffect(sample.Item.Effect);
             if (sample.Quality == Quality.Low) return false;
             Relationship.Meet();
             return true;
@@ -92,10 +96,11 @@ namespace MareaBaja.Gameplay
         public int CompleteOrder()
         {
             int reward = Order.Reward;
+            var effect = Order.Product.Effect;
             Order = null;
             KnowsTaste = true;
             Relationship.Change(Core.Order.TrustOnTime);
-            animator.StartFloating();
+            animator.StartEffect(effect);
             return reward;
         }
 
@@ -145,6 +150,7 @@ namespace MareaBaja.Gameplay
             FollowRoutine();
             bool playerIsClose = !IsIndoors && Flat(town.Player.position - transform.position).magnitude < PersonalSpace;
             agent.isStopped = IsTalking || playerIsClose;
+            agent.speed = animator.IsUnderEffect && animator.Effect == ProductEffect.Fast ? FastSpeed : WalkSpeed;
             animator.Speed = agent.velocity.magnitude;
 
             if (IsTalking || playerIsClose) TurnTo(Flat(town.Player.position - transform.position));

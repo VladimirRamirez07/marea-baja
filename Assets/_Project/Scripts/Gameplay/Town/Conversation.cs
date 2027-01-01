@@ -39,6 +39,8 @@ namespace MareaBaja.Gameplay
         readonly Interactor client;
         readonly List<DialogueOption> options = new List<DialogueOption>();
 
+        public Customer Neighbor => neighbor;
+
         public Conversation(Customer customer, Interactor interactor)
         {
             neighbor = customer;
@@ -85,7 +87,7 @@ namespace MareaBaja.Gameplay
             options.Clear();
             if (!neighbor.Relationship.IsKnown)
             {
-                bool hasSample = Bag.CountOf(neighbor.Product) > 0;
+                bool hasSample = Bag.CountWhere(Customer.IsForSale) > 0;
                 options.Add(new DialogueOption(hasSample ? "Ofrecer una bolsita de muestra" : "Ofrecer una muestra (no llevas bolsitas)", hasSample, GiveSample));
             }
             else
@@ -93,6 +95,7 @@ namespace MareaBaja.Gameplay
                 AddOrderOption();
                 AddSaleOption();
                 options.Add(new DialogueOption("Conversar", true, Chat));
+                options.AddRange(client.Story.OptionsFor(this));
             }
             options.Add(new DialogueOption("Adiós", true, () => client.Input.CloseModal()));
         }
@@ -108,7 +111,7 @@ namespace MareaBaja.Gameplay
 
         void AddSaleOption()
         {
-            var offered = Bag.Peek(neighbor.Product);
+            var offered = Bag.PeekWhere(Customer.IsForSale);
             if (!neighbor.WantsToBuy) options.Add(new DialogueOption("Vender (compró hace poco)", false, null));
             else if (offered.IsEmpty) options.Add(new DialogueOption("Vender (no llevas bolsitas)", false, null));
             else options.Add(new DialogueOption($"Vender {offered.DisplayName} por ${neighbor.OfferFor(offered)}", true, Sell));
@@ -117,7 +120,7 @@ namespace MareaBaja.Gameplay
         void GiveSample()
         {
             client.Law.ReportDeal();
-            bool liked = neighbor.TrySample(Bag.TakeOne(neighbor.Product));
+            bool liked = neighbor.TrySample(Bag.TakeOneWhere(Customer.IsForSale));
             if (liked)
             {
                 client.Messages.Post($"Nuevo contacto: {neighbor.Profile.displayName}");
@@ -132,10 +135,11 @@ namespace MareaBaja.Gameplay
         void Sell()
         {
             client.Law.ReportDeal();
-            var sold = Bag.TakeOne(neighbor.Product);
+            var sold = Bag.TakeOneWhere(Customer.IsForSale);
             int price = neighbor.Buy(sold);
             client.Wallet.Wallet.Earn(price);
             client.Messages.Post($"+${price}");
+            client.Story.RegisterSale(neighbor.transform.position);
             Say(ReactionTo(sold) + Introduction());
         }
 
@@ -147,6 +151,7 @@ namespace MareaBaja.Gameplay
             int reward = neighbor.CompleteOrder();
             client.Wallet.Wallet.Earn(reward);
             client.Messages.Post($"+${reward}  Pedido entregado");
+            client.Story.RegisterSale(neighbor.transform.position);
             Say("A tiempo y completo. Así da gusto." + Introduction());
         }
 
@@ -175,11 +180,23 @@ namespace MareaBaja.Gameplay
             return $" Por cierto, le hablé de ti a {friend.Profile.displayName}.";
         }
 
-        void Say(string line)
+        /// <summary>Changes the line and goes back to the usual answers.</summary>
+        public void Say(string line)
         {
             Line = line;
             BuildOptions();
             Changed?.Invoke();
         }
+
+        /// <summary>Changes the line with a special list of answers.</summary>
+        public void Say(string line, IEnumerable<DialogueOption> answers)
+        {
+            Line = line;
+            options.Clear();
+            options.AddRange(answers);
+            Changed?.Invoke();
+        }
+
+        public void Restart() => Say(OpeningLine());
     }
 }

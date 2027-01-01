@@ -16,5 +16,8 @@ MonoBehaviour:
   maxStack: 20
   color: {r: 0.38, g: 0.78, b: 0.95, a: 1}
   worldPrefab: {fileID: 8885650190303678613, guid: ded5ecdbfe9c36b418340050556f1eb3, type: 3}
-  hasQuality: 1
-  illegal: 1
+  kind: 3
+  productName: Brisa
+  value: 1
+  effect: 0
+  packedForm: {fileID: 11400000, guid: 754bac2665ac67043ab6bd88b19121cf, type: 2}

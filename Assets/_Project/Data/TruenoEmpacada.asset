@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5496bb331dd8f341988a9c2c05ea082, type: 3}
+  m_Name: TruenoEmpacada
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.ItemDefinition
+  displayName: Bolsita de Trueno
+  maxStack: 20
+  color: {r: 0.95, g: 0.7, b: 0.15, a: 1}
+  worldPrefab: {fileID: 3927180474589817634, guid: cdf2c0427a8eb1348b2561950ac85a84, type: 3}
+  kind: 4
+  productName: Trueno
+  value: 2.3
+  effect: 2
+  packedForm: {fileID: 0}

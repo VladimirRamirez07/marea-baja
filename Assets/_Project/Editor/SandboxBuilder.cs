@@ -21,7 +21,10 @@ namespace MareaBaja.EditorTools
 
         struct Goods
         {
-            public ItemDefinition Algae, Syrup, Mint, Bags, Loose, Packed;
+            public ItemDefinition Syrup, Mint, Bags;
+            public ProductLine Brisa, Coral, Trueno;
+
+            public ProductLine[] Lines => new[] { Brisa, Coral, Trueno };
         }
 
         static Transform level;
@@ -38,12 +41,15 @@ namespace MareaBaja.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var goods = new Goods
             {
-                Algae = BuildItem("Alga", "Alga luminosa", new Color(0.30f, 0.80f, 0.55f), 20, AlgaeVisual),
-                Syrup = BuildItem("Sirope", "Sirope", new Color(0.85f, 0.25f, 0.30f), 10, BottleVisual),
-                Mint = BuildItem("Menta", "Menta", new Color(0.55f, 0.85f, 0.45f), 10, LeafVisual),
-                Bags = BuildItem("Bolsas", "Bolsas vacías", new Color(0.80f, 0.88f, 0.92f), 50, BagsVisual),
-                Loose = BuildItem("Brisa", "Brisa", new Color(0.38f, 0.78f, 0.95f), 20, CrystalVisual, isProduct: true),
-                Packed = BuildItem("BrisaEmpacada", "Bolsita de Brisa", new Color(0.20f, 0.55f, 0.90f), 20, PouchVisual, isProduct: true)
+                Syrup = BuildItem("Sirope", "Sirope", new Color(0.85f, 0.25f, 0.30f), 10, BottleVisual, ItemKind.Additive),
+                Mint = BuildItem("Menta", "Menta", new Color(0.55f, 0.85f, 0.45f), 10, LeafVisual, ItemKind.Additive),
+                Bags = BuildItem("Bolsas", "Bolsas vacías", new Color(0.80f, 0.88f, 0.92f), 50, BagsVisual, ItemKind.Supply),
+                Brisa = BuildProduct("Brisa", 1f, ProductEffect.Float, Unlock.None, new Color(0.38f, 0.78f, 0.95f), new Color(0.20f, 0.55f, 0.90f),
+                    BuildItem("Alga", "Alga luminosa", new Color(0.30f, 0.80f, 0.55f), 20, AlgaeVisual, ItemKind.Ingredient)),
+                Coral = BuildProduct("Coral", 1.6f, ProductEffect.Colors, Unlock.Coral, new Color(1f, 0.55f, 0.62f), new Color(0.92f, 0.34f, 0.48f),
+                    BuildItem("Cristal", "Cristal de arrecife", new Color(0.98f, 0.70f, 0.78f), 20, CrystalVisual, ItemKind.Ingredient)),
+                Trueno = BuildProduct("Trueno", 2.3f, ProductEffect.Fast, Unlock.Trueno, new Color(1f, 0.86f, 0.35f), new Color(0.95f, 0.70f, 0.15f),
+                    BuildItem("SalTormenta", "Sal de tormenta", new Color(0.62f, 0.60f, 0.80f), 20, CrystalVisual, ItemKind.Ingredient))
             };
 
             lamps.Clear();
@@ -54,6 +60,7 @@ namespace MareaBaja.EditorTools
             BuildShop(goods);
             BuildBlocks();
             BuildProps();
+            BuildBusinesses();
             BuildBounds();
             BakeNavigation();
 
@@ -61,7 +68,8 @@ namespace MareaBaja.EditorTools
             player.transform.SetPositionAndRotation(new Vector3(-10f, Curb + 0.05f, 0f), Quaternion.Euler(0f, 90f, 0f));
             var town = BuildTown(goods, player, sun, moon);
             BuildPolice(town, player);
-            BuildHud(player, goods, town);
+            BuildStory(town, player);
+            BuildHud(player, town);
 
             string path = Root + "/Scenes/" + SceneNames.Sandbox + ".unity";
             EditorSceneManager.SaveScene(scene, path);
@@ -198,7 +206,7 @@ namespace MareaBaja.EditorTools
             var toggle = Box("LightSwitch", group, new Vector3(-6.72f, Curb + 1.3f, 0.85f), new Vector3(0.05f, 0.16f, 0.12f), trim, isStatic: false);
             Assign(toggle.AddComponent<LightSwitch>(), ("target", bulb));
 
-            Place(goods.Algae, new Vector3(-12.3f, 1.14f, -2.6f), 3);
+            Place(goods.Brisa.ingredient, new Vector3(-12.3f, 1.14f, -2.6f), 3);
             Place(goods.Bags, new Vector3(-12.3f, 1.14f, -1.8f), 10);
             BuildMixingStation(group, goods);
             BuildPackingStation(group, goods);
@@ -236,8 +244,7 @@ namespace MareaBaja.EditorTools
             Cylinder("Cap", bigPot.transform, bigPot.transform.position + Vector3.up * 0.39f, new Vector3(0.3f, 0.06f, 0.3f), metal);
             bigPot.SetActive(false);
 
-            station.gameObject.AddComponent<MixingStation>().Configure(goods.Algae, goods.Loose,
-                new[] { goods.Syrup, goods.Mint }, spoon, liquid.GetComponent<Renderer>(), bigPot);
+            station.gameObject.AddComponent<MixingStation>().Configure(goods.Lines, spoon, liquid.GetComponent<Renderer>(), bigPot);
         }
 
         static void BuildPackingStation(Transform room, Goods goods)
@@ -258,7 +265,7 @@ namespace MareaBaja.EditorTools
             Part(press, Vector3.zero, new Vector3(0.56f, 0.12f, 0.34f), red);
             Part(press, new Vector3(0f, 0.1f, -0.2f), new Vector3(0.08f, 0.06f, 0.4f), metal);
 
-            station.gameObject.AddComponent<PackingStation>().Configure(goods.Loose, goods.Bags, goods.Packed, press);
+            station.gameObject.AddComponent<PackingStation>().Configure(goods.Bags, press);
         }
 
         static void BuildShop(Goods stock)
@@ -324,12 +331,14 @@ namespace MareaBaja.EditorTools
 
             keeper.gameObject.AddComponent<Shop>().Configure(new[]
             {
-                new ShopOffer { item = stock.Algae, count = 1, price = 5 },
+                new ShopOffer { item = stock.Brisa.ingredient, count = 1, price = 5 },
                 new ShopOffer { item = stock.Bags, count = 10, price = 3 },
                 new ShopOffer { item = stock.Mint, count = 1, price = 2 },
                 new ShopOffer { item = stock.Syrup, count = 1, price = 2 },
-                new ShopOffer { isBigPot = true, count = 1, price = 120 }
-            }, stock.Algae, stock.Bags, new[] { stock.Loose, stock.Packed });
+                new ShopOffer { isBigPot = true, count = 1, price = 120 },
+                new ShopOffer { item = stock.Coral.ingredient, count = 1, price = 11, requires = Unlock.Coral },
+                new ShopOffer { item = stock.Trueno.ingredient, count = 1, price = 18, requires = Unlock.Trueno }
+            }, stock.Brisa.ingredient, stock.Bags);
         }
 
         static TownDirectory BuildTown(Goods goods, GameObject player, Light sun, Light moon)
@@ -338,12 +347,16 @@ namespace MareaBaja.EditorTools
             var clock = townObject.AddComponent<TownClock>();
             var town = townObject.AddComponent<TownDirectory>();
             townObject.AddComponent<DayLight>().Configure(clock, sun, moon, lamps.ToArray(), SkyMaterial());
-            Assign(townObject.AddComponent<OrderBook>(), ("town", town));
+            var enterprise = townObject.AddComponent<Enterprise>();
+            Assign(townObject.AddComponent<OrderBook>(), ("town", town), ("enterprise", enterprise));
 
             var places = BuildPlaces();
             var neighbors = BuildNeighbors(goods, town);
             town.Configure(clock, player.transform, player.GetComponent<PlayerMessages>(), places, neighbors);
-            Assign(player.GetComponent<Phone>(), ("town", town));
+            var interactor = player.GetComponent<Interactor>();
+            enterprise.Configure(town, interactor, Object.FindAnyObjectByType<StorageBox>(), goods.Lines, goods.Bags, BuildEmployees());
+            Assign(interactor, ("enterprise", enterprise));
+            Assign(player.GetComponent<Phone>(), ("town", town), ("owner", interactor));
             Assign(Object.FindAnyObjectByType<Bed>(), ("town", town));
             townObject.GetComponent<DayLight>().Apply(8f);
             return town;
@@ -434,7 +447,7 @@ namespace MareaBaja.EditorTools
                 agent.angularSpeed = 260f;
                 agent.stoppingDistance = 0.1f;
                 var customer = root.gameObject.AddComponent<Customer>();
-                customer.Configure(profile, goods.Packed, town, neighbors.Count);
+                customer.Configure(profile, goods.Brisa.packed, town, neighbors.Count);
                 neighbors.Add(customer);
             }
 
@@ -687,14 +700,36 @@ namespace MareaBaja.EditorTools
             Box("Bow", boat, new Vector3(-9f, 0.35f, 42.9f), new Vector3(0.9f, 0.8f, 0.7f), hull);
             Box("Keel", boat, new Vector3(-9f, 1f, 41.2f), new Vector3(0.16f, 0.14f, 3.6f), Mat("Trim", 0.95f, 0.91f, 0.82f), solid: false);
 
-            // Crouch practice: a pipe that crosses the alley.
-            Box("Pipe", group, new Vector3(-8f, 1.5f, 6.25f), new Vector3(0.35f, 0.45f, 5.5f), metal);
+            // Crouch practice: a low beam on two posts that crosses the alley.
+            Box("Beam", group, new Vector3(-8f, 1.5f, 6.25f), new Vector3(0.28f, 0.45f, 5.5f), wood);
+            Box("BeamPost", group, new Vector3(-8f, 0.85f, 3.75f), new Vector3(0.34f, 1.8f, 0.34f), wood);
+            Box("BeamPost", group, new Vector3(-8f, 0.85f, 9.2f), new Vector3(0.34f, 1.8f, 0.34f), wood);
 
             Box("Crate", group, new Vector3(7.6f, 0.35f, 7.8f), new Vector3(0.8f, 0.8f, 0.8f), wood);
             Box("Crate", group, new Vector3(8.5f, 0.45f, 8.6f), new Vector3(1f, 1f, 1f), wood);
 
             foreach (float z in new[] { -14f, -5f, 7f, 23f, 38f }) LampPost(group, new Vector3(-4.4f, Curb, z), metal, 1f);
             foreach (float z in new[] { -10f, 4.6f, 14.5f, 30f }) LampPost(group, new Vector3(4.4f, Curb, z), metal, -1f);
+            // Cover on the pier
+            for (int i = 0; i < 4; i++)
+            {
+                float x = i % 2 == 0 ? 1.3f : -1.3f;
+                Box("PierCrate", group, new Vector3(x, 0.65f, 57f + i * 7f), new Vector3(1.5f, 1.3f, 1.2f), wood);
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i == 0 ? 2.35f : -2.35f;
+                Box("LanternPost", group, new Vector3(side, 1.1f, 60.5f + i * 14f), new Vector3(0.1f, 2.2f, 0.1f), metal);
+                var lantern = Box("Lantern", group, new Vector3(side, 2.3f, 60.5f + i * 14f), new Vector3(0.22f, 0.28f, 0.22f), Mat("LampGlass", 1f, 0.90f, 0.68f), solid: false);
+                var glow = Child("Glow", lantern.transform, Vector3.zero).gameObject.AddComponent<Light>();
+                glow.type = LightType.Point;
+                glow.color = new Color(1f, 0.78f, 0.48f);
+                glow.range = 8f;
+                glow.intensity = 5f;
+                glow.enabled = false;
+                lamps.Add(glow);
+            }
+
             // Bus stop
             Box("BenchSeat", group, new Vector3(-6.1f, Curb + 0.45f, -6f), new Vector3(0.5f, 0.08f, 2f), wood);
             Box("BenchLeg", group, new Vector3(-6.1f, Curb + 0.2f, -6.8f), new Vector3(0.4f, 0.42f, 0.1f), metal);
@@ -730,6 +765,159 @@ namespace MareaBaja.EditorTools
             return spot;
         }
 
+        static void BuildBusinesses()
+        {
+            var group = Group("Businesses");
+            var steel = Mat("Steel", 0.62f, 0.66f, 0.70f, 0.45f);
+            var teal = Mat("DoorTeal", 0.16f, 0.48f, 0.48f);
+
+            var machine = new GameObject("Cash Machine").transform;
+            machine.SetParent(group);
+            machine.gameObject.AddComponent<CashMachine>();
+            Box("Body", machine, new Vector3(6.25f, Curb + 0.85f, 9.9f), new Vector3(0.5f, 1.7f, 0.7f), teal);
+            Box("Screen", machine, new Vector3(5.99f, Curb + 1.25f, 9.9f), new Vector3(0.04f, 0.3f, 0.44f), Mat("Screen", 0.55f, 0.90f, 0.95f, 0.6f), solid: false);
+            Box("Keys", machine, new Vector3(5.97f, Curb + 0.95f, 9.9f), new Vector3(0.1f, 0.06f, 0.34f), steel, solid: false);
+
+            // The laundry uses the yellow building.
+            var laundry = new GameObject("Laundry").transform;
+            laundry.SetParent(group);
+            Box("Door", laundry, new Vector3(-6.38f, Curb + 1.05f, -13f), new Vector3(0.04f, 2.05f, 0.92f), teal, isStatic: false);
+            Box("Sign", laundry, new Vector3(-6.35f, 2.75f, -13f), new Vector3(0.1f, 0.5f, 2.6f), Mat("Trim", 0.95f, 0.91f, 0.82f), isStatic: false);
+            var bubbles = new GameObject("Open").transform;
+            bubbles.SetParent(laundry);
+            for (int i = 0; i < 5; i++)
+            {
+                Box("Bubble", bubbles, new Vector3(-6.28f, 2.75f + (i % 2) * 0.12f, -13.9f + i * 0.45f), Vector3.one * (0.16f + (i % 3) * 0.06f), Mat("Screen", 0.55f, 0.90f, 0.95f, 0.6f), solid: false, isStatic: false);
+            }
+            bubbles.gameObject.SetActive(false);
+            laundry.gameObject.AddComponent<Front>().Configure("Lavandería Espuma", 300, 150, 20, Unlock.None, bubbles.gameObject);
+
+            Kiosk(group, "Soda El Ancla", new Vector3(8.5f, 0f, 39.5f), -1f, Mat("WallBlue", 0.45f, 0.62f, 0.74f), 650, 250, 45, Unlock.None);
+            Kiosk(group, "Pescadería del Muelle", new Vector3(-6.3f, 0f, 46.3f), 1f, Mat("WallMint", 0.55f, 0.78f, 0.68f), 1200, 400, 90, Unlock.FishShop);
+        }
+
+        static void Kiosk(Transform parent, string name, Vector3 position, float facing, Material wall, int price, int limit, int income, Unlock unlock)
+        {
+            var kiosk = new GameObject(name).transform;
+            kiosk.SetParent(parent);
+            var wood = Mat("Wood", 0.52f, 0.37f, 0.25f);
+            var trim = Mat("Trim", 0.95f, 0.91f, 0.82f);
+            Box("Body", kiosk, position + Vector3.up * 1.3f, new Vector3(2.6f, 2.6f, 3f), wall);
+            Box("Roof", kiosk, position + Vector3.up * 2.7f, new Vector3(3.2f, 0.2f, 3.6f), Mat("RoofZinc", 0.56f, 0.60f, 0.62f));
+            Box("Counter", kiosk, position + new Vector3(facing * 1.45f, 0.95f, 0f), new Vector3(0.5f, 0.12f, 2.6f), wood);
+            Box("Shutter", kiosk, position + new Vector3(facing * 1.31f, 1.65f, 0f), new Vector3(0.06f, 1.2f, 2.4f), Mat("Metal", 0.24f, 0.27f, 0.29f), isStatic: false);
+
+            var open = new GameObject("Open").transform;
+            open.SetParent(kiosk);
+            Box("Light", open, position + new Vector3(facing * 1.33f, 1.65f, 0f), new Vector3(0.06f, 1.15f, 2.35f), Mat("LampGlass", 1f, 0.90f, 0.68f), solid: false, isStatic: false);
+            for (int i = 0; i < 4; i++)
+            {
+                var strip = Box("Awning", open, position + new Vector3(facing * 1.75f, 2.35f, -1.05f + i * 0.7f), new Vector3(1f, 0.05f, 0.7f), i % 2 == 0 ? trim : Mat("AwningRed", 0.82f, 0.30f, 0.26f), solid: false, isStatic: false);
+                strip.transform.rotation = Quaternion.Euler(0f, 0f, facing * -16f);
+            }
+            open.gameObject.SetActive(false);
+            kiosk.gameObject.AddComponent<Front>().Configure(name, price, limit, income, unlock, open.gameObject);
+        }
+
+        static Employee[] BuildEmployees()
+        {
+            var group = Group("Employees");
+            GameObject Person(string name, Vector3 position, float yaw, Look look)
+            {
+                var person = new GameObject(name).transform;
+                person.SetParent(group);
+                person.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+                Character(person, look);
+                person.gameObject.SetActive(false);
+                return person.gameObject;
+            }
+
+            var black = Mat("HairBlack", 0.12f, 0.10f, 0.10f);
+            var jeans = Mat("Jeans", 0.24f, 0.34f, 0.50f);
+            return new[]
+            {
+                new Employee { name = "Toño", job = Job.Dealer, hiringCost = 60, dailyWage = 20, description = "vendedor",
+                    body = Person("Tono", new Vector3(-6.05f, Curb, 12.4f), 90f, new Look { Skin = Mat("SkinTan", 0.72f, 0.49f, 0.35f), Shirt = Mat("DoorTeal", 0.16f, 0.48f, 0.48f), Legs = jeans, Hair = black, Style = HairStyle.Cap, Width = 1.05f }) },
+                new Employee { name = "Pulga", job = Job.Producer, hiringCost = 90, dailyWage = 30, description = "productora",
+                    body = Person("Pulga", new Vector3(-8.2f, Curb, -2.95f), -20f, new Look { Skin = Mat("SkinDark", 0.42f, 0.27f, 0.20f), Shirt = Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), Legs = jeans, Hair = black, Style = HairStyle.Bun, Width = 0.85f }) },
+                new Employee { name = "Mosca", job = Job.Lookout, hiringCost = 50, dailyWage = 15, description = "vigilante",
+                    body = Person("Mosca", new Vector3(6.05f, Curb, 21.1f), -90f, new Look { Skin = Mat("SkinLight", 0.93f, 0.74f, 0.58f), Shirt = Mat("DumpsterGreen", 0.20f, 0.40f, 0.30f), Legs = jeans, Hair = black, Style = HairStyle.Spikes, Width = 0.85f }) }
+            };
+        }
+
+        static void BuildStory(TownDirectory town, GameObject player)
+        {
+            var group = Group("Story");
+            var interactor = player.GetComponent<Interactor>();
+            var story = town.gameObject.AddComponent<StoryDirector>();
+            var crabRed = Mat("CrabRed", 0.78f, 0.18f, 0.16f);
+            var black = Mat("HairBlack", 0.12f, 0.10f, 0.10f);
+
+            var tenaza = new GameObject("Tenaza").transform;
+            tenaza.SetParent(group);
+            tenaza.SetPositionAndRotation(new Vector3(1.7f, 0f, 49.3f), Quaternion.Euler(0f, 180f, 0f));
+            Character(tenaza, new Look { Skin = Mat("SkinSunburn", 0.94f, 0.56f, 0.46f), Shirt = crabRed, Legs = black, Hair = black, Style = HairStyle.Bald, Width = 1.45f });
+            var collector = tenaza.gameObject.AddComponent<StoryCharacter>();
+            collector.Configure("Tenaza", story);
+            story.Configure(town, interactor, collector);
+            Assign(interactor, ("story", story));
+
+            void Poster(Vector3 position, float yaw, float height = 0.95f)
+            {
+                var poster = Box("Poster", group, position, new Vector3(0.7f, height, 0.05f), crabRed, isStatic: false);
+                poster.AddComponent<GangPoster>();
+                var cream = Mat("Trim", 0.95f, 0.91f, 0.82f);
+                void Mark(float x, float y, float w, float h) =>
+                    Box("Mark", poster.transform, position + new Vector3(x, y, 0.03f), new Vector3(w, h, 0.02f), cream, solid: false, isStatic: false);
+                Mark(0f, -0.05f, 0.3f, 0.18f);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    Mark(s * 0.22f, 0.1f, 0.12f, 0.14f);
+                    Mark(s * 0.07f, 0.09f, 0.04f, 0.1f);
+                    Mark(s * 0.2f, -0.1f, 0.12f, 0.03f);
+                    Mark(s * 0.19f, -0.17f, 0.12f, 0.03f);
+                }
+                poster.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            }
+            Poster(new Vector3(2.5f, 1.6f, -20.72f), 0f);
+            Poster(new Vector3(9f, 1.7f, 4.54f), 0f);
+            Poster(new Vector3(-7.6f, 1.8f, 9.46f), 180f);
+            Poster(new Vector3(6.46f, 1.8f, 27.4f), -90f);
+            Poster(new Vector3(-3.6f, 0.5f, 49.41f), 180f, 0.7f);
+
+            var ledgerSpots = new[] { new Vector3(1.5f, 0f, 58.2f), new Vector3(-1.5f, 0f, 65.2f), new Vector3(1.2f, 0f, 80.8f) };
+            foreach (var spot in ledgerSpots)
+            {
+                var ledger = new GameObject("Ledger").transform;
+                ledger.SetParent(group);
+                ledger.position = spot;
+                var hit = ledger.gameObject.AddComponent<BoxCollider>();
+                hit.center = Vector3.up * 0.2f;
+                hit.size = new Vector3(0.5f, 0.4f, 0.5f);
+                var book = Child("Visual", ledger, Vector3.zero);
+                Part(book, new Vector3(0f, 0.1f, 0f), new Vector3(0.45f, 0.2f, 0.45f), Mat("Wood", 0.52f, 0.37f, 0.25f));
+                Part(book, new Vector3(0f, 0.235f, 0f), new Vector3(0.26f, 0.06f, 0.34f), crabRed).localRotation = Quaternion.Euler(0f, 20f, 0f);
+                ledger.gameObject.AddComponent<Ledger>().Configure(story, book.gameObject);
+            }
+
+            void Guard(string name, Look look, params Vector3[] route)
+            {
+                var root = new GameObject(name).transform;
+                root.SetParent(group);
+                root.position = route[0];
+                Character(root, look);
+                var agent = root.gameObject.AddComponent<NavMeshAgent>();
+                agent.radius = 0.3f;
+                agent.height = 1.8f;
+                agent.speed = 1.5f;
+                agent.angularSpeed = 260f;
+                agent.stoppingDistance = 0.1f;
+                root.gameObject.AddComponent<GangGuard>().Configure(story, player.GetComponent<PlayerMotor>(), route, ~((1 << PlayerLayer) | (1 << 2)));
+            }
+            Guard("Guard A", new Look { Skin = Mat("SkinTan", 0.72f, 0.49f, 0.35f), Shirt = crabRed, Legs = black, Hair = black, Style = HairStyle.Cap, Width = 1.2f }, new Vector3(0f, 0f, 53f), new Vector3(0f, 0f, 66.5f));
+            Guard("Guard B", new Look { Skin = Mat("SkinDark", 0.42f, 0.27f, 0.20f), Shirt = crabRed, Legs = black, Hair = black, Style = HairStyle.Spikes, Width = 1.1f }, new Vector3(0f, 0f, 80f), new Vector3(0f, 0f, 68.5f));
+        }
+
         static void LampPost(Transform parent, Vector3 position, Material metal, float towardsRoad)
         {
             Box("LampPost", parent, position + Vector3.up * 2f, new Vector3(0.14f, 4f, 0.14f), metal);
@@ -742,7 +930,7 @@ namespace MareaBaja.EditorTools
             lamp.spotAngle = 125f;
             lamp.innerSpotAngle = 60f;
             lamp.range = 14f;
-            lamp.intensity = 90f;
+            lamp.intensity = 42f;
             lamp.color = new Color(1f, 0.80f, 0.52f);
             lamp.enabled = false;
             lamps.Add(lamp);
@@ -855,7 +1043,7 @@ namespace MareaBaja.EditorTools
             return player;
         }
 
-        static void BuildHud(GameObject player, Goods goods, TownDirectory town)
+        static void BuildHud(GameObject player, TownDirectory town)
         {
             string panelPath = Root + "/UI/HudPanel.asset";
             var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(panelPath);
@@ -877,8 +1065,7 @@ namespace MareaBaja.EditorTools
             var input = player.GetComponent<PlayerInputReader>();
             var inventory = player.GetComponent<PlayerInventory>();
             var objective = hud.AddComponent<Objective>();
-            Assign(objective, ("inventory", inventory), ("town", town), ("ingredient", goods.Algae), ("bag", goods.Bags),
-                ("looseProduct", goods.Loose), ("packedProduct", goods.Packed));
+            Assign(objective, ("player", player.GetComponent<Interactor>()), ("town", town));
             Assign(hud.AddComponent<HudView>(), ("input", input), ("inventory", inventory), ("interactor", player.GetComponent<Interactor>()),
                 ("wallet", player.GetComponent<PlayerWallet>()), ("messages", player.GetComponent<PlayerMessages>()), ("objective", objective), ("town", town));
             Assign(hud.AddComponent<MixingView>(), ("input", input));
@@ -891,7 +1078,7 @@ namespace MareaBaja.EditorTools
 
         // Items
 
-        static ItemDefinition BuildItem(string id, string displayName, Color color, int maxStack, System.Action<Transform, Material> buildVisual, bool isProduct = false)
+        static ItemDefinition BuildItem(string id, string displayName, Color color, int maxStack, System.Action<Transform, Material> buildVisual, ItemKind kind)
         {
             string dataPath = Root + "/Data/" + id + ".asset";
             var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(dataPath);
@@ -912,9 +1099,18 @@ namespace MareaBaja.EditorTools
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, Root + "/Prefabs/" + id + ".prefab");
             Object.DestroyImmediate(go);
 
-            item.Configure(displayName, maxStack, color, prefab, isProduct, isProduct);
+            item.Configure(displayName, maxStack, color, prefab, kind);
             EditorUtility.SetDirty(item);
             return item;
+        }
+
+        static ProductLine BuildProduct(string name, float value, ProductEffect effect, Unlock unlock, Color looseColor, Color packedColor, ItemDefinition ingredient)
+        {
+            var loose = BuildItem(name, name, looseColor, 20, CrystalVisual, ItemKind.Loose);
+            var packed = BuildItem(name + "Empacada", "Bolsita de " + name, packedColor, 20, PouchVisual, ItemKind.Packed);
+            loose.ConfigureProduct(name, value, effect, packed);
+            packed.ConfigureProduct(name, value, effect, null);
+            return new ProductLine { ingredient = ingredient, loose = loose, packed = packed, unlock = unlock };
         }
 
         static void AlgaeVisual(Transform parent, Material material)

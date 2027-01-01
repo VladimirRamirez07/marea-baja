@@ -17,7 +17,7 @@ namespace MareaBaja.Core
         public static int Offer(int basePrice, ItemKey product, ItemDefinition likedAdditive, float trustFactor = 1f)
         {
             bool liked = product.Additive != null && product.Additive == likedAdditive;
-            double price = basePrice * QualityFactor(product.Quality) * (liked ? LikedAdditiveBonus : 1f) * trustFactor;
+            double price = basePrice * (product.Item != null ? product.Item.Value : 1f) * QualityFactor(product.Quality) * (liked ? LikedAdditiveBonus : 1f) * trustFactor;
             return Math.Max(1, (int)Math.Round(price, MidpointRounding.AwayFromZero));
         }
     }

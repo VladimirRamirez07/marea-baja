@@ -13,16 +13,24 @@ namespace MareaBaja.Gameplay
 
         [SerializeField] PlayerInputReader input;
 
-        VisualElement panel, orders, contacts;
+        readonly Button[] tabs = new Button[3];
+        VisualElement panel, content;
         Label time;
         float refreshAt;
+        int page;
 
         void OnEnable()
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
             panel = root.Q("phone");
-            orders = root.Q("phone-orders");
-            contacts = root.Q("phone-contacts");
+            content = root.Q("phone-content");
+            string[] names = { "tab-orders", "tab-contacts", "tab-business" };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                int index = i;
+                tabs[i] = root.Q<Button>(names[i]);
+                tabs[i].clicked += () => Open(index);
+            }
             time = root.Q<Label>("phone-time");
         }
 
@@ -35,28 +43,45 @@ namespace MareaBaja.Gameplay
                 refreshAt = 0f;
                 return;
             }
+            if (phone.PageRequest >= 0) Open(phone.TakePageRequest());
             if (Time.unscaledTime < refreshAt) return;
             refreshAt = Time.unscaledTime + RefreshSeconds;
-            Refresh(phone.Town);
+            Refresh(phone);
         }
 
-        void Refresh(TownDirectory town)
+        void Open(int index)
         {
-            time.text = $"Día {town.Clock.Day}   {town.Clock.TimeText}";
-            orders.Clear();
-            contacts.Clear();
+            page = index;
+            refreshAt = 0f;
+        }
 
+        void Refresh(Phone phone)
+        {
+            time.text = $"Día {phone.Town.Clock.Day}   {phone.Town.Clock.TimeText}";
+            for (int i = 0; i < tabs.Length; i++) tabs[i].EnableInClassList("phone__tab--active", i == page);
+            content.Clear();
+            if (page == 0) ShowOrders(phone.Town);
+            else if (page == 1) ShowContacts(phone.Town);
+            else ShowBusiness(phone.Owner);
+        }
+
+        void ShowOrders(TownDirectory town)
+        {
             foreach (var neighbor in town.Neighbors.Where(n => n.Order != null).OrderBy(n => n.Order.Deadline))
             {
-                var row = Row(orders, neighbor.Profile.displayName, $"${neighbor.Order.Reward}");
+                var row = Row(content, neighbor.Profile.displayName, $"${neighbor.Order.Reward}");
                 row.Add(Text($"{neighbor.Order.Summary}, antes de las {GameClock.Format(neighbor.Order.Deadline)}", "phone__detail"));
+                row.Add(Text(neighbor.Whereabouts, "phone__detail"));
             }
-            if (orders.childCount == 0) orders.Add(Text("No hay pedidos por ahora", "phone__detail"));
+            if (content.childCount == 0) content.Add(Text("No hay pedidos por ahora", "phone__detail"));
+        }
 
+        void ShowContacts(TownDirectory town)
+        {
             foreach (var neighbor in town.Neighbors.Where(n => n.Relationship.IsKnown))
             {
                 string taste = neighbor.KnowsTaste ? $"Le gusta: {neighbor.Profile.likedAdditive.DisplayName}" : string.Empty;
-                var row = Row(contacts, neighbor.Profile.displayName, taste);
+                var row = Row(content, neighbor.Profile.displayName, taste);
                 row.Add(Text(neighbor.Whereabouts, "phone__detail"));
                 var bar = new VisualElement();
                 bar.AddToClassList("trust");
@@ -67,7 +92,20 @@ namespace MareaBaja.Gameplay
                 row.Add(bar);
             }
             int strangers = town.Neighbors.Count(n => !n.Relationship.IsKnown);
-            if (strangers > 0) contacts.Add(Text(strangers == 1 ? "Queda 1 vecino por conocer" : $"Quedan {strangers} vecinos por conocer", "phone__detail"));
+            if (strangers > 0) content.Add(Text(strangers == 1 ? "Queda 1 vecino por conocer" : $"Quedan {strangers} vecinos por conocer", "phone__detail"));
+        }
+
+        void ShowBusiness(Interactor owner)
+        {
+            var bank = owner.Enterprise.Bank;
+            Row(content, "Banco", $"${bank.Balance}").Add(Text($"Hoy puedes depositar ${bank.LimitLeft} de ${bank.DailyLimit}", "phone__detail"));
+            Row(content, "Ventas totales", $"${owner.Wallet.Wallet.TotalEarned}");
+            foreach (var front in owner.Enterprise.Fronts) Row(content, front.BusinessName, $"+${front.DailyIncome} al día");
+            foreach (var employee in owner.Enterprise.Employees.Where(e => e.IsHired))
+            {
+                Row(content, employee.name, $"-${employee.dailyWage} al día").Add(Text(employee.IsWorking ? employee.description : "No trabaja hasta que le pagues", "phone__detail"));
+            }
+            if (owner.Story.Stage >= StoryStage.Debt) Row(content, "Los Cangrejos", $"Influencia {owner.Story.Influence}%");
         }
 
         static VisualElement Row(VisualElement parent, string left, string right)

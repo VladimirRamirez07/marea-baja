@@ -1,3 +1,4 @@
+using MareaBaja.Core;
 using UnityEngine;
 
 namespace MareaBaja.Gameplay
@@ -16,9 +17,15 @@ namespace MareaBaja.Gameplay
         float phase;
         float effectEndsAt;
         float walk;
+        Renderer[] renderers;
+        MaterialPropertyBlock tint;
+        bool tinted;
+
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         public float Speed { get; set; }
-        public bool IsFloating => Time.time < effectEndsAt;
+        public bool IsUnderEffect => Time.time < effectEndsAt;
+        public ProductEffect Effect { get; private set; }
         public Transform Body => body;
 
         public void Configure(Transform bodyRoot, Transform legL, Transform legR, Transform armL, Transform armR)
@@ -30,12 +37,40 @@ namespace MareaBaja.Gameplay
             rightArm = armR;
         }
 
-        public void StartFloating() => effectEndsAt = Time.time + EffectSeconds;
+        public void StartEffect(ProductEffect effect)
+        {
+            ClearColors();
+            Effect = effect;
+            effectEndsAt = Time.time + EffectSeconds;
+        }
+
+        void CycleColors()
+        {
+            tint ??= new MaterialPropertyBlock();
+            renderers ??= body.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                tint.SetColor(BaseColor, Color.HSVToRGB(Mathf.Repeat(Time.time * 0.6f + i * 0.04f, 1f), 0.65f, 0.95f));
+                renderers[i].SetPropertyBlock(tint);
+            }
+            tinted = true;
+        }
+
+        void ClearColors()
+        {
+            if (!tinted) return;
+            foreach (var part in renderers) part.SetPropertyBlock(null);
+            tinted = false;
+        }
 
         void Update()
         {
             float left = Mathf.Max(0f, effectEndsAt - Time.time);
-            float lift = Mathf.Clamp01(Mathf.Min(left, EffectSeconds - left));
+            float strength = Mathf.Clamp01(Mathf.Min(left, EffectSeconds - left));
+            float lift = Effect == ProductEffect.Float ? strength : 0f;
+            if (Effect == ProductEffect.Colors && left > 0f) CycleColors();
+            else ClearColors();
+            float shake = Effect == ProductEffect.Fast ? strength : 0f;
             walk = Mathf.MoveTowards(walk, Mathf.Clamp01(Speed / 1.4f), 4f * Time.deltaTime);
             phase += Speed * 4.6f * Time.deltaTime;
 
@@ -47,7 +82,7 @@ namespace MareaBaja.Gameplay
 
             float step = Mathf.Abs(Mathf.Cos(phase)) * 0.035f * walk;
             body.localPosition = Vector3.up * (step + lift * (0.55f + Mathf.Sin(Time.time * 2.5f) * 0.12f));
-            body.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.7f) * 9f * lift, 0f, Mathf.Cos(Time.time * 1.3f) * 9f * lift);
+            body.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.7f) * 9f * lift, Mathf.Sin(Time.time * 55f) * 7f * shake, Mathf.Cos(Time.time * 1.3f) * 9f * lift);
             body.localScale = new Vector3(1f, 1f + Mathf.Sin(Time.time * 2.2f + transform.position.x) * 0.012f, 1f);
         }
     }

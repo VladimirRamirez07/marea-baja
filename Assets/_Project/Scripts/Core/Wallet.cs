@@ -9,9 +9,20 @@ namespace MareaBaja.Core
 
         public int Cash { get; private set; }
 
+        /// <summary>Everything earned by selling, without counting expenses.</summary>
+        public int TotalEarned { get; private set; }
+
         public Wallet(int cash = 0) => Cash = Math.Max(0, cash);
 
         public void Earn(int amount)
+        {
+            if (amount <= 0) return;
+            TotalEarned += amount;
+            Receive(amount);
+        }
+
+        /// <summary>Money that is not profit, such as a bank withdrawal.</summary>
+        public void Receive(int amount)
         {
             if (amount <= 0) return;
             Cash += amount;

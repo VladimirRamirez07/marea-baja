@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MareaBaja.Core;
 using UnityEngine;
 
@@ -9,14 +10,13 @@ namespace MareaBaja.Gameplay
         const int SmallPotYield = 2;
         const int BigPotYield = 3;
 
-        [SerializeField] ItemDefinition baseIngredient;
-        [SerializeField] ItemDefinition product;
-        [SerializeField] ItemDefinition[] additives;
+        [SerializeField] ProductLine[] recipes;
         [SerializeField] Transform spoon;
         [SerializeField] Renderer liquid;
         [SerializeField] GameObject bigPot;
 
         Interactor worker;
+        ItemDefinition product;
         ItemDefinition additive;
         string prompt = string.Empty;
 
@@ -25,11 +25,9 @@ namespace MareaBaja.Gameplay
         public string Prompt => prompt;
         public string Title => additive != null ? $"{product.DisplayName} con {additive.DisplayName}" : product.DisplayName;
 
-        public void Configure(ItemDefinition ingredient, ItemDefinition result, ItemDefinition[] extras, Transform stirrer, Renderer contents, GameObject upgradeVisual)
+        public void Configure(ProductLine[] lines, Transform stirrer, Renderer contents, GameObject upgradeVisual)
         {
-            baseIngredient = ingredient;
-            product = result;
-            additives = extras;
+            recipes = lines;
             spoon = stirrer;
             liquid = contents;
             bigPot = upgradeVisual;
@@ -40,23 +38,43 @@ namespace MareaBaja.Gameplay
             if (Session != null) return false;
 
             var hotbar = interactor.Inventory.Hotbar;
-            if (hotbar.CountOf(baseIngredient) == 0)
+            var available = AvailableRecipes(hotbar);
+            if (available.Count == 0)
             {
-                prompt = $"Necesitas {baseIngredient.DisplayName}";
+                prompt = $"Necesitas {recipes[0].ingredient.DisplayName}";
                 return false;
             }
 
             var extra = SelectedAdditive(hotbar);
-            prompt = extra != null ? $"Mezclar {product.DisplayName} con {extra.DisplayName}" : $"Mezclar {product.DisplayName}";
+            string what = available.Count == 1 ? $"Mezclar {available[0].loose.DisplayName}" : "Mezclar";
+            prompt = extra != null ? $"{what} con {extra.DisplayName}" : what;
             return true;
         }
 
         public void Interact(Interactor interactor)
         {
+            var available = AvailableRecipes(interactor.Inventory.Hotbar);
+            if (available.Count == 1)
+            {
+                Begin(available[0], interactor);
+                return;
+            }
+
+            var choice = new SimpleDialogue("Olla", interactor.Input);
+            var answers = new List<DialogueOption>();
+            foreach (var recipe in available) answers.Add(new DialogueOption(recipe.loose.DisplayName, true, () => Begin(recipe, interactor)));
+            answers.Add(choice.Close("Nada por ahora"));
+            choice.Say("¿Qué preparas?", answers.ToArray());
+            interactor.Input.OpenModal(choice);
+        }
+
+        void Begin(ProductLine recipe, Interactor interactor)
+        {
             var hotbar = interactor.Inventory.Hotbar;
             worker = interactor;
+            product = recipe.loose;
             additive = SelectedAdditive(hotbar);
-            hotbar.TakeOne(baseIngredient);
+            hotbar.TakeOne(recipe.ingredient);
             if (additive != null) hotbar.TakeOne(additive);
 
             Session = new MixingSession(Random.Range(0, int.MaxValue));
@@ -90,7 +108,17 @@ namespace MareaBaja.Gameplay
         ItemDefinition SelectedAdditive(Hotbar hotbar)
         {
             var selected = hotbar.Held.Item;
-            return selected != null && System.Array.IndexOf(additives, selected) >= 0 ? selected : null;
+            return selected != null && selected.Kind == ItemKind.Additive ? selected : null;
+        }
+
+        List<ProductLine> AvailableRecipes(Hotbar hotbar)
+        {
+            var available = new List<ProductLine>();
+            foreach (var line in recipes)
+            {
+                if (hotbar.CountOf(line.ingredient) > 0) available.Add(line);
+            }
+            return available;
         }
 
         void SetLiquidColor(Color color)

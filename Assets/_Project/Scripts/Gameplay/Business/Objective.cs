@@ -6,24 +6,24 @@ namespace MareaBaja.Gameplay
     /// <summary>Suggests the next step of the business from what the player carries.</summary>
     public sealed class Objective : MonoBehaviour
     {
-        [SerializeField] PlayerInventory inventory;
+        [SerializeField] Interactor player;
         [SerializeField] TownDirectory town;
-        [SerializeField] ItemDefinition ingredient;
-        [SerializeField] ItemDefinition bag;
-        [SerializeField] ItemDefinition looseProduct;
-        [SerializeField] ItemDefinition packedProduct;
 
         public string Current
         {
             get
             {
+                string text = NextStep;
+                string story = player.Story.Objective;
+                if (story.Length > 0) text = $"{story}\n{text}";
+
                 Customer urgent = null;
                 foreach (var neighbor in town.Neighbors)
                 {
                     if (neighbor.Order != null && (urgent == null || neighbor.Order.Deadline < urgent.Order.Deadline)) urgent = neighbor;
                 }
-                if (urgent == null) return NextStep;
-                return $"{NextStep}\nPedido de {urgent.Profile.displayName}: {urgent.Order.Summary}, antes de las {GameClock.Format(urgent.Order.Deadline)}";
+                if (urgent != null) text += $"\nPedido de {urgent.Profile.displayName}: {urgent.Order.Summary}, antes de las {GameClock.Format(urgent.Order.Deadline)}";
+                return text;
             }
         }
 
@@ -31,16 +31,16 @@ namespace MareaBaja.Gameplay
         {
             get
             {
-                var hotbar = inventory.Hotbar;
-                if (hotbar.CountOf(packedProduct) > 0) return "Vende a los vecinos de la calle";
-                if (hotbar.CountOf(looseProduct) > 0)
-                {
-                    return hotbar.CountOf(bag) > 0 ? "Empaca en la prensa de tu cuarto" : "Compra bolsas en la pulpería";
-                }
-                return hotbar.CountOf(ingredient) > 0
-                    ? "Mezcla en la olla de tu cuarto"
-                    : "Consigue alga: en tu mesa o en la pulpería";
+                var hotbar = player.Inventory.Hotbar;
+                if (Has(ItemKind.Packed)) return "Negocio: vende a los vecinos";
+                if (Has(ItemKind.Loose)) return HasBags(hotbar) ? "Negocio: empaca en la prensa de tu cuarto" : "Negocio: compra bolsas en la pulpería";
+                if (Has(ItemKind.Ingredient)) return "Negocio: mezcla en la olla de tu cuarto";
+                return Shop.IsBroke(player) ? "Negocio: pídele fiado a Doña Mirna" : "Negocio: consigue alga en tu mesa o en la pulpería";
+
+                bool Has(ItemKind kind) => hotbar.CountWhere(key => key.Item.Kind == kind) > 0;
             }
         }
+
+        static bool HasBags(Hotbar hotbar) => hotbar.CountWhere(key => key.Item.Kind == ItemKind.Supply) > 0;
     }
 }

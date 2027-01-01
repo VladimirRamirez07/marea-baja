@@ -12,6 +12,7 @@ namespace MareaBaja.Gameplay
         const double DeliveryMinutes = 300d;
 
         [SerializeField] TownDirectory town;
+        [SerializeField] Enterprise enterprise;
         [SerializeField] float firstOrderAfter = 50f;
         [SerializeField] Vector2 minutesBetweenOrders = new Vector2(70f, 130f);
 
@@ -44,8 +45,10 @@ namespace MareaBaja.Gameplay
             var neighbor = candidates[Random.Range(0, candidates.Length)];
             int count = Random.Range(1, neighbor.Relationship.Trust >= Relationship.TrustToIntroduce ? 5 : 3);
             var additive = Random.value < 0.7f ? neighbor.Profile.likedAdditive : null;
-            int price = neighbor.OfferFor(new ItemKey(neighbor.Product, Quality.Good, additive));
-            neighbor.PlaceOrder(new Order(neighbor.Product, additive, count, Mathf.RoundToInt(price * count * Order.Bonus), town.Clock.TotalMinutes + DeliveryMinutes));
+            var onSale = enterprise.ProductsOnSale();
+            var product = onSale[Random.Range(0, onSale.Length)];
+            int price = neighbor.OfferFor(new ItemKey(product, Quality.Good, additive));
+            neighbor.PlaceOrder(new Order(product, additive, count, Mathf.RoundToInt(price * count * Order.Bonus), town.Clock.TotalMinutes + DeliveryMinutes));
             town.Messages.Post($"Mensaje de {neighbor.Profile.displayName}: quiero {neighbor.Order.Summary}");
             return neighbor;
         }

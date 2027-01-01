@@ -2,7 +2,7 @@
 
 Open-world 3D tycoon and stealth game set in a fictional tropical coastal neighborhood. Start with one rented room and no money, build an underground business, learn the routines of your neighbors, and stay ahead of the police.
 
-**Status:** Phase 4, police, suspicion and curfew
+**Status:** Phase 5, business growth and story
 
 **Engine:** Unity 6.3 LTS (6000.3.31f1), URP, C#
 
@@ -37,7 +37,9 @@ The design document (in Spanish) is in [docs/GDD.md](docs/GDD.md).
 5. Win over strangers with a free sample, check orders on the phone and deliver on time to build trust.
 6. Watch out for the police: do not deal or show product in front of them, do not run close by, and hide if they chase you.
 7. From 21:00 there is a curfew. Neighbors pay 50% more if you knock on their door, but two officers patrol.
-8. Keep spare goods in the chest and sleep from 20:00 to skip the night.
+8. Deposit cash at the machine, buy fronts with bank money and hire people through Chispa.
+9. Follow the story: pay the debt, take the seafront back from Los Cangrejos and decide what to do with their books.
+10. Keep spare goods in the chest and sleep from 20:00 to skip the night.
 
 ## Controls
 
