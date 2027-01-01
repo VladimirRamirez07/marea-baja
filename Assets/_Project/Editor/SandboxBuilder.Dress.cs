@@ -298,7 +298,7 @@ namespace MareaBaja.EditorTools
 
             var glow = ArtLibrary.Simple("Glow", "Marea Baja/Glow");
             glow.SetColor("_Color", new Color(1f, 0.58f, 0.24f));
-            glow.SetFloat("_Power", 3.2f);
+            glow.SetFloat("_Power", 1.9f);
             skins["LampGlass"] = glow;
 
             foreach (var renderer in level.GetComponentsInChildren<MeshRenderer>(true))
@@ -627,7 +627,9 @@ namespace MareaBaja.EditorTools
             cone.localScale = Vector3.one * scale;
             cone.gameObject.AddComponent<MeshFilter>().sharedMesh = ConeMesh();
             var renderer = cone.gameObject.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = ArtLibrary.Simple("LightCone", "Marea Baja/Light Cone");
+            var air = ArtLibrary.Simple("LightCone", "Marea Baja/Light Cone");
+            air.SetFloat("_Strength", 0.46f);
+            renderer.sharedMaterial = air;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
         }

@@ -987,10 +987,6 @@ namespace MareaBaja.EditorTools
             {
                 // An old power pole that also carries the lamp.
                 ArtLibrary.Spawn("modular_electricity_poles", parent, position - Vector3.up * 0.15f, 0f, 1.05f, name => name.StartsWith("preset_01"));
-                var trunk = new GameObject("LampPost").AddComponent<BoxCollider>();
-                trunk.transform.SetParent(parent);
-                trunk.transform.position = position + Vector3.up * 2f;
-                trunk.size = new Vector3(0.2f, 4f, 0.2f);
                 poles.Add(position);
             }
             else
@@ -998,6 +994,10 @@ namespace MareaBaja.EditorTools
                 Cylinder("LampPost", parent, position + Vector3.up * height * 0.5f, new Vector3(0.14f, height, 0.14f), metal);
                 Cylinder("LampBase", parent, position + Vector3.up * 0.25f, new Vector3(0.26f, 0.5f, 0.26f), metal);
             }
+            var trunk = new GameObject("PostBody").AddComponent<BoxCollider>();
+            trunk.transform.SetParent(parent);
+            trunk.transform.position = position + Vector3.up * 2f;
+            trunk.size = new Vector3(0.2f, 4f, 0.2f);
             var elbow = position + new Vector3(towardsRoad * 0.55f, height + 0.3f, 0f);
             Strut(parent, position + Vector3.up * (height - 0.25f), elbow, 0.055f, metal);
             Strut(parent, elbow, position + new Vector3(towardsRoad * 1.15f, height + 0.32f, 0f), 0.05f, metal);

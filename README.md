@@ -2,7 +2,7 @@
 
 Open-world 3D tycoon and stealth game set in a fictional tropical coastal neighborhood. Start with one rented room and no money, build an underground business, learn the routines of your neighbors, and stay ahead of the police.
 
-**Status:** Phase 6, full town, map, bus and rain
+**Status:** Phase 7, final look of the town (part 1 of 5)
 
 **Engine:** Unity 6.3 LTS (6000.3.31f1), URP, C#
 
@@ -20,7 +20,7 @@ Open-world 3D tycoon and stealth game set in a fictional tropical coastal neighb
 | 7 | Final art, audio, menus, save system, English and Spanish |
 | 8 | Polish and release build |
 
-The design document (in Spanish) is in [docs/GDD.md](docs/GDD.md).
+Third-party textures and models are CC0 and listed in [docs/CREDITS.md](docs/CREDITS.md). The design document (in Spanish) is in [docs/GDD.md](docs/GDD.md).
 
 ## Getting started
 
