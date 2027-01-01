@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2cc96004aaadb4aa624a559698c510, type: 3}
+  m_Name: Neighbor-Beto
+  m_EditorClassIdentifier: MareaBaja.Core::MareaBaja.Core.NeighborProfile
+  displayName: Beto
+  likedAdditive: {fileID: 11400000, guid: 206150559ab6bd548845f741e70eef56, type: 2}
+  basePrice: 13
+  knownFromStart: 0
+  introduces: {fileID: 0}
+  routine:
+  - hour: 8
+    placeId: parada
+  - hour: 12
+    placeId: pulperia
+  - hour: 15
+    placeId: callejon
+  - hour: 19
+    placeId: esquina
+  - hour: 22
+    placeId: casa-beto
+  strangerLine: "Est\xE1s tapando el sol, joven."
+  greeting: "Buenas. \xBFTraes algo o solo vienes a saludar?"
+  friendGreeting: "\xA1Campe\xF3n! Si\xE9ntate, que de pie gastas energ\xEDa."
+  smallTalk:
+  - Yo antes cargaba lanchas. Ahora cargo con los recuerdos.
+  - La menta es medicina. Lo dice mi primo, que casi fue doctor.
+  - Anda con cuidado por el muelle. Los Cangrejos no perdonan.
+  - "Mi rutina es sencilla: me siento aqu\xED, luego me siento all\xE1."
