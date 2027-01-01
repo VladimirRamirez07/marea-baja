@@ -118,22 +118,22 @@ namespace MareaBaja.Tests
         [UnityTest]
         public IEnumerator PicksUpAndDropsAnItem()
         {
-            var syrup = Object.FindObjectsByType<ItemPickup>(FindObjectsSortMode.None).First(p => p.Item.DisplayName == "Sirope");
-            yield return StandAt(new Vector3(8f, 0.2f, syrup.transform.position.z), yaw: 90f);
-            LookAt(syrup.transform.position);
+            var bags = Object.FindObjectsByType<ItemPickup>(FindObjectsSortMode.None).First(p => p.Item.DisplayName == "Bolsas vacías");
+            yield return StandAt(new Vector3(-11.2f, 0.2f, bags.transform.position.z), yaw: -90f);
+            LookAt(bags.transform.position);
             yield return null;
-            Assert.AreSame(syrup, interactor.Current);
+            Assert.AreSame(bags, interactor.Current);
             Assert.IsTrue(interactor.TryInteract());
             yield return null;
 
             var hotbar = interactor.Inventory.Hotbar;
-            Assert.AreEqual(2, hotbar.Selected.Count);
-            Assert.IsTrue(syrup == null);
+            Assert.AreEqual(10, hotbar.Selected.Count);
+            Assert.IsTrue(bags == null);
 
             interactor.Inventory.DropSelected();
             yield return Wait(0.5f);
-            Assert.AreEqual(1, hotbar.Selected.Count);
-            Assert.AreEqual(1, Object.FindObjectsByType<ItemPickup>(FindObjectsSortMode.None).Count(p => p.Item.DisplayName == "Sirope"));
+            Assert.AreEqual(9, hotbar.Selected.Count);
+            Assert.AreEqual(1, Object.FindObjectsByType<ItemPickup>(FindObjectsSortMode.None).Count(p => p.Item.DisplayName == "Bolsas vacías"));
         }
 
         void LookAt(Vector3 target)
