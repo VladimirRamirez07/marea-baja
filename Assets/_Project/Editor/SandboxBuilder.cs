@@ -491,7 +491,7 @@ namespace MareaBaja.EditorTools
                 "No me quito los lentes ni para dormir. Siguiente pregunta.",
                 "El de Puerto Calma. Te estaba esperando. Mentira, pero suena bien.",
                 "Aquí mandas tú. Bueno, mando yo, pero te dejo.",
-                new[] { "En este billar nadie pierde. Porque nadie termina la partida.", "La chaqueta es de cuero. De qué animal, no se sabe.", "Ladrillal es serio. Aquí hasta los perros tienen apodo.", "Wílmer me trajo una vez en taxi. Llegamos caminando." },
+                new[] { "En este billar nadie pierde. Porque nadie termina la partida.", "El chaleco es de cuero. De qué animal, no se sabe.", "Ladrillal es serio. Aquí hasta los perros tienen apodo.", "Wílmer me trajo una vez en taxi. Llegamos caminando." },
                 (10, "billar"), (13, "tienda24"), (15, "billar"), (19, "puente"), (20, "billar"), (22, "casa-memo"));
 
             var nena = Profile("Abuela Nena", goods.Coconut, 16, false, null,

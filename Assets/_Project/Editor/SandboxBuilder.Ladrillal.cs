@@ -597,7 +597,7 @@ namespace MareaBaja.EditorTools
                 light.transform.position = site.At(spot.x, spot.y, spot.z);
                 light.type = LightType.Point;
                 light.color = new Color(0.90f, 1f, 0.97f);
-                light.intensity = 9f;
+                light.intensity = 4.5f;
                 light.range = 9f;
             }
 
@@ -638,8 +638,8 @@ namespace MareaBaja.EditorTools
             var steel = Mat("Metal", 0.24f, 0.27f, 0.29f);
             for (int s = -1; s <= 1; s += 2)
             {
-                site.Detail(white, s * 0.884f, 0.66f, -0.2f, 0.016f, 0.44f, 1.9f);
-                bag.Pane(decal, site.At(s * 0.8935f, 0.68f, -0.2f), site.Facing(s, 0f, 0f), 1.6f, 0.4f);
+                site.Detail(white, s * 0.893f, 0.66f, -0.1f, 0.03f, 0.44f, 1.66f);
+                bag.Pane(decal, site.At(s * 0.911f, 0.66f, -0.1f), site.Facing(s, 0f, 0f), 1.6f, 0.4f);
                 site.Detail(black, s * 0.45f, 0.55f, 2.42f, 0.07f, 0.55f, 0.08f);
             }
             site.Detail(white, 0f, 1.46f, -0.34f, 1.12f, 0.02f, 1.28f);

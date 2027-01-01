@@ -140,8 +140,8 @@ namespace MareaBaja.EditorTools
             if ((extras & Extras.Beanie) != 0)
             {
                 var origin = root.InverseTransformPoint(head.position);
-                Wear(root, head, "Beanie", PrimitiveType.Sphere, origin + new Vector3(0f, 0.185f, 0.012f), new Vector3(0.262f, 0.215f, 0.285f), accent);
-                Wear(root, head, "Beanie", PrimitiveType.Cylinder, origin + new Vector3(0f, 0.172f, 0.014f), new Vector3(0.264f, 0.022f, 0.288f), accent);
+                Wear(root, head, "Beanie", PrimitiveType.Sphere, origin + new Vector3(0f, 0.185f, 0.012f), new Vector3(0.240f, 0.235f, 0.265f), accent);
+                Wear(root, head, "Beanie", PrimitiveType.Cylinder, origin + new Vector3(0f, 0.168f, 0.014f), new Vector3(0.256f, 0.030f, 0.282f), accent);
             }
 
             using (var body = new Surface(root, skins.First(s => s.name.EndsWith("_Body"))))
@@ -166,9 +166,9 @@ namespace MareaBaja.EditorTools
                 }
                 if ((extras & Extras.Duffel) != 0)
                 {
-                    var bag = new Vector3(0.37f, 0.80f, -0.04f);
-                    Wear(root, torso, "Duffel", PrimitiveType.Capsule, bag, new Vector3(0.25f, 0.29f, 0.25f), accent, Quaternion.Euler(90f, 0f, 0f));
-                    foreach (float z in new[] { -0.12f, 0.12f }) Wear(root, torso, "Band", PrimitiveType.Cylinder, bag + Vector3.forward * z, new Vector3(0.262f, 0.014f, 0.262f), black, Quaternion.Euler(90f, 0f, 0f));
+                    var bag = new Vector3(0.33f, 0.86f, -0.03f);
+                    Wear(root, torso, "Duffel", PrimitiveType.Capsule, bag, new Vector3(0.20f, 0.27f, 0.22f), accent, Quaternion.Euler(90f, 0f, 0f));
+                    foreach (float z in new[] { -0.12f, 0.12f }) Wear(root, torso, "Band", PrimitiveType.Cylinder, bag + Vector3.forward * z, new Vector3(0.206f, 0.014f, 0.226f), black, Quaternion.Euler(90f, 0f, 0f));
                     if (body.Front(0f, 1.2f, out var middle))
                     {
                         var shoulder = new Vector3(-0.12f, 1.45f, 0.09f);
