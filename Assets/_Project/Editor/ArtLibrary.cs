@@ -50,7 +50,46 @@ namespace MareaBaja.EditorTools
                 importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
                 importer.SaveAndReimport();
             }
+            ImportCharacters();
         }
+
+        static readonly string[] Animated = { "Man_Casual_Hoodie", "Woman_Casual" };
+        static readonly string[] Loops = { "Idle_Neutral", "Walk", "Run" };
+        static readonly string[] Gestures = { "Wave", "Interact" };
+
+        /// <summary>Two models carry the animations for everyone, because all of them share the skeleton.</summary>
+        static void ImportCharacters()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Art + "/Characters" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+                bool animated = Animated.Contains(Path.GetFileNameWithoutExtension(path));
+                if (importer.userData == "person") continue;
+                importer.animationType = ModelImporterAnimationType.Generic;
+                importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+                importer.importAnimation = animated;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.importBlendShapes = false;
+                if (animated)
+                {
+                    importer.clipAnimations = importer.defaultClipAnimations.Select(clip =>
+                    {
+                        clip.name = clip.name.Substring(clip.name.LastIndexOf('|') + 1);
+                        clip.loopTime = Loops.Contains(clip.name);
+                        return clip;
+                    }).Where(clip => Loops.Contains(clip.name) || Gestures.Contains(clip.name)).ToArray();
+                }
+                importer.userData = "person";
+                importer.SaveAndReimport();
+            }
+        }
+
+        public static GameObject Person(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Characters/{name}.fbx");
+
+        public static Dictionary<string, AnimationClip> Clips(string name) =>
+            AssetDatabase.LoadAllAssetsAtPath($"{Art}/Characters/{name}.fbx").OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToDictionary(c => c.name);
 
         public static Material Surface(string name, string texture, Color tint, float scale, float gloss = 1f, float grime = 0.5f, float bump = 1f, float porous = 1f, float joints = 0f)
         {

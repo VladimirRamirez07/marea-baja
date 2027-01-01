@@ -20,8 +20,9 @@ namespace MareaBaja.Gameplay
 
         public void Interact(Interactor interactor)
         {
-            var talk = new SimpleDialogue(displayName, interactor.Input, () => transform.position + Vector3.up * 1.45f);
+            var talk = new SimpleDialogue(displayName, interactor.Input, () => transform.position + Vector3.up * 1.75f);
             story.TalkToCollector(talk);
+            GetComponent<CharacterAnimator>().Wave();
             interactor.Input.OpenModal(talk);
         }
 

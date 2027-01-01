@@ -523,24 +523,61 @@ namespace MareaBaja.EditorTools
         static void BuildHorizon()
         {
             var group = Group("Horizon");
-            var near = Mat("HillNear", 0.34f, 0.52f, 0.30f);
-            var far = Mat("HillFar", 0.40f, 0.58f, 0.44f);
-            void Hill(float x, float z, float size, float height, Material material)
-            {
-                var hill = Box("Hill", group, new Vector3(x, height - size * 0.707f, z), new Vector3(size, size, size * 1.4f), material, solid: false);
-                hill.transform.rotation = Quaternion.Euler(0f, x * 3f + z, 0f) * Quaternion.Euler(0f, 0f, 45f);
-            }
-            for (int i = 0; i < 5; i++)
-            {
-                Hill(-82f - (i % 2) * 10f, -60f + i * 25f, 34f, 13f + (i * 7 % 5), i % 2 == 0 ? near : far);
-                Hill(82f + (i % 2) * 10f, -60f + i * 21f, 32f, 9f + (i * 3 % 5), i % 2 == 0 ? near : far);
-                Hill(-60f + i * 30f, -84f - (i % 2) * 8f, 34f, 12f + (i * 5 % 6), i % 2 == 0 ? far : near);
-            }
+            var hills = new GameObject("Hills");
+            hills.transform.SetParent(group);
+            hills.AddComponent<MeshFilter>().sharedMesh = HillMesh();
+            hills.AddComponent<MeshRenderer>().sharedMaterial = Mat("HillNear", 0.34f, 0.52f, 0.30f);
+            hills.isStatic = true;
             var fence = Mat("Wood", 0.52f, 0.37f, 0.25f);
             Box("Fence", group, new Vector3(0f, 0.7f, -60f), new Vector3(117f, 1.5f, 0.12f), fence);
             Box("Fence", group, new Vector3(-58.3f, 0.7f, -36f), new Vector3(0.12f, 1.5f, 48f), fence);
             Box("Fence", group, new Vector3(-58.3f, 0.7f, 42f), new Vector3(0.12f, 1.5f, 15f), fence);
             Box("Fence", group, new Vector3(58.3f, 0.7f, -5f), new Vector3(0.12f, 1.5f, 110f), fence);
+        }
+
+        /// <summary>Height of the jungle hills around the town. Flat inside it and down to the sea.</summary>
+        static float HillHeight(float x, float z)
+        {
+            float away = Mathf.Max(Mathf.Abs(x) - 62f, -64f - z);
+            if (away <= 0f) return -0.6f;
+            float rise = Mathf.SmoothStep(0f, 1f, away / 38f);
+            float shape = Mathf.PerlinNoise(x * 0.021f + 40f, z * 0.021f + 17f) * 0.75f + Mathf.PerlinNoise(x * 0.06f + 9f, z * 0.06f + 71f) * 0.25f;
+            float shore = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(64f, 24f, z));
+            return Mathf.Lerp(-0.6f, 5f + 24f * shape + away * 0.05f, rise * shore) - (1f - shore) * 1.6f * rise;
+        }
+
+        static Mesh HillMesh()
+        {
+            const string path = Root + "/Scenes/TownMesh-Hills.asset";
+            const float cell = 4.5f;
+            const int columns = 88, rows = 56;
+            var points = new Vector3[(columns + 1) * (rows + 1)];
+            var triangles = new System.Collections.Generic.List<int>();
+            for (int r = 0; r <= rows; r++)
+            {
+                for (int c = 0; c <= columns; c++)
+                {
+                    float x = (c - columns / 2) * cell, z = 68f - r * cell;
+                    points[r * (columns + 1) + c] = new Vector3(x, HillHeight(x, z), z);
+                }
+            }
+            for (int r = 0; r < rows; r++)
+            {
+                for (int c = 0; c < columns; c++)
+                {
+                    int a = r * (columns + 1) + c, b = a + 1, d = a + columns + 1, e = d + 1;
+                    if (Mathf.Max(points[a].y, points[b].y, points[d].y, points[e].y) <= -0.5f) continue;
+                    triangles.AddRange(new[] { a, b, d, b, e, d });
+                }
+            }
+            var mesh = new Mesh { name = "Hills" };
+            mesh.SetVertices(points);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
         }
 
         // Rain

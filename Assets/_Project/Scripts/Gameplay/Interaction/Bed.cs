@@ -2,24 +2,28 @@ using UnityEngine;
 
 namespace MareaBaja.Gameplay
 {
-    /// <summary>Skips the night.</summary>
+    /// <summary>Skips the night, or the rest of the day for those who prefer to work after dark.</summary>
     public sealed class Bed : MonoBehaviour, IInteractable
     {
         const float WakeUpHour = 7f;
         const float EarliestBedtime = 20f;
+        const float EarliestNap = 8f;
+        const float Dusk = 18.5f;
 
         [SerializeField] TownDirectory town;
 
-        public string Prompt => IsBedtime ? "Dormir hasta las 7:00" : "Podrás dormir desde las 20:00";
+        public string Prompt => IsBedtime ? "Dormir hasta las 7:00" : IsNapTime ? "Descansar hasta que anochezca (18:30)" : "Podrás dormir desde las 20:00";
 
         bool IsBedtime => town.Clock.Hour >= EarliestBedtime || town.Clock.Hour < WakeUpHour - 1f;
+        bool IsNapTime => town.Clock.Hour >= EarliestNap && town.Clock.Hour < Dusk - 0.5f;
 
-        public bool CanInteract(Interactor interactor) => IsBedtime;
+        public bool CanInteract(Interactor interactor) => IsBedtime || IsNapTime;
 
         public void Interact(Interactor interactor)
         {
-            town.SkipTime(town.Clock.MinutesUntil(WakeUpHour));
-            interactor.Messages.Post($"Día {town.Clock.Day}");
+            bool nap = !IsBedtime;
+            town.SkipTime(town.Clock.MinutesUntil(nap ? Dusk : WakeUpHour));
+            interactor.Messages.Post(nap ? "Ya anocheció" : $"Día {town.Clock.Day}");
         }
     }
 }

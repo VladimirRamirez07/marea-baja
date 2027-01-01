@@ -3,38 +3,52 @@ using UnityEngine;
 
 namespace MareaBaja.Gameplay
 {
-    /// <summary>Procedural movement of a blocky character: walking, breathing and the floating effect.</summary>
+    /// <summary>Plays the animations of a person and the strange effects of the products.</summary>
     public sealed class CharacterAnimator : MonoBehaviour
     {
         const float EffectSeconds = 9f;
+        const float FastPlayback = 1.9f;
+
+        static readonly int SpeedValue = Animator.StringToHash("Speed");
+        static readonly int WaveTrigger = Animator.StringToHash("Wave");
+        static readonly int TakeTrigger = Animator.StringToHash("Take");
+        static readonly int OffsetValue = Animator.StringToHash("Offset");
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] Transform body;
-        [SerializeField] Transform leftLeg;
-        [SerializeField] Transform rightLeg;
-        [SerializeField] Transform leftArm;
-        [SerializeField] Transform rightArm;
+        [SerializeField] Animator animator;
 
-        float phase;
         float effectEndsAt;
-        float walk;
         Renderer[] renderers;
         MaterialPropertyBlock tint;
         bool tinted;
-
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         public float Speed { get; set; }
         public bool IsUnderEffect => Time.time < effectEndsAt;
         public ProductEffect Effect { get; private set; }
         public Transform Body => body;
 
-        public void Configure(Transform bodyRoot, Transform legL, Transform legR, Transform armL, Transform armR)
+        public void Configure(Transform bodyRoot, Animator modelAnimator)
         {
             body = bodyRoot;
-            leftLeg = legL;
-            rightLeg = legR;
-            leftArm = armL;
-            rightArm = armR;
+            animator = modelAnimator;
+        }
+
+        void Start() => ApplyOffset();
+
+        /// <summary>People who stand together should not breathe at the same time.</summary>
+        void ApplyOffset()
+        {
+            if (animator.isActiveAndEnabled) animator.SetFloat(OffsetValue, Mathf.Repeat(transform.position.x * 0.37f + name.Length * 0.21f, 1f));
+        }
+
+        public void Wave() => Trigger(WaveTrigger);
+
+        public void Take() => Trigger(TakeTrigger);
+
+        void Trigger(int trigger)
+        {
+            if (animator.isActiveAndEnabled) animator.SetTrigger(trigger);
         }
 
         public void StartEffect(ProductEffect effect)
@@ -42,15 +56,16 @@ namespace MareaBaja.Gameplay
             ClearColors();
             Effect = effect;
             effectEndsAt = Time.time + EffectSeconds;
+            Take();
         }
 
         void CycleColors()
         {
             tint ??= new MaterialPropertyBlock();
-            renderers ??= body.GetComponentsInChildren<Renderer>(true);
+            renderers ??= body.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             for (int i = 0; i < renderers.Length; i++)
             {
-                tint.SetColor(BaseColor, Color.HSVToRGB(Mathf.Repeat(Time.time * 0.6f + i * 0.04f, 1f), 0.65f, 0.95f));
+                tint.SetColor(BaseColor, Color.HSVToRGB(Mathf.Repeat(Time.time * 0.6f + i * 0.17f, 1f), 0.65f, 0.95f));
                 renderers[i].SetPropertyBlock(tint);
             }
             tinted = true;
@@ -68,22 +83,17 @@ namespace MareaBaja.Gameplay
             float left = Mathf.Max(0f, effectEndsAt - Time.time);
             float strength = Mathf.Clamp01(Mathf.Min(left, EffectSeconds - left));
             float lift = Effect == ProductEffect.Float ? strength : 0f;
+            float shake = Effect == ProductEffect.Fast ? strength : 0f;
             if (Effect == ProductEffect.Colors && left > 0f) CycleColors();
             else ClearColors();
-            float shake = Effect == ProductEffect.Fast ? strength : 0f;
-            walk = Mathf.MoveTowards(walk, Mathf.Clamp01(Speed / 1.4f), 4f * Time.deltaTime);
-            phase += Speed * 4.6f * Time.deltaTime;
 
-            float swing = Mathf.Sin(phase) * 32f * walk;
-            leftLeg.localRotation = Quaternion.Euler(swing, 0f, 0f);
-            rightLeg.localRotation = Quaternion.Euler(-swing, 0f, 0f);
-            leftArm.localRotation = Quaternion.Euler(-swing * 0.8f - lift * 30f, 0f, -lift * 55f);
-            rightArm.localRotation = Quaternion.Euler(swing * 0.8f - lift * 30f, 0f, lift * 55f);
-
-            float step = Mathf.Abs(Mathf.Cos(phase)) * 0.035f * walk;
-            body.localPosition = Vector3.up * (step + lift * (0.55f + Mathf.Sin(Time.time * 2.5f) * 0.12f));
-            body.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.7f) * 9f * lift, Mathf.Sin(Time.time * 55f) * 7f * shake, Mathf.Cos(Time.time * 1.3f) * 9f * lift);
-            body.localScale = new Vector3(1f, 1f + Mathf.Sin(Time.time * 2.2f + transform.position.x) * 0.012f, 1f);
+            if (animator.isActiveAndEnabled)
+            {
+                animator.SetFloat(SpeedValue, Speed, 0.12f, Time.deltaTime);
+                animator.speed = Mathf.Lerp(1f, FastPlayback, shake) * Mathf.Lerp(1f, 0.45f, lift);
+            }
+            body.localPosition = Vector3.up * (lift * (0.55f + Mathf.Sin(Time.time * 2.5f) * 0.12f));
+            body.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.7f) * 9f * lift, Mathf.Sin(Time.time * 55f) * 3f * shake, Mathf.Cos(Time.time * 1.3f) * 9f * lift);
         }
     }
 }

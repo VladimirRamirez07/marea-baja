@@ -39,7 +39,7 @@ namespace MareaBaja.Gameplay
 
         public static bool IsForSale(ItemKey key) => key.Item != null && key.Item.Kind == ItemKind.Packed;
         public bool WantsToBuy => town.Clock.TotalMinutes >= wantsAt;
-        public Vector3 FacePosition => animator.Body.position + Vector3.up * 1.45f;
+        public Vector3 FacePosition => animator.Body.position + Vector3.up * 1.6f;
         public string Whereabouts => IsIndoors ? "En casa" : destination == null ? string.Empty : IsWalking ? $"Va hacia {destination.Label}" : $"En {destination.Label}";
         public string Prompt => Relationship.IsKnown ? $"Hablar con {profile.displayName}" : "Hablar con el desconocido";
 
@@ -65,7 +65,11 @@ namespace MareaBaja.Gameplay
 
         public bool CanInteract(Interactor interactor) => !IsIndoors;
 
-        public void Interact(Interactor interactor) => interactor.Input.OpenModal(new Conversation(this, interactor));
+        public void Interact(Interactor interactor)
+        {
+            animator.Wave();
+            interactor.Input.OpenModal(new Conversation(this, interactor));
+        }
 
         // Business
 

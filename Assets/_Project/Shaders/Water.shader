@@ -56,7 +56,7 @@ Shader "Marea Baja/Water"
                 const float e = 0.35;
                 float h = Swell(p);
                 float2 slope = float2(h - Swell(p + float2(e, 0)), h - Swell(p + float2(0, e))) / e;
-                float3 normal = normalize(float3(slope.x * 0.55, 1, slope.y * 0.55) * float3(saturate(35 / away) * 0.9 + 0.1, 1, saturate(35 / away) * 0.9 + 0.1));
+                float3 normal = normalize(float3(slope.x * 0.38, 1, slope.y * 0.38) * float3(saturate(35 / away) * 0.9 + 0.1, 1, saturate(35 / away) * 0.9 + 0.1));
 
                 float scene = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(input.position)), _ZBufferParams);
                 float3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
@@ -72,7 +72,7 @@ Shader "Marea Baja/Water"
                 // Foam that breathes on the shore and on the posts of the pier.
                 float edge = depth + (SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p * 0.11 + _Time.y * 0.012).r - 0.5) * 0.5 + sin(_Time.y * 0.8 + p.x * 0.12) * 0.12;
                 half foam = smoothstep(0.34, 0.12, edge) * step(0.5, SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p * 0.45 + slope * 0.1).g + smoothstep(0.2, 0.0, edge) * 0.5);
-                foam = max(foam, smoothstep(2.02, 2.14, h) * 0.5 * saturate(1 - away / 70));
+                foam = max(foam, smoothstep(1.78, 2.15, h) * smoothstep(0.55, 0.8, SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p * 0.6).g) * 0.35 * saturate(1 - away / 70));
 
                 InputData data = TownInput(input.positionWS, normal, input.position);
                 SurfaceData surface = (SurfaceData)0;
