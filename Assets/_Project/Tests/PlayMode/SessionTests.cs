@@ -42,6 +42,8 @@ namespace MareaBaja.Tests
             town = player.Law.Town;
             yield return null;
             yield return null;
+            // The arrival of a new game is skipped.
+            if (mode == SessionMode.NewGame) player.Input.CloseModal();
         }
 
         static SaveSystem Saves => Object.FindAnyObjectByType<SaveSystem>();
