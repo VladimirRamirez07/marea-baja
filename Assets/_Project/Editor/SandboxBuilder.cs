@@ -700,8 +700,10 @@ namespace MareaBaja.EditorTools
             Box("Bow", boat, new Vector3(-9f, 0.35f, 42.9f), new Vector3(0.9f, 0.8f, 0.7f), hull);
             Box("Keel", boat, new Vector3(-9f, 1f, 41.2f), new Vector3(0.16f, 0.14f, 3.6f), Mat("Trim", 0.95f, 0.91f, 0.82f), solid: false);
 
-            // Crouch practice: a pipe that crosses the alley.
-            Box("Pipe", group, new Vector3(-8f, 1.5f, 6.25f), new Vector3(0.35f, 0.45f, 5.5f), metal);
+            // Crouch practice: a low beam on two posts that crosses the alley.
+            Box("Beam", group, new Vector3(-8f, 1.5f, 6.25f), new Vector3(0.28f, 0.45f, 5.5f), wood);
+            Box("BeamPost", group, new Vector3(-8f, 0.85f, 3.75f), new Vector3(0.34f, 1.8f, 0.34f), wood);
+            Box("BeamPost", group, new Vector3(-8f, 0.85f, 9.2f), new Vector3(0.34f, 1.8f, 0.34f), wood);
 
             Box("Crate", group, new Vector3(7.6f, 0.35f, 7.8f), new Vector3(0.8f, 0.8f, 0.8f), wood);
             Box("Crate", group, new Vector3(8.5f, 0.45f, 8.6f), new Vector3(1f, 1f, 1f), wood);
