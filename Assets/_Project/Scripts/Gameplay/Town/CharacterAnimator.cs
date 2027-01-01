@@ -32,6 +32,9 @@ namespace MareaBaja.Gameplay
         bool tinted;
         float walked;
         Light halo;
+        float effectStepAt;
+        Vector3 headSize;
+        float inflated;
 
         const float GazeDistance = 4.5f;
         const float WidestGaze = 62f;
@@ -69,6 +72,7 @@ namespace MareaBaja.Gameplay
         {
             if (mouth != null) mouthSize = mouth.localScale;
             head = System.Array.Find(body.GetComponentsInChildren<Transform>(true), bone => bone.name == "Head");
+            if (head != null) headSize = head.localScale;
         }
 
         void Start() => ApplyOffset();
@@ -90,10 +94,49 @@ namespace MareaBaja.Gameplay
         {
             if (Time.time >= chattersUntil || Time.time < syllableAt) return;
             syllableAt = Time.time + Random.Range(0.08f, 0.13f);
-            TownAudio.PlayAt(Sound.Voice, transform.position + Vector3.up * 1.6f, 0.5f, 12f, Voices.PitchOf(name) * Random.Range(0.92f, 1.1f));
+            TownAudio.PlayAt(Sound.Voice, transform.position + Vector3.up * 1.6f, 0.5f, 12f, VoicePitch * Random.Range(0.92f, 1.1f));
         }
 
-        void LateUpdate() => TurnHead();
+        void LateUpdate()
+        {
+            TurnHead();
+            InflateHead();
+        }
+
+        /// <summary>The head fills up like a balloon and loses the air little by little.</summary>
+        void InflateHead()
+        {
+            if (head == null) return;
+            float wanted = Effect == ProductEffect.Inflate && IsUnderEffect ? 1f : 0f;
+            if (wanted <= 0f && inflated <= 0f) return;
+            inflated = Mathf.MoveTowards(inflated, wanted, Time.deltaTime * (wanted > 0f ? 0.8f : 1.3f));
+            float wobble = 1f + 0.05f * Mathf.Sin(Time.time * 9f) * inflated;
+            head.localScale = headSize * Mathf.Lerp(1f, 1.95f, Mathf.SmoothStep(0f, 1f, inflated)) * wobble;
+            if (inflated <= 0f) head.localScale = headSize;
+        }
+
+        float VoicePitch => Voices.PitchOf(name) * (Effect == ProductEffect.Bubbles && IsUnderEffect ? 1.75f : 1f);
+
+        Vector3 MouthPosition => mouth != null ? mouth.position : transform.position + Vector3.up * 1.55f;
+
+        /// <summary>Somebody full of foam talks like a mouse and lets bubbles out.</summary>
+        void Foam()
+        {
+            if (Time.time < effectStepAt) return;
+            effectStepAt = Time.time + Random.Range(0.12f, 0.3f);
+            BubblePuffs.Blow(MouthPosition, transform.forward, 2);
+            if (Random.value < 0.22f) chattersUntil = Time.time + 0.45f;
+        }
+
+        /// <summary>Smoke out of both ears and a red face.</summary>
+        void Burn(float strength)
+        {
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 7f);
+            if (strength > 0.05f) Tint(_ => Color.Lerp(new Color(0.92f, 0.46f, 0.32f), new Color(1f, 0.26f, 0.16f), pulse));
+            if (Time.time < effectStepAt || head == null) return;
+            effectStepAt = Time.time + 0.22f;
+            for (int s = -1; s <= 1; s += 2) SmokePuffs.Blow(head.position + Vector3.up * 0.12f + transform.right * s * 0.13f, (transform.right * s + Vector3.up * 0.5f).normalized, 3);
+        }
 
         /// <summary>The head follows what matters, after the animation has moved the body.</summary>
         void TurnHead()
@@ -181,7 +224,7 @@ namespace MareaBaja.Gameplay
             if (Time.time < smokeAt) return;
             smokeAt = float.PositiveInfinity;
             if (!body.gameObject.activeInHierarchy) return;
-            SmokePuffs.Blow(mouth != null ? mouth.position : transform.position + Vector3.up * 1.55f, transform.forward);
+            SmokePuffs.Blow(MouthPosition, transform.forward);
             TownAudio.PlayAt(Sound.Exhale, transform.position, 0.7f, 10f);
         }
 
@@ -212,7 +255,9 @@ namespace MareaBaja.Gameplay
             float shake = Effect == ProductEffect.Fast ? strength : 0f;
             if (Effect == ProductEffect.Colors && left > 0f) CycleColors();
             else if (Effect == ProductEffect.Glow && left > 0f) Shine(strength);
+            else if (Effect == ProductEffect.Ember && left > 0f) Burn(strength);
             else ClearColors();
+            if (Effect == ProductEffect.Bubbles && left > 0f && body.gameObject.activeInHierarchy) Foam();
             if (halo != null && (Effect != ProductEffect.Glow || left <= 0f)) halo.enabled = false;
 
             if (animator.isActiveAndEnabled)

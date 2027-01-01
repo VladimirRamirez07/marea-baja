@@ -48,6 +48,7 @@ namespace MareaBaja.EditorTools
             ["Pulga"] = ("Woman_Worker", "Woman_Casual", 0.95f),
             ["Mosca"] = ("Man_Casual_Hoodie", "Man_Casual", 0.95f),
             ["Yuli"] = ("Woman_Worker", "Woman_Casual", 0.97f),
+            ["Vilma"] = ("Woman_Worker", "Woman_Formal", 0.98f),
             ["Memo"] = ("Man_Punk", "Man_Suit", 1.04f),
             ["Lupe"] = ("Woman_Suit", "Woman_Soldier", 1f),
             ["Profe Arce"] = ("Man_Farmer", "Man_Suit", 0.99f),

@@ -30,7 +30,8 @@ namespace MareaBaja.Core
             get
             {
                 if (Item == null) return string.Empty;
-                if (!Item.IsProduct) return Item.DisplayName;
+                // Leaves of the garden only say their quality when it is special.
+                if (!Item.IsProduct) return Quality == Quality.Good ? Item.DisplayName : $"{Item.DisplayName} ({QualityName(Quality)})";
                 string mix = Additive != null ? $" con {Additive.DisplayName}" : string.Empty;
                 return $"{Item.DisplayName}{mix} ({QualityName(Quality)})";
             }

@@ -23,10 +23,10 @@ namespace MareaBaja.Gameplay
             if (current == this) current = null;
         }
 
-        public static void Blow(Vector3 mouth, Vector3 forward)
+        public static void Blow(Vector3 mouth, Vector3 forward, int count = Count)
         {
             if (current == null) return;
-            for (int i = 0; i < Count; i++)
+            for (int i = 0; i < count; i++)
             {
                 current.smoke.Emit(new ParticleSystem.EmitParams
                 {

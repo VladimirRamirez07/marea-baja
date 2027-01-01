@@ -516,6 +516,15 @@
     background-color: rgb(50, 82, 86);
 }
 
+.storage--big {
+    top: 6%;
+}
+
+.storage--big .slot {
+    height: 60px;
+    margin-bottom: 6px;
+}
+
 .storage__label {
     margin: 10px 0 6px 0;
     font-size: 19px;

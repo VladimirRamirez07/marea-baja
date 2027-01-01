@@ -39,6 +39,13 @@ namespace MareaBaja.Core
             }
         }
 
+        /// <summary>Better or worse ingredients move the quality of the work one step.</summary>
+        public Quality QualityWith(float ingredients)
+        {
+            int shift = (int)Math.Round(ingredients - (float)Quality.Good, MidpointRounding.AwayFromZero);
+            return (Quality)Math.Clamp((int)Quality + shift, (int)Quality.Low, (int)Quality.Excellent);
+        }
+
         public void Advance(float seconds)
         {
             if (IsFinished) return;

@@ -97,8 +97,9 @@ namespace MareaBaja.Gameplay
                 selectedSlot = hotbar.SelectedIndex,
                 pockets = Stacks(hotbar),
                 properties = All<Property>().Where(p => p.IsOwned).Select(p => p.PlaceName).ToList(),
-                boxes = All<StorageBox>().Select(box => new SavedBox { key = KeyOf(box), stacks = Stacks(box.Contents) }).Where(box => box.stacks.Count > 0).ToList(),
-                plants = All<Planter>().Where(pot => pot.Plant.IsPlanted).Select(pot => pot.Plant.Capture(KeyOf(pot))).ToList(),
+                boxes = All<StorageBox>().Select(box => new SavedBox { key = KeyOf(box), extended = box.IsExtended, stacks = Stacks(box.Contents) }).Where(box => box.extended || box.stacks.Count > 0).ToList(),
+                plants = All<Planter>().Where(pot => pot.Plant.IsPlanted || pot.Plant.HasSprinkler).Select(pot => pot.Capture(KeyOf(pot))).ToList(),
+                racks = All<DryingRack>().Where(rack => rack.IsInstalled).Select(rack => rack.Capture(KeyOf(rack))).ToList(),
                 pickups = All<ItemPickup>().Select(pickup => new SavedPickup { stack = Stack(0, new ItemStack(pickup.Contents, pickup.Count)), at = Place(pickup.transform.position) }).ToList(),
                 neighbors = town.Neighbors.Select(Neighbor).ToList(),
                 posters = All<GangPoster>().Select(KeyOf).ToList(),
@@ -151,12 +152,18 @@ namespace MareaBaja.Gameplay
             foreach (var box in All<StorageBox>())
             {
                 int index = data.boxes.FindIndex(saved => saved.key == KeyOf(box));
+                if (index >= 0 && data.boxes[index].extended) box.Extend();
                 Fill(box.Contents, index >= 0 ? data.boxes[index].stacks : new List<SavedStack>());
             }
             foreach (var pot in All<Planter>())
             {
                 int index = data.plants.FindIndex(saved => saved.key == KeyOf(pot));
-                if (index >= 0) pot.Plant.Restore(data.plants[index]);
+                if (index >= 0) pot.Restore(data.plants[index]);
+            }
+            foreach (var rack in All<DryingRack>())
+            {
+                int index = data.racks.FindIndex(saved => saved.key == KeyOf(rack));
+                if (index >= 0) rack.Restore(data.racks[index]);
             }
             foreach (var poster in All<GangPoster>().Where(p => !data.posters.Contains(KeyOf(p)))) Destroy(poster.gameObject);
             foreach (var ledger in All<Ledger>().Where(l => !data.ledgers.Contains(KeyOf(l)))) Destroy(ledger.gameObject);

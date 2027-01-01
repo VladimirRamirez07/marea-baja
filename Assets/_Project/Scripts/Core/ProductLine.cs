@@ -11,7 +11,10 @@ namespace MareaBaja.Core
         Trueno = 2,
         FishShop = 4,
         Garden = 8,
-        Bruma = 16
+        Bruma = 16,
+        Espuma = 32,
+        Brasa = 64,
+        Globo = 128
     }
 
     /// <summary>One product from ingredient to bag.</summary>

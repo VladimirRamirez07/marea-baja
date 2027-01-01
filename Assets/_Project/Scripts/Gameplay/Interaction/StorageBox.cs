@@ -7,20 +7,45 @@ namespace MareaBaja.Gameplay
     public sealed class StorageBox : MonoBehaviour, IInteractable, IPlayerModal
     {
         public const int Size = 16;
+        public const int BigSize = 32;
 
         [SerializeField] Transform lid;
+        [SerializeField, Tooltip("Shown once the chest is extended.")] GameObject extension;
 
         Interactor owner;
 
         public ItemContainer Contents { get; } = new ItemContainer(Size);
         public ItemContainer Pockets => owner.Inventory.Hotbar;
         public bool UsesCursor => true;
-        public string Prompt => "Abrir baúl";
+        public string Prompt => prompt;
+        public bool IsExtended => Contents.Length > Size;
 
-        public bool CanInteract(Interactor interactor) => true;
+        string prompt = "Abrir baúl";
+
+        bool WillExtend(Interactor interactor) => !IsExtended && interactor.Inventory.Hotbar.Held.Item != null && interactor.Inventory.Hotbar.Held.Item.Tool == ToolUse.ChestExtension;
+
+        public bool CanInteract(Interactor interactor)
+        {
+            prompt = WillExtend(interactor) ? "Ampliar baúl al doble" : "Abrir baúl";
+            return true;
+        }
+
+        public void Extend()
+        {
+            Contents.Grow(BigSize);
+            extension.SetActive(true);
+        }
 
         public void Interact(Interactor interactor)
         {
+            if (WillExtend(interactor))
+            {
+                interactor.Inventory.Hotbar.TakeOne(interactor.Inventory.Hotbar.Held.Item);
+                Extend();
+                TownAudio.PlayAt(Sound.Press, transform.position);
+                interactor.Messages.Post($"Ahora caben {BigSize} cosas distintas");
+                return;
+            }
             owner = interactor;
             interactor.Input.OpenModal(this);
         }

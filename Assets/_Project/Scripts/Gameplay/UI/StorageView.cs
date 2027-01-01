@@ -10,7 +10,7 @@ namespace MareaBaja.Gameplay
     {
         [SerializeField] PlayerInputReader input;
 
-        readonly SlotElement[] chest = new SlotElement[StorageBox.Size];
+        readonly SlotElement[] chest = new SlotElement[StorageBox.BigSize];
         readonly SlotElement[] pockets = new SlotElement[Hotbar.Size];
         VisualElement panel;
         StorageBox box;
@@ -40,7 +40,13 @@ namespace MareaBaja.Gameplay
             box = input.Modal as StorageBox;
             panel.EnableInClassList("hidden", box == null);
             if (box == null) return;
-            for (int i = 0; i < chest.Length; i++) chest[i].Show(box.Contents[i]);
+            panel.EnableInClassList("storage--big", box.IsExtended);
+            for (int i = 0; i < chest.Length; i++)
+            {
+                bool exists = i < box.Contents.Length;
+                chest[i].EnableInClassList("hidden", !exists);
+                if (exists) chest[i].Show(box.Contents[i]);
+            }
             for (int i = 0; i < pockets.Length; i++) pockets[i].Show(box.Pockets[i]);
         }
     }

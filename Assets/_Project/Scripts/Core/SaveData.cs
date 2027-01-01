@@ -30,18 +30,33 @@ namespace MareaBaja.Core
     public struct SavedBox
     {
         public string key;
+        public bool extended;
         public List<SavedStack> stacks;
+    }
+
+    /// <summary>A drying rack that is already put together.</summary>
+    [Serializable]
+    public struct SavedRack
+    {
+        public string key;
+        public double readyAt;
+        public List<SavedStack> leaves;
     }
 
     [Serializable]
     public struct SavedPlant
     {
         public string key;
+        public string seed;
         public bool planted;
         public double progress;
+        public double growMinutes;
         public double waterUntil;
         public double updatedAt;
         public bool wentDry;
+        public bool fertilized;
+        public bool boosted;
+        public bool sprinkler;
     }
 
     [Serializable]
@@ -113,6 +128,7 @@ namespace MareaBaja.Core
         public List<string> properties = new List<string>();
         public List<SavedBox> boxes = new List<SavedBox>();
         public List<SavedPlant> plants = new List<SavedPlant>();
+        public List<SavedRack> racks = new List<SavedRack>();
         public List<SavedPickup> pickups = new List<SavedPickup>();
 
         public List<SavedNeighbor> neighbors = new List<SavedNeighbor>();

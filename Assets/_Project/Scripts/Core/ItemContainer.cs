@@ -20,7 +20,7 @@ namespace MareaBaja.Core
     /// <summary>Fixed number of slots with stacks. Holds no scene references, so it can be tested alone.</summary>
     public class ItemContainer
     {
-        readonly ItemStack[] slots;
+        ItemStack[] slots;
 
         public event Action Changed;
 
@@ -28,6 +28,14 @@ namespace MareaBaja.Core
 
         public int Length => slots.Length;
         public ItemStack this[int index] => slots[index];
+
+        /// <summary>Makes room for more stacks. Nothing moves.</summary>
+        public void Grow(int size)
+        {
+            if (size <= slots.Length) return;
+            Array.Resize(ref slots, size);
+            NotifyChanged();
+        }
 
         /// <summary>Adds items, filling existing stacks first. Returns how many did not fit.</summary>
         public int Add(ItemKey key, int count)

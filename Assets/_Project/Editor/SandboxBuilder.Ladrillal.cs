@@ -374,6 +374,7 @@ namespace MareaBaja.EditorTools
             Brick(group, "Brick North", new Vector3(132.4f, Curb, 1f), north, 8.6f, 2, 8f, DarkBrick, red);
             Brick(group, "Brick North B", new Vector3(140.1f, Curb, 1f), north, 6.6f, 3, 8f, RedBrick);
             NeonSign(group, "Ferreteria", new Vector3(132.2f, 3.9f, avenue - 0.2f), Vector3.back, 4.2f, 1.05f, amber, lime);
+            BuildHardwareStand(group, goods, new[] { BubbleFlower(), EmberCactus(), BalloonPumpkin() });
             NeonSign(group, "Empeno", new Vector3(140.2f, 3.9f, avenue - 0.2f), Vector3.back, 3.6f, 0.9f, lime, amber, flicker: 1f);
 
             BuildCornerStore(group, new Vector3(170.6f, Curb, avenue), goods);
@@ -395,7 +396,7 @@ namespace MareaBaja.EditorTools
             Car(group, new Vector3(146.5f, 0.04f, -2.4f), 0f, Mat("WallCoral", 0.90f, 0.53f, 0.42f));
             Car(group, new Vector3(181.5f, 0.04f, -2.4f), 180f, Mat("CarGray", 0.42f, 0.43f, 0.42f));
             Car(group, new Vector3(186.9f, 0.04f, -2.4f), 0f, Mat("WallBlue", 0.45f, 0.62f, 0.74f));
-            Car(group, new Vector3(136f, 0f, -24.6f), 90f, Mat("WallYellow", 0.93f, 0.76f, 0.42f));
+            Car(group, new Vector3(143.2f, 0f, -24.6f), 90f, Mat("WallYellow", 0.93f, 0.76f, 0.42f));
             Car(group, new Vector3(189f, 0f, -24.6f), 90f, Mat("TaxiRed", 0.80f, 0.20f, 0.16f));
 
             // Park behind the police station
