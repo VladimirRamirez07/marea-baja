@@ -51,8 +51,33 @@ def cinema_lines():
 def load(kind):
     import torch
     from qwen_tts import Qwen3TTSModel
-    gpu = torch.cuda.is_available()
-    return Qwen3TTSModel.from_pretrained(MODEL + kind, device_map="cuda:0" if gpu else "cpu", dtype=torch.bfloat16)
+    if torch.cuda.is_available():
+        return Qwen3TTSModel.from_pretrained(MODEL + kind, device_map="cuda:0", dtype=torch.bfloat16)
+    model = Qwen3TTSModel.from_pretrained(MODEL + kind, device_map="cpu", dtype=torch.bfloat16)
+    shrink(model.model)
+    return model
+
+
+def shrink(model):
+    """Without a graphics card, the big layers go to 8 bits: half the memory and several times faster."""
+    import gc
+    import torch
+    from torch.ao.nn.quantized.dynamic import Linear
+    from torch.ao.quantization import per_channel_dynamic_qconfig
+    for parent_name, parent in list(model.named_modules()):
+        if ".layers." not in "." + parent_name + ".":
+            continue
+        for name, layer in list(parent.named_children()):
+            if type(layer) is not torch.nn.Linear:
+                continue
+            layer.float()
+            layer.qconfig = per_channel_dynamic_qconfig
+            setattr(parent, name, Linear.from_float(layer))
+    model.float()
+    codec = getattr(getattr(model, "speech_tokenizer", None), "model", None)
+    if codec is not None:
+        codec.float()
+    gc.collect()
 
 
 def reference(voice):
