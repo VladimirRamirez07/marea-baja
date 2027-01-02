@@ -100,6 +100,39 @@ namespace MareaBaja.Tests
         }
 
         [UnityTest]
+        public IEnumerator EveryLineOfTheCinematicsIsRecordedInBothLanguages()
+        {
+            yield return Open(SessionMode.Practice);
+            var before = Words.Language;
+            try
+            {
+                foreach (Language language in Enum.GetValues(typeof(Language)))
+                {
+                    Words.Use(language);
+                    foreach (CinemaScene scene in Enum.GetValues(typeof(CinemaScene)))
+                        foreach (var line in cinema.Write(scene).SelectMany(shot => shot.Lines))
+                        {
+                            Assert.IsNotNull(line.Recording, $"{language}, {line.Voice}: {line.Text}");
+                            Assert.That(line.Recording.length, Is.InRange(0.5f, 9f), line.Text);
+                            Assert.GreaterOrEqual(line.Seconds, line.Recording.length, "Nobody is interrupted");
+                        }
+                }
+            }
+            finally
+            {
+                Words.Use(before);
+            }
+        }
+
+        [Test]
+        public void ALineThatChangesLosesItsRecording()
+        {
+            Assert.AreEqual("33160217", Speech.NameOf("Teo", "¿Y qué le pasó?"), "The same name as Tools/make_voices.py");
+            Assert.AreNotEqual(Speech.NameOf("Teo", "Hola"), Speech.NameOf("Tenaza", "Hola"));
+            Assert.IsNull(Speech.Find("Teo", "Nobody recorded this"));
+        }
+
+        [UnityTest]
         public IEnumerator PayingTheDebtBringsTheWarning()
         {
             yield return Open(SessionMode.NewGame);
