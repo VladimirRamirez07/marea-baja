@@ -35,6 +35,9 @@ namespace MareaBaja.Gameplay
         public HidingSpot HiddenIn { get; private set; }
         public bool WasSeenHiding { get; private set; }
         public bool IsBusy { get; private set; }
+
+        /// <summary>Nobody sees the player during a cinematic.</summary>
+        public bool LooksAway { get; set; }
         /// <summary>An officer is looking for the player right now.</summary>
         public bool IsWanted { get; private set; }
         /// <summary>Seconds until the police give up. It starts again every time somebody sees the player.</summary>
@@ -130,7 +133,7 @@ namespace MareaBaja.Gameplay
 
         public bool CanSee(Officer officer)
         {
-            if (!officer.IsOnDuty || HiddenIn != null || IsHome) return false;
+            if (LooksAway || !officer.IsOnDuty || HiddenIn != null || IsHome) return false;
 
             var eyes = officer.EyePosition;
             var feet = Motor.transform.position;

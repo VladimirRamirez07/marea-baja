@@ -45,6 +45,8 @@ namespace MareaBaja.Tests
             vilma = Object.FindObjectsByType<Shop>(FindObjectsSortMode.None).Single(s => s.Keeper == "Vilma");
             yield return null;
             yield return null;
+            // The arrival of a new game is skipped.
+            if (mode == SessionMode.NewGame) player.Input.CloseModal();
         }
 
         Hotbar Pockets => player.Inventory.Hotbar;

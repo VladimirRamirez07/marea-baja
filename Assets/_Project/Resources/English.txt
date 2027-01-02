@@ -619,3 +619,39 @@ La herencia de tu tío era una deuda, ¿no? Clásico.	Your uncle's inheritance w
 Un consejo: vende de día. De noche todo se pone raro.	Some advice: sell by day. At night everything gets weird.
 Con sirope se vende solo. Bueno, me lo vendes a mí.	With syrup it sells itself. Well, you sell it to me.
 Flor parece brava, pero con una buena muestra se ablanda.	Flor looks fierce, but a good sample softens her up.
+# Cinematics
+Esc para saltar	Esc to skip
+La Patrona	The Boss Lady
+Chofer	Driver
+Chispa, por teléfono	Chispa, on the phone
+En la costa, siete de la mañana	On the coast, seven in the morning
+Mi tío decía que en Puerto Calma el mar te lo da todo.	My uncle used to say that in Puerto Calma the sea gives you everything.
+Nunca dijo que después pasa a cobrarlo.	He never said that later it comes to collect.
+Me dejó un cuarto, una olla y una llave oxidada.	He left me a room, a pot and a rusty key.
+Última parada, joven.	Last stop, kid.
+Hay lugares que huelen a sal. Este huele a problemas.	Some places smell like salt. This one smells like trouble.
+Teo, ¿ya llegaste? Búscame en el callejón. Es urgente.	Teo, are you here yet? Find me in the alley. It's urgent.
+Ni siquiera he desempacado.	I haven't even unpacked.
+Un consejo gratis, sobrino.	Some free advice, nephew.
+Tu tío también creyó que el malecón era de todos.	Your uncle also believed that the seafront belonged to everyone.
+¿Y qué le pasó?	And what happened to him?
+Que se le acabó el malecón.	He ran out of seafront.
+Patrona, el muchacho pagó. Pero tiene la misma cara del tío.	Boss, the kid paid. But he has the same look as his uncle.
+Entonces que lo cuiden. De lejos.	Then keep an eye on him. From a distance.
+Las deudas se heredan. Las sorpresas también.	Debts are inherited. So are surprises.
+Nombres, fechas, cantidades. Medio pueblo le debe a la Patrona.	Names, dates, amounts. Half the town owes the Boss Lady.
+Y aquí está mi tío. Pagado. Hace dos años.	And here is my uncle. Paid. Two years ago.
+Me cobraron una deuda que no existía.	They made me pay a debt that did not exist.
+Tenaza. Traigo tres cuadernos y todo el día para leértelos.	Tenaza. I have three ledgers and all day to read them to you.
+Esto es cosa del sobrino.	This is the nephew's doing.
+Esto es cosa de la ley. Camine.	This is the law's doing. Move.
+Que se queden con su muelle. Siempre hay otro mar.	Let them keep their pier. There is always another sea.
+¿Y ahora qué, jefe?	So what now, boss?
+Ahora abrimos temprano.	Now we open early.
+El muelle es de todos	The pier belongs to everyone
+Tu tío nunca quiso sentarse a hablar conmigo.	Your uncle never wanted to sit down and talk to me.
+Tú sí. Eso te hace más listo. O más caro.	You do. That makes you smarter. Or more expensive.
+Él ya le había pagado.	He had already paid you.
+Y tú también vas a pagar. Pero como socio.	And you will pay too. But as a partner.
+Ojalá sepas lo que haces, Teo.	I hope you know what you are doing, Teo.
+Hay socios que salen caros	Some partners are expensive

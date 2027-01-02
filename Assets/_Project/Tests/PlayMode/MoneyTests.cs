@@ -44,6 +44,8 @@ namespace MareaBaja.Tests
             root = Object.FindAnyObjectByType<HudView>().GetComponent<UIDocument>().rootVisualElement;
             yield return null;
             yield return null;
+            // The arrival of a new game is skipped.
+            if (mode == SessionMode.NewGame) player.Input.CloseModal();
         }
 
         int Cash => player.Wallet.Wallet.Cash;

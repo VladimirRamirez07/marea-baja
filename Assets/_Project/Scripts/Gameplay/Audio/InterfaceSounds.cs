@@ -53,7 +53,7 @@ namespace MareaBaja.Gameplay
     /// <summary>Everybody has a voice of their own, and it is always the same.</summary>
     public static class Voices
     {
-        static readonly string[] Women = { "Flor", "Gigi", "Abuela", "Doña", "Cadete Rojas", "Pulga", "Yuli", "Vilma", "Lupe", "Solís" };
+        static readonly string[] Women = { "Flor", "Gigi", "Abuela", "Doña", "Cadete Rojas", "Pulga", "Yuli", "Vilma", "Lupe", "Solís", "Patrona" };
 
         public static float PitchOf(string speaker)
         {

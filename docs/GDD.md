@@ -239,7 +239,7 @@ Espuma queda fuera de la primera versión.
 | Conversaciones con opciones y confianza | 3 |
 | Historia principal y diálogos de misión | 5 |
 | Modelos propios, texturas, iluminación, agua, vegetación y animaciones | 7 |
-| Cinemáticas con Timeline y Cinemachine: llegada, encuentro con la banda y finales | 7 |
+| Cinemáticas: llegada, advertencia de la banda, cuadernos y dos finales | 7 |
 
 ### Aspecto (Fase 7, parte 1)
 
@@ -256,6 +256,20 @@ Todo el sonido y la música se generan con `Tools/make_sounds.py`. No hay grabac
 - **Voces:** cada persona habla con sílabas sin palabras y un tono propio, siempre el mismo.
 - **Música:** solo en el menú principal. Durante la partida se oye el pueblo.
 - **Radios:** empiezan apagadas y se pueden encender.
+
+### Cinemáticas (Fase 7)
+
+Cinco escenas cortas dirigidas por código (`Scripts/Gameplay/Cinema`), porque la escena de Unity se genera y una línea de tiempo hecha a mano se perdería. Se saltan con Esc.
+
+| Escena | Cuándo | Qué cuenta |
+|---|---|---|
+| La llegada | Partida nueva | Teo baja del bus y recibe el mensaje de Chispa |
+| La advertencia | Al pagar la deuda | Tenaza amenaza a Teo y aparece la Patrona |
+| Los cuadernos | Al robar el tercero | La deuda del tío ya estaba pagada |
+| Final con la policía | Al entregar los cuadernos | Obando detiene a Tenaza y la Patrona se va en bus |
+| Final con la Patrona | Al aceptar el trato | Teo se vuelve su socio |
+
+Durante una escena el reloj se detiene, la policía no ve al jugador y los vecinos que estorban no se dibujan.
 
 ### Menú y partida guardada (Fase 7)
 

@@ -54,7 +54,7 @@ namespace MareaBaja.Gameplay
 
         void OnDestroy() => Destroy(runtimeSky);
 
-        void Update() => Apply(town.Clock.Hour, town.Rain);
+        void Update() => Apply(town.SkyHour, town.Rain);
 
         public void Apply(float hour, float rain)
         {

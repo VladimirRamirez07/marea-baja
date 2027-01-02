@@ -36,6 +36,30 @@ namespace MareaBaja.EditorTools
         [MenuItem("Marea Baja/Prueba: adelantar 5 horas")]
         static void SkipHours() => Object.FindAnyObjectByType<TownDirectory>().SkipTime(300d);
 
+        [MenuItem("Marea Baja/Cinemáticas/1. La llegada")]
+        static void Arrival() => Play(CinemaScene.Arrival);
+
+        [MenuItem("Marea Baja/Cinemáticas/2. La advertencia de Tenaza")]
+        static void Warning() => Play(CinemaScene.Warning);
+
+        [MenuItem("Marea Baja/Cinemáticas/3. Los tres cuadernos")]
+        static void Ledgers() => Play(CinemaScene.Ledgers);
+
+        [MenuItem("Marea Baja/Cinemáticas/4. Final con la policía")]
+        static void Police() => Play(CinemaScene.PoliceEnding);
+
+        [MenuItem("Marea Baja/Cinemáticas/5. Final con la Patrona")]
+        static void Partners() => Play(CinemaScene.PartnersEnding);
+
+        static void Play(CinemaScene scene) => Object.FindAnyObjectByType<CinemaDirector>().Play(scene);
+
+        [MenuItem("Marea Baja/Cinemáticas/1. La llegada", true)]
+        [MenuItem("Marea Baja/Cinemáticas/2. La advertencia de Tenaza", true)]
+        [MenuItem("Marea Baja/Cinemáticas/3. Los tres cuadernos", true)]
+        [MenuItem("Marea Baja/Cinemáticas/4. Final con la policía", true)]
+        [MenuItem("Marea Baja/Cinemáticas/5. Final con la Patrona", true)]
+        static bool IsInTown() => Application.isPlaying && GameSession.Mode != SessionMode.Menu;
+
         [MenuItem("Marea Baja/Prueba: dinero y llaves de Ladrillal", true)]
         [MenuItem("Marea Baja/Prueba: herramientas y semillas", true)]
         [MenuItem("Marea Baja/Prueba: adelantar 5 horas", true)]
