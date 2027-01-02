@@ -84,7 +84,9 @@ namespace MareaBaja.Gameplay
         void Start() => ApplyOffset();
 
         /// <summary>Moves the mouth for as long as it takes to say the line.</summary>
-        public void Speak(string line) => speaksUntil = Time.time + SecondsFor(line);
+        public void Speak(string line) => SpeakFor(SecondsFor(line));
+
+        public void SpeakFor(float seconds) => speaksUntil = Time.time + seconds;
 
         public static float SecondsFor(string line) => Mathf.Clamp(line.Length * 0.065f, 1.2f, 5f);
 

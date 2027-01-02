@@ -16,7 +16,7 @@ namespace MareaBaja.Gameplay
         static TownAudio current;
 
         readonly AudioSource[] voices = new AudioSource[Voices];
-        AudioSource buttons;
+        AudioSource buttons, speech;
         int next;
 
         /// <summary>Tells every short sound that starts.</summary>
@@ -39,6 +39,8 @@ namespace MareaBaja.Gameplay
             buttons = NewSource(transform, "Buttons");
             buttons.ignoreListenerPause = true;
             SetRange(buttons, 0f);
+            speech = NewSource(transform, "Speech");
+            SetRange(speech, 0f);
         }
 
         void OnDestroy()
@@ -51,6 +53,24 @@ namespace MareaBaja.Gameplay
         {
             if (current != null) current.Begin(sound, null, volume, pitch, 0f);
         }
+
+        /// <summary>A recorded line. A new one cuts the one before.</summary>
+        public static void Speak(AudioClip line, float volume = 1f)
+        {
+            if (current == null) return;
+            current.speech.Stop();
+            current.speech.clip = line;
+            current.speech.volume = volume * GameSettings.VoiceVolume;
+            current.speech.Play();
+        }
+
+        public static void StopSpeaking()
+        {
+            if (current != null) current.speech.Stop();
+        }
+
+        /// <summary>The recorded line that is heard now, or null.</summary>
+        public static AudioClip Speaking => current != null && current.speech.isPlaying ? current.speech.clip : null;
 
         public static void PlayButton(float volume = 0.6f)
         {
@@ -88,7 +108,7 @@ namespace MareaBaja.Gameplay
             source.transform.position = position ?? listener.position;
             SetRange(source, range);
             source.clip = bank.Pick(sound);
-            source.volume = volume;
+            source.volume = sound == Sound.Voice ? volume * GameSettings.VoiceVolume : volume;
             source.pitch = pitch;
             source.Play();
             Played?.Invoke(sound);

@@ -119,6 +119,7 @@ namespace MareaBaja.Gameplay
             IsPlaying = false;
             Darkness = 1f;
             line = null;
+            TownAudio.StopSpeaking();
             RestoreTown();
             var next = after;
             after = null;
@@ -222,10 +223,12 @@ namespace MareaBaja.Gameplay
             if (now != line)
             {
                 line = now;
+                TownAudio.StopSpeaking();
                 if (line != null)
                 {
-                    spokenUntil = Time.time + line.Seconds * VoiceShare;
-                    if (line.Actor != null) line.Actor.Animator.Speak(line.Text);
+                    if (line.Recording != null) TownAudio.Speak(line.Recording, line.Actor != null ? 1f : 0.9f);
+                    spokenUntil = line.Recording != null ? 0f : Time.time + line.Seconds * VoiceShare;
+                    if (line.Actor != null) line.Actor.Animator.SpeakFor(line.Recording != null ? line.Recording.length : CharacterAnimator.SecondsFor(line.Text));
                 }
             }
             if (line == null || Time.time >= spokenUntil || Time.time < syllableAt) return;

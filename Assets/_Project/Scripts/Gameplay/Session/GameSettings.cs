@@ -30,6 +30,13 @@ namespace MareaBaja.Gameplay
             set => Store("music", value);
         }
 
+        /// <summary>What people say, recorded or in syllables.</summary>
+        public static float VoiceVolume
+        {
+            get => PlayerPrefs.GetFloat("voices", 1f);
+            set => Store("voices", value);
+        }
+
         /// <summary>1 is the normal speed of the mouse.</summary>
         public static float Sensitivity
         {

@@ -205,6 +205,7 @@ Salir sin guardar	Leave without saving
 El juego se guarda solo.	The game saves by itself.
 Volumen general	Master volume
 Música del menú	Menu music
+Voces	Voices
 Velocidad del mouse	Mouse speed
 Gráficos	Graphics
 Baja	Low

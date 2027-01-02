@@ -27,10 +27,14 @@ namespace MareaBaja.Gameplay
             Speaker = speaker;
             Text = text;
             Actor = actor;
+            Recording = Speech.Find(voice, text);
         }
 
-        /// <summary>Time to read it without hurry.</summary>
-        public float Seconds => Mathf.Clamp(Text.Length * 0.062f + 1.2f, 2.1f, 6.5f);
+        /// <summary>Null if nobody recorded this line in this language.</summary>
+        public readonly AudioClip Recording;
+
+        /// <summary>Time to hear it, or to read it without hurry.</summary>
+        public float Seconds => Recording != null ? Mathf.Max(Recording.length + 0.35f, 1.6f) : Mathf.Clamp(Text.Length * 0.062f + 1.2f, 2.1f, 6.5f);
     }
 
     /// <summary>One camera position, from the cut before to the cut after.</summary>

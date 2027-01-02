@@ -1,0 +1,38 @@
+{
+  "_accent": "Native Latin American Spanish speaker with a neutral Central American accent, seseo, never Castilian.",
+  "Teo": {
+    "file": "teo",
+    "description": "Young man, 24 years old, warm mid-low voice, slightly raspy, calm and ironic, tired but witty. Intimate narration, natural pace, like a film noir inner monologue.",
+    "sample": "Mi tío decía que en Puerto Calma el mar te lo da todo. Nunca dijo que después pasa a cobrarlo. Hay lugares que huelen a sal. Este huele a problemas."
+  },
+  "Tenaza": {
+    "file": "tenaza",
+    "description": "Big man, 38 years old, very deep, rough gravelly voice, slow and mocking, quietly threatening gangster who enjoys intimidating. Low volume, heavy pauses.",
+    "sample": "Un consejo gratis, sobrino. Tu tío también creyó que el malecón era de todos. Que se le acabó el malecón."
+  },
+  "Chispa": {
+    "file": "chispa",
+    "description": "Adult man, 27 years old, clearly masculine tenor voice, medium pitch, a little hoarse, talks fast, nervous and funny street hustler, friendly, as if sharing a secret.",
+    "sample": "Teo, ¿ya llegaste? Búscame en el callejón. Es urgente. Ojalá sepas lo que haces, Teo. ¿Y ahora qué, jefe?"
+  },
+  "La Patrona": {
+    "file": "patrona",
+    "description": "Woman, 58 years old, low elegant contralto voice, slow, cold and refined crime boss, total control, never raises her voice, hint of a smile.",
+    "sample": "Las deudas se heredan. Las sorpresas también. Tu tío nunca quiso sentarse a hablar conmigo. Tú sí. Eso te hace más listo. O más caro."
+  },
+  "Sargento Obando": {
+    "file": "obando",
+    "description": "Man, 52 years old, stubborn small-town police sergeant, loud nasal baritone, pompous and slightly comical, authoritative, clipped rhythm.",
+    "sample": "Tenaza. Traigo tres cuadernos y todo el día para leértelos. Esto es cosa de la ley. Camine."
+  },
+  "Chofer": {
+    "file": "chofer",
+    "description": "Man, 60 years old, tired friendly bus driver, hoarse low voice, relaxed and slow.",
+    "sample": "Última parada, joven. Puerto Calma. Tenga cuidado al bajar, que aquí la gente se queda más de lo que piensa."
+  },
+  "Doña Mirna": {
+    "file": "mirna",
+    "description": "Woman, 66 years old, friendly neighborhood grocery store owner, warm, chatty grandmotherly voice with a light rasp, affectionate and nosy, lively intonation.",
+    "sample": "¡Buenas, mi amor! Pase, pase. Aquí todo se sabe, y lo que no se sabe, se vende más caro."
+  }
+}

@@ -114,6 +114,7 @@ namespace MareaBaja.Gameplay
             });
             Row(Words.Of("Volumen general"), () => Percent(GameSettings.Volume), step => GameSettings.Volume = Step(GameSettings.Volume, step, 0.1f, 0f, 1f));
             Row(Words.Of("Música del menú"), () => Percent(GameSettings.MusicVolume), step => GameSettings.MusicVolume = Step(GameSettings.MusicVolume, step, 0.1f, 0f, 1f));
+            Row(Words.Of("Voces"), () => Percent(GameSettings.VoiceVolume), step => GameSettings.VoiceVolume = Step(GameSettings.VoiceVolume, step, 0.1f, 0f, 1f));
             Row(Words.Of("Velocidad del mouse"), () => Percent(GameSettings.Sensitivity), step => GameSettings.Sensitivity = Step(GameSettings.Sensitivity, step, 0.1f, 0.3f, 2.5f));
             Row(Words.Of("Gráficos"), () => Words.Of(Levels[(int)GameSettings.Graphics]), step => GameSettings.Graphics = (GraphicsLevel)Mathf.Clamp((int)GameSettings.Graphics + step, 0, Levels.Length - 1));
             if (!Application.isEditor) Row(Words.Of("Pantalla completa"), () => Screen.fullScreen ? Words.Of("Sí") : Words.Of("No"), step => Screen.fullScreen = step > 0);
