@@ -21,13 +21,9 @@ Teo Salas steps off the bus with one rented room, a debt and no money. Build an 
 
 ## Trailer
 
-<div align="center">
+https://github.com/user-attachments/assets/c6b99376-891b-41d7-bb9f-8182cab95c28
 
-<a href="docs/media/trailer.mp4"><img src="docs/media/trailer.jpg" alt="Watch the Marea Baja trailer" width="760"></a>
-
-Click the picture to watch it (50 seconds, with sound). Everything in it is recorded in the game.
-
-</div>
+Fifty seconds, with sound, all of it recorded in the game. If the player does not load, [open the file](docs/media/trailer.mp4).
 
 ## Gallery
 
