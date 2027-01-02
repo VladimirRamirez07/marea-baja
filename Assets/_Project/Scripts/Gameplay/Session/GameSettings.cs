@@ -61,6 +61,22 @@ namespace MareaBaja.Gameplay
             }
         }
 
+        /// <summary>The whole screen at its own resolution, or a window that leaves room around it.</summary>
+        public static bool FullScreen
+        {
+            get => Screen.fullScreen;
+            set
+            {
+                var display = Screen.mainWindowDisplayInfo;
+                if (value) Screen.SetResolution(display.width, display.height, FullScreenMode.FullScreenWindow);
+                else
+                {
+                    int width = Mathf.RoundToInt(Mathf.Min(display.width, display.height * 16f / 9f) * 0.75f);
+                    Screen.SetResolution(width, width * 9 / 16, FullScreenMode.Windowed);
+                }
+            }
+        }
+
         static void Store(string key, float value)
         {
             PlayerPrefs.SetFloat(key, value);
@@ -71,6 +87,7 @@ namespace MareaBaja.Gameplay
         {
             Words.Use(Language);
             AudioListener.volume = Volume;
+            QualitySettings.vSyncCount = 1;
             ApplyGraphics(Graphics);
         }
 
