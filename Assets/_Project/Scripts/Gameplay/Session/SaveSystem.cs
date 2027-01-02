@@ -181,10 +181,9 @@ namespace MareaBaja.Gameplay
         }
 
         /// <summary>The town can change between versions, and the old place may have something on it now.</summary>
-        static Vector3 FreeSpot(Vector3 at)
+        Vector3 FreeSpot(Vector3 at)
         {
-            int solid = ~((1 << LayerMask.NameToLayer("Ignore Raycast")) | (1 << 3));
-            bool isBlocked = Physics.CheckCapsule(at + Vector3.up * 0.45f, at + Vector3.up * 1.45f, 0.24f, solid, QueryTriggerInteraction.Ignore);
+            bool isBlocked = Physics.CheckCapsule(at + Vector3.up * 0.45f, at + Vector3.up * 1.45f, 0.24f, ~((1 << player.gameObject.layer) | Physics.IgnoreRaycastLayer), QueryTriggerInteraction.Ignore);
             return isBlocked && NavMesh.SamplePosition(at, out var free, 6f, NavMesh.AllAreas) ? free.position : at;
         }
 
