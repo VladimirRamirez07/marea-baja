@@ -120,7 +120,7 @@ Designed and developed by [Vladimir Ramirez](https://github.com/VladimirRamirez0
 
 ## License
 
-Copyright (c) 2026-2027 Axel Vladimir Ramirez. All rights reserved.
+Copyright (c) 2027 Axel Vladimir Ramirez. All rights reserved.
 
 This is not an open source project. You may read the code and run the game for personal, non-commercial evaluation. Any other use needs written permission. See [LICENSE](LICENSE).
 
