@@ -113,7 +113,7 @@ namespace MareaBaja.EditorTools
                 {
                     foreach (var direction in new[] { Vector3.left, Vector3.right })
                     {
-                        if (!Physics.Raycast(new Vector3(x, 2.3f, z), direction, out var wall, 9f, ~0, QueryTriggerInteraction.Ignore) || wall.collider.name != "Body") continue;
+                        if (!Physics.Raycast(new Vector3(x, 2.3f, z), direction, out var wall, 9f, ~0, QueryTriggerInteraction.Ignore) || (wall.collider.name != "Body" && !wall.collider.name.Contains("Wall"))) continue;
                         color++;
                         Creeper(wall.point + Vector3.up * Between(0.1f, 0.7f), -direction, Between(1.6f, 2.8f), Between(1.3f, 2.2f), color % 4);
                     }

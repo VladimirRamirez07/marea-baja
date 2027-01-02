@@ -224,7 +224,7 @@ namespace MareaBaja.EditorTools
         }
 
         // These keep a material of their own, because they stop being drawn at other distances or have no shadow.
-        static readonly HashSet<string> Apart = new HashSet<string> { "Iron", "Chrome", "HeadLens", "TailLens", "TurnLens", "Rubber", "CamperSeam", "BridgeIron", "RoadPaint", "PalmTrunk" };
+        static readonly HashSet<string> Apart = new HashSet<string> { "Iron", "Chrome", "HeadLens", "TailLens", "TurnLens", "Rubber", "CamperSeam", "BridgeIron", "RoadPaint", "PalmTrunk", "PlankGap" };
 
         /// <summary>Plain colors move to the vertices, so all of them fit in one material per area. Leaves, petals and flags go to another one.</summary>
         public void MergeColors()
