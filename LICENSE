@@ -1,0 +1,79 @@
+MAREA BAJA
+Copyright (c) 2027 Axel Vladimir Ramirez. All rights reserved.
+Todos los derechos reservados.
+
+
+ENGLISH
+
+1. Ownership. The source code, scenes, story, characters, dialogue, product
+   names, design, sounds, music, murals and every other original part of this
+   project ("the Game") belong to the author named above.
+
+2. What you may do. You may read this repository, and download and run the Game
+   on your own computer, only to evaluate or play it for personal, non-commercial
+   purposes.
+
+3. What you may not do without prior written permission of the author:
+   a) copy, publish, distribute, sell, rent or sublicense the Game or any part
+      of it;
+   b) modify it or make works based on it, other than changes needed to run it
+      on your own computer;
+   c) use its code, art, sound, story, characters or name in another project,
+      commercial or not;
+   d) remove or change this notice, or present the Game as your own work.
+
+4. GitHub. This license does not limit the rights that the GitHub Terms of
+   Service give to other GitHub users, such as viewing and forking a public
+   repository inside GitHub. Nothing else is granted.
+
+5. Third-party material. The textures, models and animations listed in
+   docs/CREDITS.md are CC0 and do not belong to the author. They keep their own
+   terms, and this license does not restrict them. Unity and its packages belong
+   to Unity Technologies and are used under their own terms.
+
+6. No warranty. The Game is provided "as is", without warranty of any kind. To
+   the extent the law allows, the author is not liable for any damage arising
+   from its use.
+
+7. Permission. To ask for permission, contact the author through
+   https://github.com/VladimirRamirez07
+
+
+ESPAÑOL
+
+1. Titularidad. El código fuente, las escenas, la historia, los personajes, los
+   diálogos, los nombres de productos, el diseño, los sonidos, la música, los
+   murales y toda otra parte original de este proyecto ("el Juego") pertenecen
+   al autor indicado arriba.
+
+2. Lo que puedes hacer. Puedes leer este repositorio, y descargar y ejecutar el
+   Juego en tu propia computadora, únicamente para evaluarlo o jugarlo con fines
+   personales y no comerciales.
+
+3. Lo que no puedes hacer sin permiso previo y por escrito del autor:
+   a) copiar, publicar, distribuir, vender, alquilar o sublicenciar el Juego o
+      cualquiera de sus partes;
+   b) modificarlo o crear obras basadas en él, salvo los cambios necesarios para
+      ejecutarlo en tu propia computadora;
+   c) usar su código, arte, sonido, historia, personajes o nombre en otro
+      proyecto, comercial o no;
+   d) quitar o cambiar este aviso, o presentar el Juego como obra propia.
+
+4. GitHub. Esta licencia no limita los derechos que los Términos de Servicio de
+   GitHub dan a otros usuarios de GitHub, como ver un repositorio público y
+   hacerle fork dentro de GitHub. No se concede nada más.
+
+5. Material de terceros. Las texturas, los modelos y las animaciones que figuran
+   en docs/CREDITS.md son CC0 y no pertenecen al autor. Conservan sus propios
+   términos y esta licencia no los restringe. Unity y sus paquetes pertenecen a
+   Unity Technologies y se usan bajo sus propios términos.
+
+6. Sin garantía. El Juego se entrega "tal cual", sin garantía de ningún tipo. En
+   la medida en que la ley lo permita, el autor no responde por daños derivados
+   de su uso.
+
+7. Permisos. Para pedir permiso, contacta al autor en
+   https://github.com/VladimirRamirez07
+
+If the two versions differ, the Spanish one prevails.
+Si las dos versiones difieren, prevalece la versión en español.

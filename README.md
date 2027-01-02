@@ -1,34 +1,56 @@
+<div align="center">
+
 # Marea Baja
 
-Open-world 3D tycoon and stealth game set in a fictional tropical coastal neighborhood. Start with one rented room and no money, build an underground business, learn the routines of your neighbors, and stay ahead of the police.
+**An open-world 3D tycoon and stealth game set in a fictional tropical coast town.**
 
-**Status:** Phase 7, final look of the town (two towns with people, police, a 24 hour store, a warehouse lab, a grow room and a motel room), sound, main menu, automatic save, and the whole game in Spanish and English
+![Unity](https://img.shields.io/badge/Unity-6000.3%20LTS-000000?style=flat-square&logo=unity&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-117%20scripts-512BD4?style=flat-square)
+![Render pipeline](https://img.shields.io/badge/render-URP%2017-1F7A8C?style=flat-square)
+![Tests](https://img.shields.io/badge/automated%20tests-114-2E7D32?style=flat-square)
+![Languages](https://img.shields.io/badge/languages-English%20%7C%20Spanish-E07A3F?style=flat-square)
+[![License](https://img.shields.io/badge/license-All%20rights%20reserved-B23A48?style=flat-square)](LICENSE)
 
-**Engine:** Unity 6.3 LTS (6000.3.31f1), URP, C#
+<img src="docs/media/arrival.gif" alt="Teo arrives in Puerto Calma by bus" width="760">
 
-## Roadmap
+</div>
 
-| Phase | Content |
-|---|---|
-| 0 | Project setup and design document |
-| 1 | First-person player, interaction, test street |
-| 2 | Core loop: produce, pack, sell, collect |
-| 3 | Customers with routines, tastes and schedules |
-| 4 | Police, suspicion, searches and curfew |
-| 5 | Progression: money, upgrades, properties, employees |
-| 6 | Full neighborhood, day and night cycle, rain |
-| 7 | Final art, audio, menus, save system, English and Spanish |
-| 8 | Polish and release build |
+Teo Salas steps off the bus with one rented room, a debt and no money. Build an underground business, learn the routines of your neighbors, take the seafront back from Los Cangrejos and stay ahead of the police.
 
-The game can be played in Spanish or English. Change it from the main menu or the options. All texts live in `Assets/_Project/Resources/English.txt`, and a test fails if one is missing.
+[Gallery](#gallery) | [Features](#features) | [Getting started](#getting-started) | [How to play](#how-to-play) | [Controls](#controls) | [Under the hood](#under-the-hood) | [License](#license)
 
-The sounds and the murals of the town are made by the scripts in `Tools`. Third-party textures and models are CC0 and listed in [docs/CREDITS.md](docs/CREDITS.md). The design document (in Spanish) is in [docs/GDD.md](docs/GDD.md).
+## Gallery
+
+| | |
+|:---:|:---:|
+| <img src="docs/media/plaza.gif" alt="Walking across the plaza while the pigeons fly away" width="420"><br>The plaza of Puerto Calma | <img src="docs/media/ladrillal.gif" alt="Main street of Ladrillal at dusk" width="420"><br>Ladrillal, the brick town across the bridge |
+| <img src="docs/media/mixing.gif" alt="Mixing a product at the pot" width="420"><br>Stop the needle in the light band for a better mix | <img src="docs/media/selling.gif" alt="Selling to Nico at the pier" width="420"><br>Every neighbor has tastes, trust and a routine |
+| <img src="docs/media/chase.gif" alt="A police sergeant chases and arrests the player" width="420"><br>Dealing in front of the police has a price | <img src="docs/media/garden.gif" alt="Plants growing under purple lights" width="420"><br>Grow four invented plants |
+| <img src="docs/media/phone.gif" alt="Orders, contacts, business and map on the phone" width="420"><br>Orders, contacts, business and map on the phone | <img src="docs/media/day.gif" alt="A full day over the bay, with rain in the afternoon" width="420"><br>Day, night and rain over the bay |
+
+## Features
+
+- **Two connected towns.** Puerto Calma, on the coast, and Ladrillal, in the hills, joined by a bridge and a bus line.
+- **A full production loop.** Grow, dry, mix, pack and sell, with quality, additives and upgrades.
+- **Neighbors with a life.** Each one has a home, a schedule, favorite products and a level of trust, and introduces you to friends.
+- **Police that see and hear.** Suspicion, searches, chases, hiding spots and a curfew. Rain, darkness and crouching help you.
+- **A business to run.** Cash and bank, fronts, properties and hired sellers.
+- **A story with two endings,** told in five cinematics.
+- **Automatic save,** options menu, gamepad support and the whole game in English and Spanish.
 
 ## Getting started
 
 1. Install Unity 6000.3.31f1 from Unity Hub.
-2. Clone the repository with Git LFS installed.
-3. Open the folder from Unity Hub and load `Assets/_Project/Scenes/Sandbox.unity`.
+2. Install [Git LFS](https://git-lfs.com) and clone the repository:
+
+   ```powershell
+   git lfs install
+   git clone https://github.com/VladimirRamirez07/marea-baja.git
+   ```
+
+3. Open the folder from Unity Hub, load `Assets/_Project/Scenes/Sandbox.unity` and press Play.
+
+The language can be changed from the main menu or the options.
 
 ## How to play
 
@@ -62,7 +84,45 @@ The sounds and the murals of the town are made by the scripts in `Tools`. Third-
 | Put the item away | Same number again | - |
 | Pause | Esc | Start |
 
-The test street is generated by `Marea Baja > Rebuild Sandbox` in the Unity menu.
+## Under the hood
+
+| Folder | Content |
+|---|---|
+| `Assets/_Project/Scripts/Core` | Rules of the game: clock, prices, trust, growth, law |
+| `Assets/_Project/Scripts/Gameplay` | Player, neighbors, police, business, story, cinematics, interface |
+| `Assets/_Project/Editor` | The builder that generates both towns from code |
+| `Assets/_Project/Tests` | 37 edit mode tests and 77 play mode tests |
+| `Tools` | Python scripts that make the sounds, the music and the murals |
+| `docs` | [Design document](docs/GDD.md) (in Spanish) and [credits](docs/CREDITS.md) |
+
+- **The town is code.** `Marea Baja > Rebuild Sandbox`, in the Unity menu, generates the whole scene, so manual changes to it are lost.
+- **Small details stay cheap.** They are merged by material and area, and hidden at a distance.
+- **No text is left behind.** All texts live in `Assets/_Project/Resources/English.txt`, and a test fails if a translation is missing.
+- **The story is tested.** Tests play the real scene: they buy, mix, sell, get arrested and walk to every place.
+
+To run the tests, open `Window > General > Test Runner` in Unity.
+
+## Roadmap
+
+- [x] Project setup and design document
+- [x] First-person player, interaction and test street
+- [x] Core loop: produce, pack, sell, collect
+- [x] Customers with routines, tastes and schedules
+- [x] Police, suspicion, searches and curfew
+- [x] Progression: money, upgrades, properties, employees
+- [x] Full neighborhood, day and night cycle, rain
+- [x] Final art, audio, cinematics, menus, save system, two languages
+- [ ] Release build
+
+## Credits
+
+Designed and developed by [Vladimir Ramirez](https://github.com/VladimirRamirez07). Third-party textures, models and animations are CC0, from ambientCG, Poly Haven and Quaternius. The full list is in [docs/CREDITS.md](docs/CREDITS.md).
+
+## License
+
+Copyright (c) 2027 Axel Vladimir Ramirez. All rights reserved.
+
+This is not an open source project. You may read the code and run the game for personal, non-commercial evaluation. Any other use needs written permission. See [LICENSE](LICENSE).
 
 ## Content note
 
