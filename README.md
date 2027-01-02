@@ -29,10 +29,10 @@ Fifty seconds, with sound, all of it recorded in the game. If the player does no
 
 | | |
 |:---:|:---:|
-| <img src="docs/media/plaza.gif" alt="Walking across the plaza while the pigeons fly away" width="420"><br>The plaza of Puerto Calma | <img src="docs/media/ladrillal.gif" alt="Main street of Ladrillal at dusk" width="420"><br>Ladrillal, the brick town across the bridge |
-| <img src="docs/media/mixing.gif" alt="Mixing a product at the pot" width="420"><br>Stop the needle in the light band for a better mix | <img src="docs/media/selling.gif" alt="Selling to Nico at the pier" width="420"><br>Every neighbor has tastes, trust and a routine |
-| <img src="docs/media/chase.gif" alt="A police sergeant chases and arrests the player" width="420"><br>Dealing in front of the police has a price | <img src="docs/media/garden.gif" alt="Plants growing under purple lights" width="420"><br>Grow four invented plants |
-| <img src="docs/media/phone.gif" alt="Orders, contacts, business and map on the phone" width="420"><br>Orders, contacts, business and map on the phone | <img src="docs/media/day.gif" alt="A full day over the bay, with rain in the afternoon" width="420"><br>Day, night and rain over the bay |
+| <img src="docs/media/plaza.gif" alt="Walking across the plaza while the pigeons fly away" width="385"><br>The plaza of Puerto Calma | <img src="docs/media/ladrillal.gif" alt="Main street of Ladrillal at dusk" width="385"><br>Ladrillal, the brick town across the bridge |
+| <img src="docs/media/mixing.gif" alt="Mixing a product at the pot" width="385"><br>Stop the needle in the light band for a better mix | <img src="docs/media/selling.gif" alt="Selling to Nico at the pier" width="385"><br>Every neighbor has tastes, trust and a routine |
+| <img src="docs/media/chase.gif" alt="A police sergeant chases and arrests the player" width="385"><br>Dealing in front of the police has a price | <img src="docs/media/garden.gif" alt="Plants growing under purple lights" width="385"><br>Grow four invented plants |
+| <img src="docs/media/phone.gif" alt="Orders, contacts, business and map on the phone" width="385"><br>Orders, contacts, business and map on the phone | <img src="docs/media/day.gif" alt="A full day over the bay, with rain in the afternoon" width="385"><br>Day, night and rain over the bay |
 
 ## Features
 
