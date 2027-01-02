@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/media/banner.jpg" alt="Marea Baja in neon letters over the seafront at night" width="100%">
+
 # Marea Baja
 
 **An open-world 3D tycoon and stealth game set in a fictional tropical coast town.**
