@@ -64,6 +64,19 @@ def shrink(model):
     import torch
     from torch.ao.nn.quantized.dynamic import Linear
     from torch.ao.quantization import per_channel_dynamic_qconfig
+
+    class PerToken(torch.nn.Module):
+        """One scale for a whole sentence ruins the speech, because a few tokens are huge. Each token gets its own."""
+
+        def __init__(self, layer):
+            super().__init__()
+            self.layer = layer
+
+        def forward(self, x):
+            rows = x.reshape(-1, x.shape[-1]).float()
+            out = self.layer(rows) if len(rows) == 1 else torch.cat([self.layer(row) for row in rows.split(1)])
+            return out.reshape(*x.shape[:-1], -1)
+
     for parent_name, parent in list(model.named_modules()):
         if ".layers." not in "." + parent_name + ".":
             continue
@@ -72,7 +85,7 @@ def shrink(model):
                 continue
             layer.float()
             layer.qconfig = per_channel_dynamic_qconfig
-            setattr(parent, name, Linear.from_float(layer))
+            setattr(parent, name, PerToken(Linear.from_float(layer)))
     model.float()
     codec = getattr(getattr(model, "speech_tokenizer", None), "model", None)
     if codec is not None:
