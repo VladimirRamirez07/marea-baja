@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MareaBaja.Core;
 using UnityEngine;
+using UnityEngine.AI;
 using Object = UnityEngine.Object;
 
 namespace MareaBaja.Gameplay
@@ -141,7 +142,7 @@ namespace MareaBaja.Gameplay
         public void Restore(SaveData data)
         {
             town.Clock.Set(data.minutes);
-            player.Input.Motor.Teleport(Vector(data.position) + Vector3.up * 0.05f, data.yaw);
+            player.Input.Motor.Teleport(FreeSpot(Vector(data.position)) + Vector3.up * 0.05f, data.yaw);
             player.Wallet.Restore(data.cash, data.totalEarned, data.bigPot);
             Fill(player.Inventory.Hotbar, data.pockets);
             player.Inventory.Hotbar.Select(data.selectedSlot);
@@ -177,6 +178,13 @@ namespace MareaBaja.Gameplay
                 var product = saved.hasOrder ? Find(saved.order.product) : null;
                 neighbor.Restore(saved, product == null ? null : new Order(product, Find(saved.order.additive), saved.order.count, saved.order.reward, saved.order.deadline));
             }
+        }
+
+        /// <summary>The town can change between versions, and the old place may have something on it now.</summary>
+        Vector3 FreeSpot(Vector3 at)
+        {
+            bool isBlocked = Physics.CheckCapsule(at + Vector3.up * 0.45f, at + Vector3.up * 1.45f, 0.24f, ~((1 << player.gameObject.layer) | Physics.IgnoreRaycastLayer), QueryTriggerInteraction.Ignore);
+            return isBlocked && NavMesh.SamplePosition(at, out var free, 6f, NavMesh.AllAreas) ? free.position : at;
         }
 
         void RestorePickups(List<SavedPickup> saved)

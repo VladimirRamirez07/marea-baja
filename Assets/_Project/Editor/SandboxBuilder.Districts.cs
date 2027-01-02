@@ -402,9 +402,9 @@ namespace MareaBaja.EditorTools
             var paints = new[] { Mat("ContainerOrange", 0.88f, 0.48f, 0.20f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f), Mat("WallBlue", 0.45f, 0.62f, 0.74f), Mat("AwningRed", 0.82f, 0.30f, 0.26f) };
             Container(group, new Vector3(50f, 0f, 3.5f), 90f, paints[0]);
             Container(group, new Vector3(50.5f, 2.5f, 3.6f), 86f, paints[1]);
-            Container(group, new Vector3(54.5f, 0f, 9f), 0f, paints[2]);
-            Container(group, new Vector3(54.5f, 2.5f, 9f), 0f, paints[3]);
-            Container(group, new Vector3(47.5f, 0f, 20f), 0f, paints[3]);
+            Container(group, new Vector3(54.5f, 0f, 9f), 0f, Mat("ContainerBlue", 0.16f, 0.34f, 0.52f));
+            Container(group, new Vector3(54.5f, 2.5f, 9f), 0f, Mat("ContainerRed", 0.66f, 0.18f, 0.14f));
+            Container(group, new Vector3(47.5f, 0f, 20f), 0f, Mat("ContainerRed", 0.66f, 0.18f, 0.14f));
             Dumpster(group, new Vector3(50.5f, 0f, 7.4f), Mat("DumpsterGreen", 0.20f, 0.40f, 0.30f), metal);
 
             Assembly(group, "Crane", new Vector3(53f, 0f, 23f), -35f, root =>
@@ -436,8 +436,6 @@ namespace MareaBaja.EditorTools
             Assembly(parent, "Container", position, yaw, root =>
             {
                 Box("Body", root, new Vector3(0f, 1.25f, 0f), new Vector3(2.4f, 2.5f, 6f), paint);
-                for (int i = 0; i < 7; i++) Box("Rib", root, new Vector3(0f, 1.25f, -2.7f + i * 0.9f), new Vector3(2.48f, 2.3f, 0.12f), paint, solid: false);
-                for (int s = -1; s <= 1; s += 2) Box("Bar", root, new Vector3(s * 0.4f, 1.25f, 3.02f), new Vector3(0.06f, 2.2f, 0.06f), Mat("Steel", 0.62f, 0.66f, 0.70f, 0.45f), solid: false);
             });
         }
 

@@ -210,6 +210,7 @@ namespace MareaBaja.EditorTools
             Bag(cloth, -0.35f, -1.1f, 0.7f, 0.3f, 0.95f, 15f);
             Bag(leather, 0.38f, -1.5f, 0.6f, 0.44f, 0.7f, -6f);
 
+            mesh.MergeColors();
             mesh.Build(root, Root + "/Scenes/TownMesh-Bus.asset", material => true);
             root.gameObject.SetActive(false);
             return root;
