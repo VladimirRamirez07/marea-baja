@@ -20,16 +20,8 @@ namespace MareaBaja.EditorTools
             var group = Group("Street Details");
             bag = new MeshBag();
 
-            void Prop(string model, Vector3 position, float yaw, float scale = 1f, bool solid = true, System.Predicate<string> part = null, string skin = null)
-            {
-                var prop = ArtLibrary.Spawn(model, group, position, yaw, scale, part, skin);
-                if (!solid) return;
-                var bounds = ArtLibrary.BoundsOf(prop);
-                var body = prop.AddComponent<BoxCollider>();
-                body.center = prop.transform.InverseTransformPoint(bounds.center);
-                var size = Quaternion.Inverse(prop.transform.rotation) * bounds.size;
-                body.size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)) / scale;
-            }
+            void Prop(string model, Vector3 position, float yaw, float scale = 1f, bool solid = true, System.Predicate<string> part = null, string skin = null) =>
+                StreetProp(group, model, position, yaw, scale, solid, part, skin);
             bool Rusty(string name) => name.Contains("rust");
             bool Clean(string name) => !name.Contains("rust");
 
@@ -99,6 +91,28 @@ namespace MareaBaja.EditorTools
             BuildNeonSigns();
         }
 
+        static void StreetProp(Transform group, string model, Vector3 position, float yaw, float scale = 1f, bool solid = true, System.Predicate<string> part = null, string skin = null)
+        {
+            var prop = ArtLibrary.Spawn(model, group, position, yaw, scale, part, skin);
+            if (!solid) return;
+            var bounds = ArtLibrary.BoundsOf(prop);
+            var body = prop.AddComponent<BoxCollider>();
+            body.center = prop.transform.InverseTransformPoint(bounds.center);
+            var size = Quaternion.Inverse(prop.transform.rotation) * bounds.size;
+            body.size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)) / scale;
+        }
+
+        /// <summary>A wire between two points, with the belly that its weight makes.</summary>
+        static void Wire(Material material, Vector3 from, Vector3 to, float sag, float radius = 0.014f)
+        {
+            const int pieces = 14;
+            var path = new Vector3[pieces + 1];
+            for (int i = 0; i <= pieces; i++) path[i] = OnWire(from, to, sag, i / (float)pieces);
+            bag.Tube(material, path, radius, 4);
+        }
+
+        static Vector3 OnWire(Vector3 from, Vector3 to, float sag, float t) => Vector3.Lerp(from, to, t) + Vector3.down * (sag * 4f * t * (1f - t));
+
         static void BuildCables()
         {
             var rubber = Mat("HairBlack", 0.12f, 0.10f, 0.10f);
@@ -107,17 +121,7 @@ namespace MareaBaja.EditorTools
             {
                 if (Physics.CheckSphere(to + Vector3.down * 0.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) Hang(from, to, sag, 0.011f);
             }
-            void Hang(Vector3 from, Vector3 to, float sag, float radius = 0.014f)
-            {
-                const int pieces = 14;
-                var path = new Vector3[pieces + 1];
-                for (int i = 0; i <= pieces; i++)
-                {
-                    float t = i / (float)pieces;
-                    path[i] = Vector3.Lerp(from, to, t) + Vector3.down * (sag * 4f * t * (1f - t));
-                }
-                bag.Tube(rubber, path, radius, 4);
-            }
+            void Hang(Vector3 from, Vector3 to, float sag, float radius = 0.014f) => Wire(rubber, from, to, sag, radius);
             for (int i = 0; i + 1 < poles.Count; i++)
             {
                 for (int wire = 0; wire < 3; wire++)
@@ -404,6 +408,7 @@ namespace MareaBaja.EditorTools
                     }
                     for (int s = -1; s <= 1; s++) bag.Box(iron, At(0f, s * height * 0.46f, 0.17f), new Vector3(width + 0.1f, 0.022f, 0.03f), turn);
                 }
+                if (!modern && pane.name == "Window" && center.x < RiverWest) Shutters(center, turn, width, height, seed, isLow: center.y - (center.x < -47f ? TerraceHeight : 0f) < 2.7f);
                 count++;
                 Object.DestroyImmediate(pane.gameObject);
             }

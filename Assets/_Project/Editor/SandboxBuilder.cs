@@ -93,6 +93,7 @@ namespace MareaBaja.EditorTools
             BuildDistricts(goods);
             BuildStreetDetails();
             BuildLadrillal(goods);
+            BuildCorners();
             PlaceRadios();
             BuildBounds();
             BakeNavigation();
@@ -105,6 +106,7 @@ namespace MareaBaja.EditorTools
             BuildRain(town, player);
             BuildSmoke(town);
             BuildBubbles(town);
+            BuildBirds(player.transform);
             DressTown();
             BuildCamera(player);
             BuildHud(player, town);

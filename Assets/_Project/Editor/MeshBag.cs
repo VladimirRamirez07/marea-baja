@@ -110,6 +110,52 @@ namespace MareaBaja.EditorTools
             part.Triangles.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
         }
 
+        /// <summary>A round thing with flat faces: every step of the profile has a radius and a height. Several materials make sectors, like a parasol.</summary>
+        public void Lathe(Vector3 foot, Quaternion rotation, (float radius, float height)[] profile, int sides, params Material[] materials)
+        {
+            for (int i = 0; i + 1 < profile.Length; i++)
+            {
+                var (r0, y0) = profile[i];
+                var (r1, y1) = profile[i + 1];
+                // Flat rings look up when the next one is smaller and down when it is bigger. The rest looks away from the middle.
+                bool flat = Mathf.Abs(r1 - r0) > Mathf.Abs(y1 - y0) * 4f;
+                var inside = foot + rotation * (Vector3.up * ((y0 + y1) * 0.5f + (flat ? r1 < r0 ? -10f : 10f : 0f)));
+                for (int s = 0; s < sides; s++)
+                {
+                    Vector3 At(float radius, float height, int side)
+                    {
+                        float angle = side * Mathf.PI * 2f / sides;
+                        return foot + rotation * new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius);
+                    }
+                    var part = PartAt(materials[s % materials.Length], foot);
+                    if (r0 > 0f) Face(part, inside, At(r0, y0, s), At(r0, y0, s + 1), At(r1, y1, s + 1), At(r1, y1, s));
+                    else Face(part, inside, At(r1, y1, s), At(r1, y1, s + 1), At(r0, y0, s + 1), At(r0, y0, s));
+                }
+            }
+        }
+
+        public void Ball(Material material, Vector3 center, float radius, int sides = 8)
+        {
+            int rings = Mathf.Max(3, sides / 2);
+            var profile = new (float, float)[rings + 1];
+            for (int i = 0; i <= rings; i++)
+            {
+                float angle = Mathf.PI * i / rings;
+                profile[i] = (i == 0 || i == rings ? 0f : Mathf.Sin(angle) * radius, -Mathf.Cos(angle) * radius);
+            }
+            Lathe(center, Quaternion.identity, profile, sides, material);
+        }
+
+        /// <summary>A flat ring on the ground, seen from above.</summary>
+        public void Ring(Vector3 center, float inner, float outer, int sides, params Material[] materials)
+        {
+            for (int s = 0; s < sides; s++)
+            {
+                Vector3 At(float radius, int side) => center + Quaternion.Euler(0f, side * 360f / sides, 0f) * Vector3.forward * radius;
+                Face(PartAt(materials[s % materials.Length], center), center + Vector3.down, At(outer, s), At(outer, s + 1), At(inner, s + 1), At(inner, s));
+            }
+        }
+
         public void Disc(Material material, Vector3 center, Vector3 normal, float radius, int sides = 18)
         {
             var part = PartAt(material, center);
