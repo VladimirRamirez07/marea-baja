@@ -142,10 +142,10 @@ def lines(language, voices):
             prompts[voice] = model.create_voice_clone_prompt(ref_audio=reference(voice), ref_text=CAST[voice]["sample"])
         start = time.time()
         sound, rate = take(lambda **limit: model.generate_voice_clone(text=text, language=language, voice_clone_prompt=prompts[voice], **limit), text)
-        raw = os.path.join(WORK, "line.wav")
+        raw = os.path.join(WORK, f"{language}-{name_of(voice, text)}.wav")
         soundfile.write(raw, sound, rate)
-        # No silence at the ends, and everybody at the same loudness.
-        trim = "silenceremove=start_periods=1:start_threshold=-45dB"
+        # Little silence at the ends, without eating the last syllable, and everybody at the same loudness.
+        trim = "silenceremove=start_periods=1:start_threshold=-60dB:start_silence=0.12"
         effects = f"{trim},areverse,{trim},areverse,loudnorm=I=-18:TP=-2:LRA=11,afade=t=in:d=0.02"
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-i", raw, "-af", effects, "-ar", "32000", "-ac", "1",
                         "-c:a", "libvorbis", "-q:a", "4", target], check=True)
