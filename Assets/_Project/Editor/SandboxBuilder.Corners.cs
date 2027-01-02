@@ -43,6 +43,7 @@ namespace MareaBaja.EditorTools
             material.SetTexture("_Albedo", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Art/Murals/{mural}.jpg"));
             material.SetFloat("_ModelUV", 1f);
             material.EnableKeyword("_MODEL_UV");
+            material.SetColor("_BaseColor", new Color(0.84f, 0.82f, 0.80f));
             material.SetFloat("_Grime", 0.15f);
             material.SetFloat("_Gloss", 0.5f);
             EditorUtility.SetDirty(material);
@@ -109,13 +110,14 @@ namespace MareaBaja.EditorTools
             var green = Green;
             var colors = Petals;
             if (color < 0) color = chance.Next(colors.Length);
+            count = count * 3 / 2;
             for (int i = 0; i < count; i++)
             {
                 var root = center + turn * new Vector3(Between(-0.5f, 0.5f) * width, 0f, Between(-0.5f, 0.5f) * depth);
                 var side = Quaternion.Euler(0f, Between(0f, 360f), 0f) * Vector3.right;
                 var tip = root + Vector3.up * height * Between(0.6f, 1.1f) + side * Between(-0.12f, 0.12f) + turn * Vector3.forward * Between(-0.02f, 0.12f);
-                bag.Leaf(green, root, tip, side, 0.09f, Vector3.up, 0f, 0.3f, Between(0.3f, 1f), 0.2f);
-                if (i % 2 == 0) Flower(tip, 0.055f, colors[(color + (i % 6 == 0 ? 1 : 0)) % colors.Length]);
+                bag.Leaf(green, root, tip, side, 0.05f, Vector3.up, 0f, 0.3f, Between(0.3f, 1f), 0.2f);
+                if (i % 2 == 0) Flower(tip, 0.048f, colors[(color + (i % 6 == 0 ? 1 : 0)) % colors.Length]);
             }
         }
 
@@ -438,6 +440,7 @@ namespace MareaBaja.EditorTools
                 mesh.Box(beak, new Vector3(s * 0.025f, 0.004f, 0.016f), new Vector3(0.026f, 0.006f, 0.045f), Quaternion.identity);
                 mesh.Ball(Mat("CarTrim", 0.06f, 0.06f, 0.065f, 0.35f), new Vector3(s * 0.03f, 0.323f, 0.13f), 0.007f, 6);
             }
+            mesh.MergeColors();
             mesh.Build(root.transform, $"{Root}/Scenes/TownMesh-{name}.asset", material => true);
             return root;
         }

@@ -277,6 +277,7 @@ namespace MareaBaja.EditorTools
             DressSea();
             SwapMaterials();
             var noShadow = new HashSet<string> { "Window", "Puddle", "GrassBlade", "Water", "River", "PineNeedles", "RoadPaint", hillLeaf.name };
+            bag.MergeColors();
             bag.Build(group, Root + "/Scenes/TownMesh-Sandbox.asset", material => !noShadow.Contains(material.name) && !material.name.StartsWith("Neon"));
             SortByDistance(group);
         }

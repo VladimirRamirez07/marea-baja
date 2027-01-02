@@ -129,8 +129,8 @@ namespace MareaBaja.EditorTools
             bag.Tube(iron, Enumerable.Range(0, 13).Select(i => stand + new Vector3(Mathf.Sin((i - 6) * 0.19f) * 1.05f, 1.55f - Mathf.Cos((i - 6) * 0.19f) * 1.05f, 0f)).ToArray(), 0.1f, 10);
             for (int s = -1; s <= 1; s += 2)
             {
-                var tip = stand + new Vector3(s * 0.95f, 1.12f, 0f);
-                bag.Lathe(tip, Quaternion.Euler(0f, 0f, s * -14f), new[] { (0.26f, -0.12f), (0f, 0.34f) }, 4, iron);
+                var tip = stand + new Vector3(s * 0.97f, 1.1f, 0f);
+                bag.Box(iron, tip + Vector3.up * 0.1f, new Vector3(0.1f, 0.44f, 0.4f), Quaternion.Euler(0f, 0f, s * -12f), new Vector3(0.05f, 0.44f, 0.03f));
             }
             bag.Tube(iron, new[] { stand + new Vector3(-0.55f, 2.2f, 0f), stand + new Vector3(0.55f, 2.2f, 0f) }, 0.07f, 8);
             bag.Tube(iron, Enumerable.Range(0, 15).Select(i => stand + new Vector3(Mathf.Sin(i * 0.449f) * 0.19f, 2.68f - Mathf.Cos(i * 0.449f) * 0.19f, 0f)).ToArray(), 0.045f, 8);
@@ -161,7 +161,7 @@ namespace MareaBaja.EditorTools
             // Gaps between the boards of the walk
             for (int s = -1; s <= 1; s += 2)
             {
-                for (float x = 6.75f; x < 41.8f; x += 0.34f) bag.Box(dark, new Vector3(s * x, 0.032f, 37.4f), new Vector3(0.018f, 0.006f, 2.1f), Quaternion.identity);
+                for (float x = 6.75f; x < 41.8f; x += 0.34f) bag.Box(dark, new Vector3(s * x, 0.038f, 37.4f), new Vector3(0.018f, 0.018f, 2.1f), Quaternion.identity);
                 foreach (float z in new[] { 36.42f, 38.38f }) bag.Box(wood, new Vector3(s * 24.2f, 0.06f, z), new Vector3(35.4f, 0.07f, 0.12f), Quaternion.identity);
             }
 
@@ -353,7 +353,7 @@ namespace MareaBaja.EditorTools
             var dark = Mat("FrameDark", 0.10f, 0.13f, 0.13f, 0.35f);
             var rope = Mat("Rope", 0.72f, 0.62f, 0.44f);
             var wood = Mat("PalletWood", 0.62f, 0.48f, 0.32f);
-            for (float z = 50.3f; z < 82f; z += 0.32f) bag.Box(dark, new Vector3(0f, 0.002f, z), new Vector3(5f, 0.006f, 0.018f), Quaternion.identity);
+            for (float z = 50.3f; z < 82f; z += 0.32f) bag.Box(dark, new Vector3(0f, 0.008f, z), new Vector3(5f, 0.018f, 0.018f), Quaternion.identity);
 
             // Ropes between the posts, with slack
             for (int s = -1; s <= 1; s += 2)
@@ -436,6 +436,7 @@ namespace MareaBaja.EditorTools
                     mesh.Box(metal, new Vector3(0f, height * 0.95f, -length * 0.5f - 0.12f), new Vector3(0.24f, 0.36f, 0.3f), Quaternion.identity, new Vector3(0.2f, 0.36f, 0.24f));
                     mesh.Box(metal, new Vector3(0f, height * 0.4f, -length * 0.5f - 0.12f), new Vector3(0.08f, 0.9f, 0.12f), Quaternion.identity);
                 }
+                mesh.MergeColors();
                 mesh.Build(root, $"{Root}/Scenes/TownMesh-{name.Replace(" ", string.Empty)}.asset", material => true);
                 foreach (Transform piece in root) piece.gameObject.layer = DetailDistance.MediumLayer;
                 root.SetPositionAndRotation(place, Quaternion.Euler(0f, yaw, 0f));

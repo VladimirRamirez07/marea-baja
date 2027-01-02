@@ -105,6 +105,21 @@ namespace MareaBaja.EditorTools
 
         static void DetailYards()
         {
+            // Plants climb on the back walls that look at the yards.
+            int color = 0;
+            foreach (float x in new[] { -18f, 18f })
+            {
+                foreach (float z in new[] { -17f, -12.5f, -1.5f, 3.2f, 12f, 17f, 25f, 30.5f })
+                {
+                    foreach (var direction in new[] { Vector3.left, Vector3.right })
+                    {
+                        if (!Physics.Raycast(new Vector3(x, 2.3f, z), direction, out var wall, 9f, ~0, QueryTriggerInteraction.Ignore) || wall.collider.name != "Body") continue;
+                        color++;
+                        if (color % 3 == 0) continue;
+                        Creeper(wall.point + Vector3.up * Between(0.1f, 0.7f), -direction, Between(1.6f, 2.8f), Between(1.3f, 2.2f), color % 4);
+                    }
+                }
+            }
             var wood = Mat("PalletWood", 0.62f, 0.48f, 0.32f);
             var soil = Mat("Soil", 0.20f, 0.14f, 0.10f);
             var green = Green;
