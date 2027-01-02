@@ -13,6 +13,10 @@ namespace MareaBaja.Gameplay
     {
         const float FadeSeconds = 0.9f;
         const float MusicVolume = 0.5f;
+
+        /// <summary>Part of the music that stays under a recorded voice.</summary>
+        const float MusicUnderVoice = 0.55f;
+
         const float TooClose = 1.5f;
         const float SyllableSeconds = 0.13f;
         const float VoiceShare = 0.75f;
@@ -239,7 +243,9 @@ namespace MareaBaja.Gameplay
         void PlayMusic()
         {
             if (music == null) return;
-            music.volume = Mathf.MoveTowards(music.volume, IsPlaying ? MusicVolume * GameSettings.MusicVolume : 0f, Time.deltaTime * (IsPlaying ? 0.25f : 0.5f));
+            float wanted = IsPlaying ? MusicVolume * GameSettings.MusicVolume : 0f;
+            if (TownAudio.Speaking != null) wanted *= MusicUnderVoice;
+            music.volume = Mathf.MoveTowards(music.volume, wanted, Time.deltaTime * (IsPlaying ? 0.4f : 0.5f));
             if (!IsPlaying && music.volume <= 0f) Destroy(music.gameObject);
         }
 
