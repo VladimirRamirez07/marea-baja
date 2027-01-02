@@ -86,6 +86,12 @@ namespace MareaBaja.Gameplay
             Cursor.visible = true;
         }
 
+        /// <summary>Whoever goes to another window finds the game waiting, with the mouse free.</summary>
+        void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus && !Application.isEditor && isActiveAndEnabled && Modal == null && !IsPaused) SetPaused(true);
+        }
+
         void Update()
         {
             if (Modal != null)

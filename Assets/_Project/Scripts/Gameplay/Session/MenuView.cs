@@ -106,6 +106,8 @@ namespace MareaBaja.Gameplay
 
         void ShowOptions(System.Action back)
         {
+            // The screen changes at the end of the frame, so the answer is remembered here.
+            bool isFullScreen = GameSettings.FullScreen;
             Clear(Words.Of("Opciones"));
             Row("Idioma / Language", LanguageName, _ =>
             {
@@ -116,7 +118,7 @@ namespace MareaBaja.Gameplay
             Row(Words.Of("Música del menú"), () => Percent(GameSettings.MusicVolume), step => GameSettings.MusicVolume = Step(GameSettings.MusicVolume, step, 0.1f, 0f, 1f));
             Row(Words.Of("Velocidad del mouse"), () => Percent(GameSettings.Sensitivity), step => GameSettings.Sensitivity = Step(GameSettings.Sensitivity, step, 0.1f, 0.3f, 2.5f));
             Row(Words.Of("Gráficos"), () => Words.Of(Levels[(int)GameSettings.Graphics]), step => GameSettings.Graphics = (GraphicsLevel)Mathf.Clamp((int)GameSettings.Graphics + step, 0, Levels.Length - 1));
-            if (!Application.isEditor) Row(Words.Of("Pantalla completa"), () => Screen.fullScreen ? Words.Of("Sí") : Words.Of("No"), step => Screen.fullScreen = step > 0);
+            if (!Application.isEditor) Row(Words.Of("Pantalla completa"), () => isFullScreen ? Words.Of("Sí") : Words.Of("No"), step => GameSettings.FullScreen = isFullScreen = step > 0);
             Add(Words.Of("Volver"), back);
             note.text = Words.Of("Si el juego va lento, baja los gráficos.");
         }
