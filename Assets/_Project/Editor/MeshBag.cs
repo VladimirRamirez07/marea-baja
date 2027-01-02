@@ -137,7 +137,7 @@ namespace MareaBaja.EditorTools
 
         public void Ball(Material material, Vector3 center, float radius, int sides = 8)
         {
-            int rings = Mathf.Max(3, sides / 2);
+            int rings = Mathf.Max(5, sides / 2);
             var profile = new (float, float)[rings + 1];
             for (int i = 0; i <= rings; i++)
             {

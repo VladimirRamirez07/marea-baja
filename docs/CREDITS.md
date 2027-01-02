@@ -14,4 +14,4 @@ Ultimate Modular Men and Ultimate Modular Women packs: Beach, Casual, Casual Hoo
 
 barrel_03, cardboard_box_01, covered_car, exterior_aircon_unit, fern_02, industrial_wall_lamp, metal_trash_can, modular_chainlink_fence, modular_electric_cables, modular_electricity_poles, modular_metal_gutter, old_tyre, outdoor_table_chair_set_01, planter_box_01, plastic_crate_02, plastic_monobloc_chair_01, potted_plant_04, power_box_01, propane_tank, rollershutter_door, rollershutter_window_01, security_light, trashbag, utility_box_02, water_manhole_cover
 
-Everything else, including all sounds and music (made by `Tools/make_sounds.py`), shaders, signs, cars, plants and buildings, is made for this project.
+Everything else, including all sounds and music (made by `Tools/make_sounds.py`), the murals (painted by `Tools/make_murals.py`), shaders, signs, cars, plants and buildings, is made for this project.

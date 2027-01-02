@@ -35,7 +35,7 @@ namespace MareaBaja.EditorTools
 
         static Material[] PartyColors => new[] { Cloth("Coral", 0.90f, 0.28f, 0.18f), Cloth("Sun", 0.95f, 0.68f, 0.14f), Cloth("Teal", 0.08f, 0.52f, 0.54f), Cloth("Pink", 0.90f, 0.36f, 0.56f), Cloth("Cream", 0.95f, 0.90f, 0.78f) };
 
-        static Material Bulb => ArtLibrary.Tube("Bulb", new Color(1f, 0.72f, 0.36f));
+        static Material Bulb => ArtLibrary.Tube("Bulb", new Color(1f, 0.52f, 0.17f));
 
         static Material Painted(string mural)
         {
@@ -83,7 +83,7 @@ namespace MareaBaja.EditorTools
                     Vector3 At(float x, float y, float z) => hinge + open * new Vector3(s * x, y, z);
                     foreach (float x in new[] { 0.03f, leaf - 0.03f }) bag.Box(paint, At(x, 0f, 0f), new Vector3(0.06f, height + 0.1f, 0.045f), open);
                     foreach (float y in new[] { -0.5f, 0f, 0.5f }) bag.Box(paint, At(leaf * 0.5f, y * (height + 0.03f), 0f), new Vector3(leaf, 0.07f, 0.045f), open);
-                    for (float y = -height * 0.5f + 0.1f; y < height * 0.5f - 0.05f; y += 0.085f) bag.Box(paint, At(leaf * 0.5f, y, 0f), new Vector3(leaf - 0.1f, 0.012f, 0.07f), open * Quaternion.Euler(-35f, 0f, 0f));
+                    for (float y = -height * 0.5f + 0.1f; y < height * 0.5f - 0.05f; y += 0.085f) bag.Box(paint, At(leaf * 0.5f, y, 0f), new Vector3(leaf - 0.1f, 0.012f, 0.05f), open * Quaternion.Euler(-35f, 0f, 0f));
                 }
             }
             if (Mathf.Repeat(seed * 7.3f, 1f) < (isLow ? 0.35f : 0.6f)) WindowBox(center + turn * new Vector3(0f, -height * 0.5f - 0.2f, 0.28f), turn, width);
@@ -252,7 +252,7 @@ namespace MareaBaja.EditorTools
             for (int k = 0; k < 3; k++) target.Sheet(k == 2 ? stripe : paint, stern[k], Mirror(stern[k]), Mirror(stern[k + 1]), stern[k + 1], behind);
             target.Box(inside, At(0f, height * 1.05f, -length * 0.5f + 0.02f), new Vector3(Half(0f) * 2f, 0.07f, 0.1f), turn);
             if (!hasBenches) return;
-            foreach (float t in new[] { 0.16f, 0.42f, 0.66f }) target.Box(inside, At(0f, height * 0.72f, (t - 0.5f) * length), new Vector3(Half(t) * 1.84f, 0.05f, 0.28f), turn);
+            foreach (float t in new[] { 0.16f, 0.42f, 0.66f }) target.Box(inside, At(0f, height * 0.72f, (t - 0.5f) * length), new Vector3(Half(t) * 1.66f, 0.05f, 0.28f), turn);
             target.Box(inside, At(0f, height * 0.2f, -length * 0.08f), new Vector3(Half(0.4f) * 1.15f, 0.03f, length * 0.66f), turn);
         }
 
@@ -431,7 +431,7 @@ namespace MareaBaja.EditorTools
             var lying = Quaternion.Euler(72f, 0f, 0f);
             mesh.Lathe(new Vector3(0f, 0.15f, -0.13f), lying, new[] { (0f, 0f), (0.055f, 0.05f), (0.075f, 0.13f), (0.062f, 0.21f), (0.036f, 0.26f), (0f, 0.28f) }, 8, body);
             mesh.Lathe(new Vector3(0f, 0.2f, 0.07f), Quaternion.Euler(18f, 0f, 0f), new[] { (0.048f, 0f), (0.032f, 0.08f), (0.024f, 0.1f) }, 7, neck);
-            mesh.Ball(body == neck ? body : tail, new Vector3(0f, 0.315f, 0.115f), 0.036f, 7);
+            mesh.Ball(body, new Vector3(0f, 0.315f, 0.115f), 0.036f, 7);
             mesh.Box(beak, new Vector3(0f, 0.31f, 0.165f), new Vector3(0.016f, 0.014f, 0.05f), Quaternion.Euler(8f, 0f, 0f));
             mesh.Box(tail, new Vector3(0f, 0.145f, -0.17f), new Vector3(0.07f, 0.012f, 0.13f), Quaternion.Euler(-10f, 0f, 0f));
             for (int s = -1; s <= 1; s += 2)

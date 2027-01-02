@@ -158,10 +158,11 @@ namespace MareaBaja.EditorTools
             var dark = Mat("FrameDark", 0.10f, 0.13f, 0.13f, 0.35f);
             var colors = new[] { Mat("AwningRed", 0.82f, 0.30f, 0.26f), Mat("GoodsYellow", 0.95f, 0.74f, 0.28f), Mat("WallBlue", 0.45f, 0.62f, 0.74f), Mat("DoorTeal", 0.16f, 0.48f, 0.48f) };
 
+            var gap = Mat("PlankGap", 0.20f, 0.13f, 0.085f);
             // Gaps between the boards of the walk
             for (int s = -1; s <= 1; s += 2)
             {
-                for (float x = 6.75f; x < 41.8f; x += 0.34f) bag.Box(dark, new Vector3(s * x, 0.038f, 37.4f), new Vector3(0.018f, 0.018f, 2.1f), Quaternion.identity);
+                for (float x = 6.75f; x < 41.8f; x += 0.34f) bag.Box(gap, new Vector3(s * x, 0.038f, 37.4f), new Vector3(0.028f, 0.018f, 2.1f), Quaternion.identity);
                 foreach (float z in new[] { 36.42f, 38.38f }) bag.Box(wood, new Vector3(s * 24.2f, 0.06f, z), new Vector3(35.4f, 0.07f, 0.12f), Quaternion.identity);
             }
 
@@ -350,10 +351,10 @@ namespace MareaBaja.EditorTools
 
         static void DetailPier()
         {
-            var dark = Mat("FrameDark", 0.10f, 0.13f, 0.13f, 0.35f);
+            var gap = Mat("PlankGap", 0.20f, 0.13f, 0.085f);
             var rope = Mat("Rope", 0.72f, 0.62f, 0.44f);
             var wood = Mat("PalletWood", 0.62f, 0.48f, 0.32f);
-            for (float z = 50.3f; z < 82f; z += 0.32f) bag.Box(dark, new Vector3(0f, 0.008f, z), new Vector3(5f, 0.018f, 0.018f), Quaternion.identity);
+            for (float z = 50.3f; z < 82f; z += 0.32f) bag.Box(gap, new Vector3(0f, 0.008f, z), new Vector3(5f, 0.018f, 0.028f), Quaternion.identity);
 
             // Ropes between the posts, with slack
             for (int s = -1; s <= 1; s += 2)

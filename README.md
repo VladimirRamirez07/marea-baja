@@ -22,7 +22,7 @@ Open-world 3D tycoon and stealth game set in a fictional tropical coastal neighb
 
 The game can be played in Spanish or English. Change it from the main menu or the options. All texts live in `Assets/_Project/Resources/English.txt`, and a test fails if one is missing.
 
-Third-party textures and models are CC0 and listed in [docs/CREDITS.md](docs/CREDITS.md). The design document (in Spanish) is in [docs/GDD.md](docs/GDD.md).
+The sounds and the murals of the town are made by the scripts in `Tools`. Third-party textures and models are CC0 and listed in [docs/CREDITS.md](docs/CREDITS.md). The design document (in Spanish) is in [docs/GDD.md](docs/GDD.md).
 
 ## Getting started
 

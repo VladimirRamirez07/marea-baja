@@ -115,7 +115,6 @@ namespace MareaBaja.EditorTools
                     {
                         if (!Physics.Raycast(new Vector3(x, 2.3f, z), direction, out var wall, 9f, ~0, QueryTriggerInteraction.Ignore) || wall.collider.name != "Body") continue;
                         color++;
-                        if (color % 3 == 0) continue;
                         Creeper(wall.point + Vector3.up * Between(0.1f, 0.7f), -direction, Between(1.6f, 2.8f), Between(1.3f, 2.2f), color % 4);
                     }
                 }
@@ -344,9 +343,14 @@ namespace MareaBaja.EditorTools
             {
                 bag.Tube(k == 0 ? blue : cream, Enumerable.Range(0, 13).Select(i => At(Mathf.Cos(i * Mathf.PI / 12f) * (1.12f + k * 0.2f), 3.35f + Mathf.Sin(i * Mathf.PI / 12f) * (0.72f + k * 0.16f), 0.1f)).ToArray(), 0.1f, 8);
             }
-            bag.Disc(Mat("GlassGold", 0.84f, 0.56f, 0.18f, 0.7f), At(0f, 3.4f, 0.09f), Vector3.forward, 0.55f);
             Erase("Church", "RoseWindow");
             var panes = new[] { Mat("GlassRed", 0.66f, 0.10f, 0.12f, 0.8f), Mat("GlassBlue", 0.10f, 0.26f, 0.58f, 0.8f), Mat("GlassGold", 0.84f, 0.56f, 0.18f, 0.7f), Mat("GlassGreen", 0.12f, 0.42f, 0.28f, 0.8f) };
+            for (int i = 0; i < 6; i++)
+            {
+                Vector3 Edge(float step) => At(Mathf.Cos(step * Mathf.PI / 6f) * 1.06f, 3.38f + Mathf.Sin(step * Mathf.PI / 6f) * 0.68f, 0.07f);
+                bag.Sheet(panes[i % 4], At(-0.01f, 3.38f, 0.07f), At(0.01f, 3.38f, 0.07f), Edge(i), Edge(i + 1f), At(0f, 3.5f, -1f));
+                Beam(cream, At(0f, 3.38f, 0.085f), Edge(i), 0.035f);
+            }
             var rose = At(0f, 5.6f, 0.08f);
             bag.Lathe(rose, Quaternion.Euler(90f, 0f, 0f), new[] { (0.72f, 0f), (0.72f, 0.1f), (0.6f, 0.1f), (0.6f, 0.03f) }, 24, cream);
             bag.Lathe(rose, Quaternion.Euler(90f, 0f, 0f), new[] { (0.6f, 0.035f), (0.17f, 0.035f) }, 12, panes);
@@ -369,8 +373,8 @@ namespace MareaBaja.EditorTools
                 bag.Box(stone, bed + Vector3.up * 0.15f, new Vector3(2f, 0.3f, 0.7f), Quaternion.identity);
                 Flowers(bed + Vector3.up * 0.3f, Quaternion.identity, 1.8f, 0.5f, 0.4f, 44, s < 0 ? 3 : 1);
                 Solid(bed + Vector3.up * 0.2f, new Vector3(2f, 0.4f, 0.7f));
-                bag.Box(iron, At(s * 1.5f, 2.7f, 0.22f), new Vector3(0.16f, 0.3f, 0.16f), Quaternion.identity);
-                bag.Box(Bulb, At(s * 1.5f, 2.68f, 0.22f), new Vector3(0.12f, 0.2f, 0.18f), Quaternion.identity);
+                bag.Box(iron, At(s * 1.34f, 2.95f, 0.2f), new Vector3(0.16f, 0.3f, 0.16f), Quaternion.identity);
+                bag.Box(Bulb, At(s * 1.34f, 2.93f, 0.2f), new Vector3(0.12f, 0.2f, 0.18f), Quaternion.identity);
                 foreach (float y in new[] { 3.1f, 5.9f }) bag.Box(blue, At(s * 4.1f, y, 0.2f), new Vector3(2.02f, 0.14f, 2.02f), Quaternion.identity);
             }
             bag.Box(stone, At(0f, 0.05f, 1.75f), new Vector3(4.6f, 0.1f, 0.6f), Quaternion.identity);

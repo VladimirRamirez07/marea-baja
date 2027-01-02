@@ -46,6 +46,37 @@ namespace MareaBaja.Tests
         }
 
         [UnityTest]
+        public IEnumerator BirdsFlyAwayAndComeBack()
+        {
+            var flock = Object.FindObjectsByType<Flock>(FindObjectsSortMode.None).Single(f => f.name == "Pigeons");
+            var bird = flock.transform.GetChild(0);
+            float ground = bird.position.y;
+            player.Input.Motor.Teleport(bird.position + new Vector3(1.2f, 0.1f, 0.6f), 0f);
+            yield return new WaitForSeconds(4f);
+            Assert.IsTrue(flock.IsFlying);
+            Assert.Greater(bird.position.y, ground + 4f);
+
+            player.Input.Motor.Teleport(new Vector3(0f, 0.2f, -15f), 0f);
+            yield return new WaitForSeconds(11f);
+            Assert.IsFalse(flock.IsFlying);
+            Assert.AreEqual(ground, bird.position.y, 0.05f);
+        }
+
+        [UnityTest]
+        public IEnumerator BoatsMoveWithTheWaves()
+        {
+            var boats = Object.FindObjectsByType<Floating>(FindObjectsSortMode.None);
+            Assert.AreEqual(4, boats.Length);
+            var before = boats.Select(boat => boat.transform.position.y).ToArray();
+            yield return new WaitForSeconds(0.8f);
+            for (int i = 0; i < boats.Length; i++)
+            {
+                Assert.AreNotEqual(before[i], boats[i].transform.position.y);
+                Assert.Less(Mathf.Abs(boats[i].transform.position.y - before[i]), 0.2f);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator EveryNeighborHasADoorAndEveryRoutineStopExists()
         {
             var doors = Object.FindObjectsByType<HomeDoor>(FindObjectsSortMode.None);

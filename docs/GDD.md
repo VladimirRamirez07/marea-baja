@@ -247,6 +247,23 @@ Espuma queda fuera de la primera versión.
 - Shaders propios: superficies con suciedad y humedad, charcos que reflejan la escena, ventanas con interior simulado, luz con volumen, neón, follaje con viento, mar y nubes.
 - Texturas y modelos CC0. Los créditos están en [CREDITS.md](CREDITS.md).
 
+### Detalle de los barrios (Fase 7)
+
+Cada barrio de Puerto Calma tiene algo propio que se reconoce de lejos.
+
+| Barrio | Qué lo hace suyo |
+|---|---|
+| El Mirador | Flores que caen sobre el muro de piedra, mural de la bahía, telescopio y guirnaldas de luces |
+| El Astillero | Grúa de celosía, lanchas en reparación, contenedores corrugados y el ancla de la entrada |
+| El Malecón | Sombrillas, tumbonas, red de voleibol, muro pintado con peces y lanchas varadas |
+| El Muelle | Lanchas que se mecen, trampas de langosta, cañas y redes |
+| La Plaza | Kiosco con baranda, rosa de los vientos en el suelo, banderines, mercado lleno y palomas |
+
+- Las calles laterales tienen postes de luz, contraventanas, maceteros y el mural de la tortuga. Los patios, huertas y parrillas.
+- Las palomas y gaviotas salen volando cuando el jugador se acerca y vuelven después.
+- Los murales son arte propio, pintado por `Tools/make_murals.py`.
+- Los colores lisos viven en los vértices y comparten un solo material, para que tanto detalle no cueste cuadros por segundo.
+
 ### Sonido (Fase 7)
 
 Todo el sonido y la música se generan con `Tools/make_sounds.py`. No hay grabaciones ni archivos de otros.

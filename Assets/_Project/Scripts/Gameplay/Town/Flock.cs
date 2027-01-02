@@ -13,6 +13,8 @@ namespace MareaBaja.Gameplay
         const float CircleHeight = 8.5f;
         const float CircleRadius = 11f;
         const float CircleSpeed = 34f;
+        const float Folded = 66f;
+        static readonly Vector3 FoldedSize = new Vector3(0.36f, 1f, 1.15f);
 
         sealed class Bird
         {
@@ -97,13 +99,13 @@ namespace MareaBaja.Gameplay
             if (step.sqrMagnitude > 0.000001f) bird.Body.rotation = Quaternion.Slerp(bird.Body.rotation, Quaternion.LookRotation(step.normalized + Vector3.up * 0.0001f), Time.deltaTime * 6f);
             bird.Body.position = next;
             float flap = Mathf.Sin(Time.time * (flying && air < 1f ? 26f : 11f) + bird.Phase) * 48f;
-            SetWings(bird, share < 0.01f ? 78f : -flap);
+            SetWings(bird, share < 0.01f ? Folded : -flap, share < 0.01f);
             bird.Target = bird.Ground;
         }
 
         void Peck(Bird bird)
         {
-            SetWings(bird, 78f);
+            SetWings(bird, Folded, true);
             bird.NextMove -= Time.deltaTime;
             if (bird.NextMove <= 0f)
             {
@@ -119,8 +121,9 @@ namespace MareaBaja.Gameplay
             bird.Body.rotation = Quaternion.RotateTowards(bird.Body.rotation, Quaternion.Euler(nod, yaw, 0f), Time.deltaTime * 300f);
         }
 
-        static void SetWings(Bird bird, float angle)
+        static void SetWings(Bird bird, float angle, bool isFolded)
         {
+            bird.LeftWing.localScale = bird.RightWing.localScale = isFolded ? FoldedSize : Vector3.one;
             bird.LeftWing.localRotation = Quaternion.Euler(0f, 0f, angle);
             bird.RightWing.localRotation = Quaternion.Euler(0f, 0f, -angle);
         }
