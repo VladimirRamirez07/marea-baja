@@ -17,7 +17,17 @@
 
 Teo Salas steps off the bus with one rented room, a debt and no money. Build an underground business, learn the routines of your neighbors, take the seafront back from Los Cangrejos and stay ahead of the police.
 
-[Gallery](#gallery) | [Features](#features) | [Getting started](#getting-started) | [How to play](#how-to-play) | [Controls](#controls) | [Under the hood](#under-the-hood) | [License](#license)
+[Trailer](#trailer) | [Gallery](#gallery) | [Features](#features) | [Getting started](#getting-started) | [How to play](#how-to-play) | [Controls](#controls) | [Under the hood](#under-the-hood) | [License](#license)
+
+## Trailer
+
+<div align="center">
+
+<a href="docs/media/trailer.mp4"><img src="docs/media/trailer.jpg" alt="Watch the Marea Baja trailer" width="760"></a>
+
+Click the picture to watch it (50 seconds, with sound). Everything in it is recorded in the game.
+
+</div>
 
 ## Gallery
 
