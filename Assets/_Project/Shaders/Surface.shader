@@ -135,8 +135,14 @@ Shader "Marea Baja/Surface"
 
                 half3 color = SAMPLE_TEXTURE2D_GRAD(_Albedo, sampler_Albedo, uv, dx, dy).rgb;
                 half3 bump = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_Bump, sampler_Albedo, uv, dx, dy), _BumpScale);
+                #if defined(SHADER_API_MOBILE)
+                // A phone guesses them: dark stone is usually more polished.
+                half rough = 0.62 + 0.3 * color.g;
+                half metal = 0;
+                #else
                 half rough = SAMPLE_TEXTURE2D_GRAD(_Rough, sampler_Albedo, uv, dx, dy).r;
                 half metal = SAMPLE_TEXTURE2D_GRAD(_Metal, sampler_Albedo, uv, dx, dy).r;
+                #endif
                 half smooth = saturate((1 - rough) * _Gloss);
 
                 // Paint only covers pale areas: bare brick and earth keep their own color.
@@ -171,8 +177,10 @@ Shader "Marea Baja/Surface"
                 float wide = Fbm(up > 0.5 ? p.xz * 0.33 : float2(p.x + p.z, p.y * 0.6) * 0.45);
                 half dirt = smoothstep(0.38, 0.78, wide);
                 // Rain streaks on walls and splashes close to the ground.
+                #if !defined(SHADER_API_MOBILE)
                 half streak = ValueNoise(float2((p.x + p.z) * 3.1, p.y * 0.25)) * (1 - up);
                 dirt = max(dirt * 0.7, streak * streak * 0.75);
+                #endif
                 dirt = max(dirt, (1 - up) * saturate(1 - (p.y + wide * 0.7 - 0.2) * 1.4) * 0.8);
                 color *= lerp(half3(1, 1, 1), half3(0.50, 0.45, 0.40), dirt * _Grime);
                 smooth *= 1 - 0.35 * dirt * _Grime;

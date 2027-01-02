@@ -22,7 +22,7 @@ namespace MareaBaja.Gameplay
             worst = Mathf.Max(worst, Time.unscaledDeltaTime);
             float passed = Time.unscaledTime - startedAt;
             if (passed < SecondsPerReading) return;
-            text = $"{frames / passed:0} fps   {worst * 1000f:0} ms   {SystemInfo.graphicsDeviceType}";
+            text = $"{frames / passed:0} fps   {worst * 1000f:0} ms   cpu {PhonePace.ProcessorMilliseconds:0}   gpu {PhonePace.GraphicsMilliseconds:0}   {GameSettings.Graphics} {GameSettings.PictureScale:0.00}";
             frames = 0;
             worst = 0f;
             startedAt = Time.unscaledTime;

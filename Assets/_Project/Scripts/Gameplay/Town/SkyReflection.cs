@@ -8,6 +8,7 @@ namespace MareaBaja.Gameplay
     public sealed class SkyReflection : MonoBehaviour
     {
         const float SecondsBetweenUpdates = 3f;
+        const float SecondsOnPhone = 9f;
 
         ReflectionProbe probe;
         float nextUpdate;
@@ -17,7 +18,7 @@ namespace MareaBaja.Gameplay
         void LateUpdate()
         {
             if (Time.unscaledTime < nextUpdate) return;
-            nextUpdate = Time.unscaledTime + SecondsBetweenUpdates;
+            nextUpdate = Time.unscaledTime + (Application.isMobilePlatform ? SecondsOnPhone : SecondsBetweenUpdates);
             probe.RenderProbe();
         }
 

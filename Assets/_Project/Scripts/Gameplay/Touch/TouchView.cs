@@ -20,6 +20,8 @@ namespace MareaBaja.Gameplay
         /// <summary>Height of the interface on a phone. Smaller than on a monitor, so everything looks bigger.</summary>
         const int PhoneHeight = 800;
 
+        const float MenuMargin = 80f;
+        const float MenuWidth = 700f;
         const float StickReach = 95f;
         const float SprintReach = 150f;
         const float DegreesPerPoint = 0.17f;
@@ -254,12 +256,12 @@ namespace MareaBaja.Gameplay
             if (Screen.safeArea == safe || Screen.width == 0) return;
             safe = Screen.safeArea;
             float scale = PhoneHeight / (float)Screen.height;
-            float left = safe.xMin * scale, right = (Screen.width - safe.xMax) * scale;
-            foreach (var part in new[] { root.Q("hud"), layer, root.Q(className: "menu__side") })
-            {
-                part.style.marginLeft = left;
-                if (!part.ClassListContains("menu__side")) part.style.marginRight = right;
-            }
+            // The same on both sides: the crosshair has to stay in the middle of the picture.
+            float side = Mathf.Max(safe.xMin, Screen.width - safe.xMax) * scale;
+            foreach (var part in new[] { root.Q("hud"), layer }) part.style.marginLeft = part.style.marginRight = side;
+            var menu = root.Q(className: "menu__side");
+            menu.style.paddingLeft = MenuMargin + side;
+            menu.style.width = MenuWidth + side;
         }
 
         TouchButton Add(TouchKey key, TouchIcon icon, string style)

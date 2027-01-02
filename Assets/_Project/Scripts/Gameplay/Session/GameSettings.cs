@@ -15,7 +15,7 @@ namespace MareaBaja.Gameplay
     /// <summary>What the player chose in the options. It stays on this computer.</summary>
     public static class GameSettings
     {
-        static readonly int PlainPuddles = Shader.PropertyToID("_TownPlainPuddles");
+        static readonly int NoPicture = Shader.PropertyToID("_TownNoPicture");
 
         static UniversalRenderPipelineAsset lighter;
         static RenderPipelineAsset original;
@@ -99,13 +99,26 @@ namespace MareaBaja.Gameplay
             if (Application.isMobilePlatform) Application.targetFrameRate = 60;
             else QualitySettings.vSyncCount = 1;
             ApplyGraphics(Graphics);
+            if (Application.isMobilePlatform) PhonePace.TuneLook();
+        }
+
+        /// <summary>Size of the picture under the interface. The highest level never changes it.</summary>
+        public static float PictureScale
+        {
+            get => lighter != null ? lighter.renderScale : 1f;
+            set
+            {
+                if (lighter == null) return;
+                bool isLow = Graphics == GraphicsLevel.Low;
+                lighter.renderScale = Mathf.Clamp(value, isLow ? 0.42f : 0.5f, isLow ? 0.7f : 0.9f);
+            }
         }
 
         /// <summary>Lower levels work on a copy, so the settings of the project never change.</summary>
         static void ApplyGraphics(GraphicsLevel level)
         {
             bool isPhone = Application.isMobilePlatform;
-            Shader.SetGlobalFloat(PlainPuddles, isPhone && level != GraphicsLevel.High ? 1f : 0f);
+            Shader.SetGlobalFloat(NoPicture, isPhone && level != GraphicsLevel.High ? 1f : 0f);
             if (level == GraphicsLevel.High)
             {
                 Release();
@@ -123,9 +136,11 @@ namespace MareaBaja.Gameplay
             }
             bool isLow = level == GraphicsLevel.Low;
             lighter.renderScale = isPhone ? (isLow ? 0.55f : 0.7f) : isLow ? 0.65f : 0.82f;
-            lighter.shadowDistance = isPhone ? (isLow ? 0f : 18f) : isLow ? 22f : 36f;
-            // Only the puddles of the highest level reflect the picture.
-            if (isPhone) lighter.supportsCameraOpaqueTexture = false;
+            lighter.shadowDistance = isPhone ? (isLow ? 0f : 16f) : isLow ? 22f : 36f;
+            if (!isPhone) return;
+            // Only the highest level reads its own picture, for the puddles and the shore. Copying it in the middle of a frame is slow on a phone.
+            lighter.supportsCameraOpaqueTexture = false;
+            lighter.supportsCameraDepthTexture = false;
         }
 
         /// <summary>Gives back the settings of the project.</summary>

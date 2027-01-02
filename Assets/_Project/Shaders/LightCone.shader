@@ -52,7 +52,7 @@ Shader "Marea Baja/Light Cone"
                 float3 ray = input.positionOS - input.cameraOS;
                 float far = length(ray);
                 ray /= far;
-                float scene = LinearEyeDepth(SampleSceneDepth(input.screen.xy / input.screen.w), _ZBufferParams);
+                float scene = _TownNoPicture > 0.5 ? 1000 : LinearEyeDepth(SampleSceneDepth(input.screen.xy / input.screen.w), _ZBufferParams);
                 float3 forward = -UNITY_MATRIX_V[2].xyz;
                 float limit = scene / max(0.05, dot(normalize(input.positionWS - _WorldSpaceCameraPos), forward));
                 far = min(far, limit);
@@ -64,7 +64,11 @@ Shader "Marea Baja/Light Cone"
                 if (c > 0 && root > 0) near = max(0, (-b - sqrt(root)) / max(a, 1e-4));
                 float length = max(0, far - near);
 
+                #if defined(SHADER_API_MOBILE)
+                const int steps = 6;
+                #else
                 const int steps = 12;
+                #endif
                 float stride = length / steps;
                 float jitter = InterleavedGradientNoise(input.position.xy, 0);
                 float sum = 0;

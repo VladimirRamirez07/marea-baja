@@ -24,6 +24,7 @@ Shader "Marea Baja/Water"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #define TOWN_MIRRORS
             #include "TownCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             CBUFFER_START(UnityPerMaterial)
@@ -60,7 +61,7 @@ Shader "Marea Baja/Water"
                 float2 slope = float2(h - Swell(p + float2(e, 0)), h - Swell(p + float2(0, e))) / e;
                 float3 normal = normalize(float3(slope.x * 0.38, 1, slope.y * 0.38) * float3(saturate(35 / away) * 0.9 + 0.1, 1, saturate(35 / away) * 0.9 + 0.1));
 
-                float scene = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(input.position)), _ZBufferParams);
+                float scene = _TownNoPicture > 0.5 ? input.position.w + 3 : LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(input.position)), _ZBufferParams);
                 float3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 float depth = max(0, scene - input.position.w) * lerp(1, view.y, 0.7);
 

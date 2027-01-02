@@ -25,6 +25,7 @@ Shader "Marea Baja/Puddle"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #define TOWN_MIRRORS
             #include "TownCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
@@ -107,7 +108,7 @@ Shader "Marea Baja/Puddle"
                 half fresnel = 0.06 + 0.94 * pow(1 - saturate(dot(normal, view)), 4);
 
                 half3 sky = GlossyEnvironmentReflection(ray, 0.08, 1);
-                half4 hit = mask > 0.05 && _TownPlainPuddles < 0.5 ? Reflected(input.positionWS, ray, InterleavedGradientNoise(input.position.xy, 0)) : 0;
+                half4 hit = mask > 0.05 && _TownNoPicture < 0.5 ? Reflected(input.positionWS, ray, InterleavedGradientNoise(input.position.xy, 0)) : 0;
                 half3 mirror = lerp(sky, hit.rgb, hit.a);
 
                 InputData data = TownInput(input.positionWS, normal, input.position);
