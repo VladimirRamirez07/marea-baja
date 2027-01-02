@@ -80,6 +80,18 @@ def shrink(model):
     gc.collect()
 
 
+def take(say, text):
+    """Sometimes the model does not stop talking. Those takes are repeated."""
+    longest = len(text) / 8 + 3
+    for attempt in range(4):
+        sound, rate = say(max_new_tokens=int(longest * 12.5) + 1)
+        seconds = len(sound[0]) / rate
+        if seconds < longest - 0.3:
+            return sound[0], rate
+        print("AGAIN", round(seconds, 1), "s", text, flush=True)
+    raise RuntimeError("No good take of: " + text)
+
+
 def reference(voice):
     return os.path.join(WORK, CAST[voice]["file"] + ".wav")
 
@@ -91,9 +103,10 @@ def design(voices):
     for voice in voices:
         start = time.time()
         cast = CAST[voice]
-        sound, rate = model.generate_voice_design(text=cast["sample"], language="Spanish", instruct=CAST["_accent"] + " " + cast["description"])
-        soundfile.write(reference(voice), sound[0], rate)
-        print("DESIGN", voice, round(len(sound[0]) / rate, 1), "s in", round(time.time() - start), "s", flush=True)
+        instruct = CAST["_accent"] + " " + cast["description"]
+        sound, rate = take(lambda **limit: model.generate_voice_design(text=cast["sample"], language="Spanish", instruct=instruct, **limit), cast["sample"])
+        soundfile.write(reference(voice), sound, rate)
+        print("DESIGN", voice, round(len(sound) / rate, 1), "s in", round(time.time() - start), "s", flush=True)
 
 
 def lines(language, voices):
@@ -115,15 +128,15 @@ def lines(language, voices):
         if voice not in prompts:
             prompts[voice] = model.create_voice_clone_prompt(ref_audio=reference(voice), ref_text=CAST[voice]["sample"])
         start = time.time()
-        sound, rate = model.generate_voice_clone(text=text, language=language, voice_clone_prompt=prompts[voice])
+        sound, rate = take(lambda **limit: model.generate_voice_clone(text=text, language=language, voice_clone_prompt=prompts[voice], **limit), text)
         raw = os.path.join(WORK, "line.wav")
-        soundfile.write(raw, sound[0], rate)
+        soundfile.write(raw, sound, rate)
         # No silence at the ends, and everybody at the same loudness.
         trim = "silenceremove=start_periods=1:start_threshold=-45dB"
         effects = f"{trim},areverse,{trim},areverse,loudnorm=I=-18:TP=-2:LRA=11,afade=t=in:d=0.02"
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-i", raw, "-af", effects, "-ar", "32000", "-ac", "1",
                         "-c:a", "libvorbis", "-q:a", "4", target], check=True)
-        print("LINE", voice, round(len(sound[0]) / rate, 1), "s in", round(time.time() - start), "s", text, flush=True)
+        print("LINE", voice, round(len(sound) / rate, 1), "s in", round(time.time() - start), "s", text, flush=True)
 
 
 if __name__ == "__main__":
