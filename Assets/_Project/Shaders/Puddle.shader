@@ -53,10 +53,17 @@ Shader "Marea Baja/Puddle"
             {
                 float length = 0.35;
                 float3 at = from + ray * length * jitter;
-                [loop] for (int i = 0; i < 26; i++)
+                #if defined(SHADER_API_MOBILE)
+                const int steps = 12;
+                const float growth = 1.38;
+                #else
+                const int steps = 26;
+                const float growth = 1.16;
+                #endif
+                [loop] for (int i = 0; i < steps; i++)
                 {
                     at += ray * length;
-                    length *= 1.16;
+                    length *= growth;
                     float4 clip = TransformWorldToHClip(at);
                     if (clip.w <= 0) break;
                     float2 uv = clip.xy / clip.w * 0.5 + 0.5;
@@ -100,7 +107,7 @@ Shader "Marea Baja/Puddle"
                 half fresnel = 0.06 + 0.94 * pow(1 - saturate(dot(normal, view)), 4);
 
                 half3 sky = GlossyEnvironmentReflection(ray, 0.08, 1);
-                half4 hit = mask > 0.05 ? Reflected(input.positionWS, ray, InterleavedGradientNoise(input.position.xy, 0)) : 0;
+                half4 hit = mask > 0.05 && _TownPlainPuddles < 0.5 ? Reflected(input.positionWS, ray, InterleavedGradientNoise(input.position.xy, 0)) : 0;
                 half3 mirror = lerp(sky, hit.rgb, hit.a);
 
                 InputData data = TownInput(input.positionWS, normal, input.position);

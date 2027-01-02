@@ -15,6 +15,8 @@ namespace MareaBaja.Gameplay
     /// <summary>What the player chose in the options. It stays on this computer.</summary>
     public static class GameSettings
     {
+        static readonly int PlainPuddles = Shader.PropertyToID("_TownPlainPuddles");
+
         static UniversalRenderPipelineAsset lighter;
         static RenderPipelineAsset original;
 
@@ -37,6 +39,12 @@ namespace MareaBaja.Gameplay
             set => Store("sensitivity", value);
         }
 
+        /// <summary>To try the controls of a phone on a computer.</summary>
+        public static bool? ForcedTouch { get; set; }
+
+        /// <summary>The player uses the fingers.</summary>
+        public static bool IsTouch => ForcedTouch ?? Application.isMobilePlatform;
+
         /// <summary>Tests read the texts in Spanish, whatever the player chose.</summary>
         public static Language? ForcedLanguage { get; set; }
 
@@ -53,7 +61,7 @@ namespace MareaBaja.Gameplay
 
         public static GraphicsLevel Graphics
         {
-            get => (GraphicsLevel)PlayerPrefs.GetInt("graphics", (int)GraphicsLevel.High);
+            get => (GraphicsLevel)PlayerPrefs.GetInt("graphics", (int)(Application.isMobilePlatform ? GraphicsLevel.Medium : GraphicsLevel.High));
             set
             {
                 PlayerPrefs.SetInt("graphics", (int)value);
@@ -87,13 +95,17 @@ namespace MareaBaja.Gameplay
         {
             Words.Use(Language);
             AudioListener.volume = Volume;
-            QualitySettings.vSyncCount = 1;
+            // Phones ignore vSync and stay at 30 if nobody asks for more.
+            if (Application.isMobilePlatform) Application.targetFrameRate = 60;
+            else QualitySettings.vSyncCount = 1;
             ApplyGraphics(Graphics);
         }
 
         /// <summary>Lower levels work on a copy, so the settings of the project never change.</summary>
         static void ApplyGraphics(GraphicsLevel level)
         {
+            bool isPhone = Application.isMobilePlatform;
+            Shader.SetGlobalFloat(PlainPuddles, isPhone && level != GraphicsLevel.High ? 1f : 0f);
             if (level == GraphicsLevel.High)
             {
                 Release();
@@ -109,8 +121,11 @@ namespace MareaBaja.Gameplay
                 Application.quitting += Release;
                 QualitySettings.renderPipeline = lighter;
             }
-            lighter.renderScale = level == GraphicsLevel.Low ? 0.65f : 0.82f;
-            lighter.shadowDistance = level == GraphicsLevel.Low ? 22f : 36f;
+            bool isLow = level == GraphicsLevel.Low;
+            lighter.renderScale = isPhone ? (isLow ? 0.55f : 0.7f) : isLow ? 0.65f : 0.82f;
+            lighter.shadowDistance = isPhone ? (isLow ? 0f : 18f) : isLow ? 22f : 36f;
+            // Only the puddles of the highest level reflect the picture.
+            if (isPhone) lighter.supportsCameraOpaqueTexture = false;
         }
 
         /// <summary>Gives back the settings of the project.</summary>

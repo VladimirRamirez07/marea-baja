@@ -655,3 +655,23 @@ Tú sí. Eso te hace más listo. O más caro.	You do. That makes you smarter. Or
 Y tú también vas a pagar. Pero como socio.	And you will pay too. But as a partner.
 Ojalá sepas lo que haces, Teo.	I hope you know what you are doing, Teo.
 Hay socios que salen caros	Some partners are expensive
+# Fingers instead of a mouse
+Cerrar	Close
+Toca	Tap
+Toca la X para saltar	Tap the X to skip
+Toca lo que quieras comprar	Tap what you want to buy
+Toca algo para elegir cuántas mover.	Tap something to choose how many to move.
+Escondido. Arrastra para mirar y toca la mano para salir.	Hidden. Drag to look around and tap the hand to get out.
+Pedidos	Orders
+Contactos	Contacts
+Negocio	Business
+Mapa	Map
+Te ven el producto. Toca el {0} para guardarlo	They can see the product. Tap {0} to put it away
+Velocidad de la cámara	Camera speed
+Mirar	Look
+Pulgar izquierdo	Left thumb
+Empuja más lejos	Push further
+Arrastra a la derecha	Drag on the right
+La mano	The hand
+Toca un espacio	Tap a slot
+Arriba a la derecha	Top right

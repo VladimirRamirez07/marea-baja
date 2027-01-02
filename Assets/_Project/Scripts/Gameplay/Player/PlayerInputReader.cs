@@ -29,6 +29,9 @@ namespace MareaBaja.Gameplay
         public PlayerMotor Motor => motor;
         public bool IsFlashlightOn => flashlight.enabled;
 
+        /// <summary>The fingers, on a phone.</summary>
+        public TouchPad Touch { get; } = new TouchPad();
+
         /// <summary>Hands the controls to a screen or activity until it closes.</summary>
         public void OpenModal(IPlayerModal modal)
         {
@@ -94,15 +97,23 @@ namespace MareaBaja.Gameplay
 
         void Update()
         {
+            Read();
+            Touch.EndFrame();
+        }
+
+        bool Pressed(InputAction action, TouchKey key) => action.WasPressedThisFrame() || Touch.Was(key);
+
+        void Read()
+        {
             if (Modal != null)
             {
                 bool putAwayPhone = togglePhone.WasPressedThisFrame() && ReferenceEquals(Modal, phone);
-                if (pause.WasPressedThisFrame() || putAwayPhone) CloseModal();
+                if (Pressed(pause, TouchKey.Back) || putAwayPhone) CloseModal();
                 else Modal.Tick(ReadModalInput());
                 return;
             }
 
-            if (pause.WasPressedThisFrame())
+            if (Pressed(pause, TouchKey.Back))
             {
                 SetPaused(!IsPaused);
                 return;
@@ -111,33 +122,33 @@ namespace MareaBaja.Gameplay
 
             motor.Input = new MotorInput
             {
-                Move = move.ReadValue<Vector2>(),
-                Sprint = sprint.IsPressed(),
-                Crouch = crouch.IsPressed(),
-                JumpPressed = jump.WasPressedThisFrame()
+                Move = Vector2.ClampMagnitude(move.ReadValue<Vector2>() + Touch.Move, 1f),
+                Sprint = sprint.IsPressed() || Touch.Sprint,
+                Crouch = crouch.IsPressed() || Touch.Crouch,
+                JumpPressed = Pressed(jump, TouchKey.Jump)
             };
 
             look.Rotate(ReadLook());
 
-            if (togglePhone.WasPressedThisFrame())
+            if (Pressed(togglePhone, TouchKey.Phone))
             {
                 OpenModal(phone);
                 return;
             }
-            if (interact.WasPressedThisFrame()) interactor.TryInteract();
-            if (drop.WasPressedThisFrame()) inventory.DropSelected();
-            if (toggleLight.WasPressedThisFrame()) flashlight.enabled = !flashlight.enabled;
+            if (Pressed(interact, TouchKey.Interact)) interactor.TryInteract();
+            if (Pressed(drop, TouchKey.Drop)) inventory.DropSelected();
+            if (Pressed(toggleLight, TouchKey.Flashlight)) flashlight.enabled = !flashlight.enabled;
             ReadSlots();
         }
 
         Vector2 ReadLook() => (lookPointer.ReadValue<Vector2>() * mouseSensitivity
-            + lookStick.ReadValue<Vector2>() * (stickSensitivity * Time.deltaTime)) * sensitivity;
+            + lookStick.ReadValue<Vector2>() * (stickSensitivity * Time.deltaTime) + Touch.TakeTurn()) * sensitivity;
 
         ModalInput ReadModalInput()
         {
             var modalInput = new ModalInput
             {
-                Confirm = use.WasPressedThisFrame() || interact.WasPressedThisFrame() || jump.WasPressedThisFrame(),
+                Confirm = use.WasPressedThisFrame() || interact.WasPressedThisFrame() || jump.WasPressedThisFrame() || Touch.Was(TouchKey.Confirm),
                 Look = ReadLook()
             };
             for (int i = 0; i < slots.Length; i++)
@@ -151,7 +162,7 @@ namespace MareaBaja.Gameplay
         {
             for (int i = 0; i < slots.Length; i++)
             {
-                if (slots[i].WasPressedThisFrame()) inventory.Hotbar.Press(i);
+                if (slots[i].WasPressedThisFrame() || Touch.Slot == i) inventory.Hotbar.Press(i);
             }
 
             float wheel = scroll.ReadValue<float>();
@@ -163,7 +174,11 @@ namespace MareaBaja.Gameplay
         {
             IsPaused = paused;
             sensitivity = GameSettings.Sensitivity;
-            if (paused) motor.Input = default;
+            if (paused)
+            {
+                motor.Input = default;
+                Touch.Rest();
+            }
             Time.timeScale = paused ? 0f : 1f;
             AudioListener.pause = paused;
             UpdateCursor();

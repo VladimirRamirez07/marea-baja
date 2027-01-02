@@ -6,6 +6,7 @@ namespace MareaBaja.Gameplay
     public sealed class RainView : MonoBehaviour
     {
         const float DropsPerSecond = 900f;
+        const float DropsOnPhone = 320f;
         const float Height = 11f;
         const float DrySeconds = 25f;
 
@@ -36,7 +37,7 @@ namespace MareaBaja.Gameplay
             float rain = town.Rain;
             drops.transform.position = viewer.position + Vector3.up * Height;
             var emission = drops.emission;
-            emission.rateOverTime = DropsPerSecond * rain;
+            emission.rateOverTime = (Application.isMobilePlatform ? DropsOnPhone : DropsPerSecond) * rain;
 
             bool cover = rain > 0.25f;
             for (int i = 0; i < umbrellas.Length; i++)

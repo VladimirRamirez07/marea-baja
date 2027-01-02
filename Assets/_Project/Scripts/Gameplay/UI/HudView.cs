@@ -41,6 +41,7 @@ namespace MareaBaja.Gameplay
             messages.Posted += ShowMessage;
             RefreshHotbar();
             RefreshCash();
+            TouchView.AddTo(GetComponent<UIDocument>(), input, inventory, interactor);
         }
 
         void OnDisable()

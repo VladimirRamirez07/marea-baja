@@ -116,9 +116,9 @@ namespace MareaBaja.Gameplay
             });
             Row(Words.Of("Volumen general"), () => Percent(GameSettings.Volume), step => GameSettings.Volume = Step(GameSettings.Volume, step, 0.1f, 0f, 1f));
             Row(Words.Of("Música del menú"), () => Percent(GameSettings.MusicVolume), step => GameSettings.MusicVolume = Step(GameSettings.MusicVolume, step, 0.1f, 0f, 1f));
-            Row(Words.Of("Velocidad del mouse"), () => Percent(GameSettings.Sensitivity), step => GameSettings.Sensitivity = Step(GameSettings.Sensitivity, step, 0.1f, 0.3f, 2.5f));
+            Row(Words.Of(GameSettings.IsTouch ? "Velocidad de la cámara" : "Velocidad del mouse"), () => Percent(GameSettings.Sensitivity), step => GameSettings.Sensitivity = Step(GameSettings.Sensitivity, step, 0.1f, 0.3f, 2.5f));
             Row(Words.Of("Gráficos"), () => Words.Of(Levels[(int)GameSettings.Graphics]), step => GameSettings.Graphics = (GraphicsLevel)Mathf.Clamp((int)GameSettings.Graphics + step, 0, Levels.Length - 1));
-            if (!Application.isEditor) Row(Words.Of("Pantalla completa"), () => isFullScreen ? Words.Of("Sí") : Words.Of("No"), step => GameSettings.FullScreen = isFullScreen = step > 0);
+            if (!Application.isEditor && !GameSettings.IsTouch) Row(Words.Of("Pantalla completa"), () => isFullScreen ? Words.Of("Sí") : Words.Of("No"), step => GameSettings.FullScreen = isFullScreen = step > 0);
             Add(Words.Of("Volver"), back);
             note.text = Words.Of("Si el juego va lento, baja los gráficos.");
         }
@@ -126,7 +126,11 @@ namespace MareaBaja.Gameplay
         void ShowControls(System.Action back)
         {
             Clear(Words.Of("Controles"));
-            foreach (var (action, key) in new[]
+            foreach (var (action, key) in GameSettings.IsTouch ? new[]
+            {
+                (Words.Of("Moverse"), Words.Of("Pulgar izquierdo")), (Words.Of("Correr"), Words.Of("Empuja más lejos")), (Words.Of("Mirar"), Words.Of("Arrastra a la derecha")), (Words.Of("Interactuar"), Words.Of("La mano")),
+                (Words.Of("Inventario"), Words.Of("Toca un espacio")), (Words.Of("Pausa"), Words.Of("Arriba a la derecha"))
+            } : new[]
             {
                 (Words.Of("Moverse"), "W A S D"), (Words.Of("Correr"), "Shift"), (Words.Of("Saltar"), Words.Of("Espacio")), (Words.Of("Agacharse"), "Ctrl"), (Words.Of("Interactuar"), "E"), (Words.Of("Soltar objeto"), "G"),
                 (Words.Of("Teléfono"), "Tab"), (Words.Of("Linterna"), "F"), (Words.Of("Inventario"), Words.Of("1 a 8")), (Words.Of("Pausa"), "Esc")

@@ -122,7 +122,8 @@ namespace MareaBaja.Gameplay
                 if (showsProduct && !explainedHands)
                 {
                     explainedHands = true;
-                    player.Messages.Post(Words.Say($"Te ven el producto. Pulsa {player.Inventory.Hotbar.SelectedIndex + 1} para guardarlo"));
+                    int pocket = player.Inventory.Hotbar.SelectedIndex + 1;
+                    player.Messages.Post(GameSettings.IsTouch ? Words.Say($"Te ven el producto. Toca el {pocket} para guardarlo") : Words.Say($"Te ven el producto. Pulsa {pocket} para guardarlo"));
                 }
                 rate = LawRules.SuspicionRate(town.IsCurfew, showsProduct, Motor.IsSprinting, Motor.IsCrouching, nearest);
                 if (rate > 0f && player.Enterprise.HasLookout) rate *= LookoutFactor;

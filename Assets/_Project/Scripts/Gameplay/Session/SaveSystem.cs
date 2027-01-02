@@ -65,6 +65,12 @@ namespace MareaBaja.Gameplay
         /// <summary>Not in the middle of a talk or a chase.</summary>
         bool IsQuiet => player.Input.Modal == null && !player.Law.IsBusy && !player.Law.Officers.Any(officer => officer.IsPursuing);
 
+        /// <summary>A phone can close the game while it is not on the screen.</summary>
+        void OnApplicationPause(bool isPaused)
+        {
+            if (isPaused && Application.isMobilePlatform && enabled && !closing && IsQuiet) Save();
+        }
+
         void OnApplicationQuit()
         {
             if (!closing && enabled) Save();

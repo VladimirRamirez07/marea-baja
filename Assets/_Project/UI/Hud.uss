@@ -1150,3 +1150,244 @@
     font-size: 20px;
     color: rgba(247, 239, 222, 0.7);
 }
+
+/* Phones: TouchView adds the class "touch" to everything. */
+
+.touch-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.touch-button {
+    position: absolute;
+    border-width: 2px;
+    border-color: rgba(247, 239, 222, 0.4);
+    border-radius: 80px;
+    background-color: rgba(12, 28, 32, 0.45);
+    color: rgba(247, 239, 222, 0.92);
+}
+
+.touch-button--on {
+    border-color: rgb(255, 133, 89);
+    color: rgb(255, 170, 130);
+}
+
+.touch-button--use {
+    right: 48px;
+    bottom: 186px;
+    width: 128px;
+    height: 128px;
+    border-color: rgba(255, 190, 160, 0.9);
+    background-color: rgba(214, 98, 58, 0.78);
+    color: rgb(255, 250, 240);
+}
+
+.touch-button--jump {
+    right: 40px;
+    bottom: 44px;
+    width: 112px;
+    height: 112px;
+}
+
+.touch-button--crouch {
+    right: 172px;
+    bottom: 36px;
+    width: 92px;
+    height: 92px;
+}
+
+.touch-button--drop {
+    right: 200px;
+    bottom: 160px;
+    width: 84px;
+    height: 84px;
+}
+
+.touch-button--flashlight {
+    right: 70px;
+    bottom: 340px;
+    width: 84px;
+    height: 84px;
+}
+
+.touch-button--pause {
+    right: 24px;
+    top: 20px;
+    width: 76px;
+    height: 76px;
+}
+
+.touch-button--phone {
+    right: 114px;
+    top: 20px;
+    width: 76px;
+    height: 76px;
+}
+
+.touch-button--close {
+    left: 24px;
+    top: 20px;
+    width: 84px;
+    height: 84px;
+}
+
+.touch-button--pressed {
+    scale: 0.92;
+    background-color: rgba(255, 133, 89, 0.85);
+    color: rgb(255, 250, 240);
+}
+
+.touch-stick {
+    position: absolute;
+    left: 64px;
+    bottom: 56px;
+    width: 200px;
+    height: 200px;
+    border-width: 2px;
+    border-color: rgba(247, 239, 222, 0.28);
+    border-radius: 100px;
+    background-color: rgba(12, 28, 32, 0.25);
+    align-items: center;
+    justify-content: center;
+    opacity: 0.7;
+}
+
+.touch-stick--held {
+    opacity: 1;
+}
+
+.touch-stick--sprint {
+    border-color: rgb(255, 133, 89);
+}
+
+.touch-stick__knob {
+    width: 84px;
+    height: 84px;
+    border-radius: 42px;
+    background-color: rgba(247, 239, 222, 0.6);
+}
+
+.touch .prompt__key, .touch .slot__number, .touch .offer__number {
+    display: none;
+}
+
+.touch .prompt__text {
+    padding: 8px 18px;
+}
+
+.touch .bottom {
+    bottom: 12px;
+}
+
+.touch .objective {
+    left: 24px;
+    top: 20px;
+    max-width: 520px;
+}
+
+.touch .cash {
+    right: 212px;
+    top: 20px;
+}
+
+.touch .clock {
+    right: 212px;
+    top: 72px;
+}
+
+.touch .phone {
+    right: 40px;
+    bottom: 50px;
+}
+
+.touch .phone__tab {
+    height: 46px;
+}
+
+.touch .map__switch {
+    height: 40px;
+}
+
+.touch .map {
+    height: 400px;
+}
+
+.touch .shop {
+    top: 5%;
+}
+
+.touch .storage {
+    top: 3%;
+}
+
+.touch .bank {
+    top: 12%;
+}
+
+.touch .shop__close {
+    padding: 12px 22px;
+    font-size: 19px;
+}
+
+.touch .answer {
+    height: 54px;
+    font-size: 21px;
+}
+
+.touch .dialogue {
+    bottom: 16px;
+}
+
+.touch .amount__step, .touch .amount__field, .touch .money__action {
+    height: 52px;
+}
+
+.touch .amount__step {
+    width: 52px;
+}
+
+.touch .hiding {
+    border-top-width: 90px;
+    border-bottom-width: 110px;
+}
+
+.touch .menu__side {
+    padding-left: 80px;
+}
+
+.touch .menu__logo {
+    width: 340px;
+    height: 250px;
+    margin: 0 0 8px -30px;
+}
+
+.touch .menu__title {
+    margin-bottom: 14px;
+    font-size: 44px;
+}
+
+.touch .option {
+    height: 56px;
+}
+
+.touch .option__button {
+    width: 46px;
+    height: 46px;
+}
+
+.touch .saved {
+    left: 300px;
+    bottom: 20px;
+}
+
+.touch .cinema__title {
+    font-size: 66px;
+}
+
+.touch .cinema__logo {
+    width: 480px;
+    height: 360px;
+}
