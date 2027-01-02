@@ -23,7 +23,7 @@ Teo Salas steps off the bus with one rented room, a debt and no money. Build an 
 
 ## Trailer
 
-https://github.com/user-attachments/assets/c6b99376-891b-41d7-bb9f-8182cab95c28
+https://github.com/user-attachments/assets/c424114c-5ddf-4ecf-ac4d-38b5810ac472
 
 Fifty seconds, with sound, all of it recorded in the game. If the player does not load, [open the file](docs/media/trailer.mp4).
 
